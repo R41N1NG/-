@@ -172,7 +172,7 @@ test('the chat input, generation preview, swipe and deleted reply share the same
 
 test('all seventeen professions start with two skills available on the following turn', () => {
   const { world, play, sandbox } = fixture({ location: 'inn' })
-  for (const job of Object.values(sandbox.OKH_APP_SKILLS.CLASSES)) {
+  for (const job of Object.values(sandbox.OKH_APP_SKILLS.CLASSES).filter(j => j.selectable !== false)) {
     const { state } = play(world, '选职 ' + job.id)
     assert.equal(state.playerState.currentClass, job.id)
     assert.equal(state.playerState.equippedSkills.length, 2)
@@ -222,6 +222,7 @@ test('local actions bypass turns, record non-empty digest, skip empty moves and 
   // Set arrived_oakhaven at day 2 morning in town with 50 gold
   await HOOK.applyLocal(draft => {
     draft.flags.arrived_oakhaven = true
+    draft.flags.crystal_orb_unlocked = true
     draft.playerLocation = 'town'
     draft.playerState.gold = 50
     draft.timeMin = 1440 + 540
@@ -261,6 +262,16 @@ test('local actions bypass turns, record non-empty digest, skip empty moves and 
   chat.push({ is_user: false, is_system: false, mes: '<content>继续剧情</content><status_bar><time elapsed="15" end="2日09:30"/></status_bar>' })
   await HOOK.onMessage(chat.length - 1)
   assert.equal(W.loadWorld().bg.localDigest.length, 0)
+
+  // 6. Zero-turn move spends 0 minutes, and rest is capped at once per turn until a real reply resets it
+  const minBeforeMove = W.loadWorld().timeMin
+  await HOOK.applyLocal(draft => ADV.runLocal(draft, { kind: 'move', to: 'inn' }))
+  assert.equal(W.loadWorld().timeMin, minBeforeMove)
+  await HOOK.applyLocal(draft => ADV.runLocal(draft, { kind: 'adventure', command: '休整' }))
+  const minAfterRest = W.loadWorld().timeMin
+  assert.equal(minAfterRest, minBeforeMove + 240)
+  await assert.rejects(() => HOOK.applyLocal(draft => ADV.runLocal(draft, { kind: 'adventure', command: '休整' })), /本轮已完成休整或休息/)
+  assert.equal(W.loadWorld().timeMin, minAfterRest)
 })
 
 test('90-affection alone events grant global tags, items, mechanical perks, and HUD bond badges', () => {

@@ -152,16 +152,22 @@
     return null;
   }
 
-  function collectPrologueSteps(tags, world, now) {
+  function collectPrologueSteps(tags, world, now, diagnostics) {
     const steps = [];
     const seen = new Set();
     let arrivedAtMin = world.flags?.arrived_oakhaven ? -Infinity : Infinity;
+    let edJoinedNow = Boolean(world.flags?.ed_joined);
 
     for (const { name, attrs } of tags) {
       if (name !== 'prologue_step') continue;
       u.check(PROLOGUE_FLAGS.has(attrs.flag), '未知前传里程碑：' + attrs.flag);
       const at = parseAtAttr(attrs.at, world.timeMin, now);
+      if (attrs.flag === 'ed_joined') edJoinedNow = true;
       if (attrs.flag === 'arrived_oakhaven') {
+        if (!edJoinedNow) {
+          diagnostics?.push('未救下并接纳爱德入队前，不可抵达奥克赫斯');
+          continue;
+        }
         arrivedAtMin = Math.min(arrivedAtMin, toMinute(at, now, world.timeMin, now));
       }
       if (!seen.has(attrs.flag)) {
@@ -231,7 +237,9 @@
     const catalog = root.OKH_APP_DATA.ITEM_CATALOG;
     if (Object.hasOwn(catalog, name) || Object.values(catalog).some(item => item.name === name)) return null
     // Match a completed player acquisition in the quoted clause, without inference from the tag alone.
-    const acquisition = /(?:你|玩家|伯里|我)[^，。！？；、\n]{0,16}?(?:获得(?:了)?|拿到(?:了)?|接过(?:了)?|收下(?:了)?|捡到(?:了)?|拾起(?:了)?|收入(?:了)?背包|放进(?:了)?行囊)([^，。！？；、\n]{0,60})/
+    const names = [...new Set([root.OKH_APP_WORLD?.playerName(''), '{{user}}', '玩家', '你', '我'].filter(Boolean))]
+    const subject = names.map(value => value.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|')
+    const acquisition = new RegExp('(?:' + subject + ')' + String.raw`[^，。！？；、\n]{0,16}?(?:获得(?:了)?|拿到(?:了)?|接过(?:了)?|收下(?:了)?|捡到(?:了)?|拾起(?:了)?|收入(?:了)?背包|放进(?:了)?行囊)([^，。！？；、\n]{0,60})`)
     const match = acquisition.exec(evidence)
     const itemAt = match?.[1].indexOf(name) ?? -1
     if (itemAt < 0 || /未|没|试图|打算|想要|假如|如果|准备|也许|可能|可以|并非|误以为/.test(match[0].slice(0, match[0].length - match[1].length + itemAt))) return null
@@ -255,7 +263,7 @@
     const front = { interactingIds: [] }, interacting = new Set();
     const token = options.token || String(now), config = options.config || {};
     const canMoveFn = typeof options.canMove === 'function' ? options.canMove : config.canMove;
-    const { steps: prologueSteps, arrivedAtMin } = collectPrologueSteps(tags, world, now);
+    const { steps: prologueSteps, arrivedAtMin } = collectPrologueSteps(tags, world, now, diagnostics);
     if (prologueSteps.length) front.prologueSteps = prologueSteps;
 
     const known = id => u.own(world.npcs, id) ? true : (diagnostics.push('忽略未知角色：' + id), false);
@@ -423,4 +431,5 @@
     parseMove, parseStatusBar, buildFront, compareEnd
   });
 })(globalThis);
+
 

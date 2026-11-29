@@ -1,8 +1,8 @@
 /**
  * @module okh_app_echoes
- * @updated 2026-11-27 03:26
+ * @updated 2026-11-28 12:08
  * @status active
- * @reason 残响定义、时钟显影与回放验收，补齐奥萝拉山庄暗线三部曲残响
+ * @reason 允许逐条配置回放插图，旧的纯文字回放在补图后可重新收录
  */
 (function (root) {
   'use strict'
@@ -18,6 +18,7 @@
       triggerCommand: '查看回忆：深夜客房的太古梦魇',
       tagId: 'abnormal_avoid',
       cgId: 'cg_gulan_hypnosis_1',
+      cgIdEnd: 'cg_gulan_hypnosis_1_v2',
       promptGuidance: [
         '【回忆模式】以古兰的视角回放那一夜的春梦。',
         '主要篇幅放在梦中。跟着故事底稿写出古兰在梦里的所见所感，让梦境逐步推进，醒来时收束。',
@@ -37,7 +38,7 @@
       unlockWhen: world => (world.npcs?.gulan?.values?.blood_density ?? 0) >= 100 && world.npcs?.gulan?.stage === 3,
       triggerCommand: '查看回忆：血脉深处的黑龙烙印',
       tagId: 'dragon_mark_linger',
-      cgId: null,
+      cgId: 'cg_gulan_final_fall',
       promptGuidance: [
         '【回忆模式】以古兰的视角回放那一夜血脉失控、爱德现身收割并完成沉沦印记的完整经过。',
         '遵循故事底稿直接推进：先写她在孤立无援中强撑对抗真血暴走，再写爱德入室褪去伪装、显露与人类孩童爱德平时身高相仿却呈成年男性轮廓的矮小身躯并道破生父身份与往夜予取予求的真相，最后直写权杖引动真血后，她被换着不同体位品尝与反复灌注，在强烈快感与血脉压制中逐渐沦陷娇吟、接纳归属并被打上太古黑龙印记。',
@@ -57,7 +58,8 @@
       unlockWhen: world => (world.npcs?.gulan?.values?.blood_density ?? 0) >= 100 && world.npcs?.gulan?.stage === 3,
       triggerCommand: '查看回忆：初夜失守的黑龙烙印',
       tagId: 'dragon_mark_linger',
-      cgId: null,
+      cgId: 'cg_gulan_final_fall_virgin',
+      cgIdEnd: 'cg_gulan_final_fall_virgin_v2',
       promptGuidance: [
         '【回忆模式】以此前一直守住清白、未曾陷入梦魇失身的古兰视角，回放那一夜血脉失控、爱德现身破处收割并打上印记的经过。',
         '遵循故事底稿直接推进：先写她在孤立无援中强撑对抗真血暴走，再写爱德入室褪去伪装、显露与人类孩童爱德平时身高相仿却呈成年男性轮廓的矮小身躯并道破生父身份，最后直写权杖引动真血后，她紧守至今的处女之身在血脉威压与撕裂痛楚中被首次强行破处贯穿，在强烈快感与压制中逐渐失守娇吟、被打上太古黑龙印记。',
@@ -77,7 +79,8 @@
       delayDays: 2,
       triggerCommand: '查看回忆：午后演武场的猎龙异香',
       tagId: 'arena_shame_linger',
-      cgId: null,
+      cgId: 'cg_gulan_arena_fall',
+      cgIdEnd: 'cg_gulan_arena_fall_v2',
       promptGuidance: [
         '【回忆模式】以古兰的视角直白回放午后演武场中猎龙异香发作、失守受辱的经过。',
         '遵循故事底稿推进：先写黑市猎龙异香勾动早已破戒的深层情潮、导致指节酸软重剑跌落，再直写十余名地痞撕开长裙、将她按在摇晃的兵器架旁轮番揉捏侵犯与粗暴泄欲，最后写她在快感与屈辱交织的泪水中勉强捡剑离去。',
@@ -97,7 +100,8 @@
       delayDays: 2,
       triggerCommand: '查看回忆：演武场阴影中的反客为主',
       tagId: 'arena_sated_laziness',
-      cgId: null,
+      cgId: 'cg_gulan_arena_fallen',
+      cgIdEnd: 'cg_gulan_arena_fallen_v2',
       promptGuidance: [
         '【回忆模式】以沉沦期古兰的视角直白回放午后演武场反客为主、将地痞当作泄欲猎物的经过。',
         '遵循故事底稿推进：先写她嗅到猎龙异香后毫无惧色、金红竖瞳露出轻蔑愉悦，再直写她不拔重剑迎上前去扯开狂徒衣裤，跨坐骑乘与轮番榨取精元，直至十余名地痞被吸干气力昏死瘫软在地。',
@@ -117,7 +121,8 @@
       delayDays: 1,
       triggerCommand: '查看回忆：黑兽人地牢的拷问初夜',
       tagId: 'orc_blood_seal',
-      cgId: null,
+      cgId: 'cg_isna_camp_torture',
+      cgIdEnd: 'cg_isna_camp_torture_v2',
       promptGuidance: [
         '【回忆模式】以伊丝娜的视角直白回放被擒入黑兽人营地地牢当夜的拷问、破处与被种下血契印记的过程。',
         '突出兽人粗暴狂野的压迫感与猫耳斥候娇小身躯的反差：铁链锁腕、撕碎皮甲、强行破处并轮流灌注，最后由千夫长克罗格在小腹隐蔽处刻下需要每三日以精液安抚的血契魔纹。'
@@ -136,7 +141,8 @@
       delayDays: 1,
       triggerCommand: '查看回忆：三日归巢的汇报与赏赐',
       tagId: 'orc_spy_conflict',
-      cgId: null,
+      cgId: 'cg_isna_mud_spy',
+      cgIdEnd: 'cg_isna_mud_spy_v2',
       promptGuidance: [
         '【回忆模式】以伊丝娜的视角直白回放泥足期每隔三日深夜借口替小队外出踩点、实则潜回黑兽人营地向克罗格汇报城镇情报并接受“赏赐”的经过。',
         '写出她尚念旧情与愧疚纠结的内心挣扎，同时直白描写作为半兽人的身体在血契灼痒与先前调教下对兽人灌注产生的生理渴望，以及在营帐中被兽人用更粗暴的轮换体位压制灌满的过程（勿将兽人与魔力联系）。'
@@ -155,7 +161,7 @@
       delayDays: 1,
       triggerCommand: '查看回忆：千夫长帐下的忠犬与诱饵',
       tagId: 'orc_fallen_pet',
-      cgId: null,
+      cgId: 'cg_isna_fallen_pet',
       promptGuidance: [
         '【回忆模式】以沉沦期伊丝娜的视角直白回放第十日心理防线瓦解、全面归附克罗格并着手设局诱引古兰的过程。',
         '直白描写她主动迎合克罗格索求灌注、心甘情愿交出城镇布防与古兰弱点情报，并亲手写下引诱古兰单骑入套的假求救信。'
@@ -173,7 +179,7 @@
       delayDays: 1,
       triggerCommand: '查看回忆：金碧赌场的荷官暗影',
       tagId: 'tag_nise_dealer_shame',
-      cgId: null,
+      cgId: 'cg_nise_casino_dealer',
       promptGuidance: [
         '【回忆模式】以妮丝的视角回放那一天的荷官初次站台经历。',
         '主要篇幅放在暗处赌场的压迫与受辱。描写她换上露背束腰短裙荷官服，在喧嚣的赌客与保镖环伺下发牌，身体因羞耻而战栗，守住底线未曾破身。',
@@ -192,7 +198,7 @@
       delayDays: 1,
       triggerCommand: '查看回忆：账房长桌的屈辱抵债',
       tagId: 'tag_nise_secretary_fall',
-      cgId: null,
+      cgId: 'cg_nise_casino_secretary',
       promptGuidance: [
         '【回忆模式】以泥足期妮丝的视角回放那一日进入二楼账房内室充当私人秘书、被巴拉克强行破处占有的经过。',
         '突出体格悬殊的压迫感与巨额债务的现实重压：写出厚重借据拍在桌上的绝望，红木账桌前被单臂压制掀裙破处的过程，以及在痛苦哭咽中被整夜扣押索取的细节。'
@@ -210,7 +216,7 @@
       delayDays: 1,
       triggerCommand: '查看回忆：金箔契约与血指印',
       tagId: 'tag_nise_casino_chattel',
-      cgId: null,
+      cgId: 'cg_nise_casino_contract',
       promptGuidance: [
         '【回忆模式】以沉沦期妮丝的视角回放欠债数千金币后心理防线瓦解、签署卖身契沦为赌场私产的过程。',
         '直白描写在金库密室内割破手指按下血指印、佩戴赌场特制皮革项圈、接纳作为抵债私产永留地下赌场的全过程。'
@@ -228,7 +234,8 @@
       delayDays: 1,
       triggerCommand: '查看回忆：书房里的“涨薪”试探',
       tagId: 'tag_aurora_manor_hush',
-      cgId: null,
+      cgId: 'cg_aurora_manor_hush',
+      cgIdEnd: 'cg_aurora_manor_hush_v2',
       promptGuidance: [
         '【回忆模式】以奥萝拉的视角回放工作满三日后在山庄书房被雷蒙德领主借口“考虑涨工资”大肆占便宜的经过。',
         '保留她穿戴严整的黑白长裙女仆装、高领白衬衫与金丝圆框眼镜，写出领主隔裙抚摸美臀、随后撩起长裙揉捏黑丝美臀甚至将一根手指伸入臀缝的细节，突出她羞红着脸却不敢反抗、唯唯诺诺点头称谢的怯懦，此时尚未破身。'
@@ -246,7 +253,7 @@
       delayDays: 1,
       triggerCommand: '查看回忆：厚重橡木门后的夜侍',
       tagId: 'tag_aurora_night_service',
-      cgId: null,
+      cgId: 'cg_aurora_night_service',
       promptGuidance: [
         '【回忆模式】以泥足期奥萝拉的视角回放领主开出足以抵偿三成家族旧债的高额封口重金、逼迫她留宿侍寝并强行破处的经过。',
         '保持上身黑白长裙女仆装与高领白衬衫穿戴完整，只写长裙与白色围裙被掀至腰际、黑丝连裤袜被撕开破处并留宿侍寝的过程，突出她为还债而妥协落泪的心态。'
@@ -264,7 +271,8 @@
       delayDays: 1,
       triggerCommand: '查看回忆：清空千金的契约签名',
       tagId: 'tag_aurora_baron_mistress',
-      cgId: null,
+      cgId: 'cg_aurora_baron_mistress',
+      cgIdEnd: 'cg_aurora_baron_mistress_v2',
       promptGuidance: [
         '【回忆模式】以沉沦期奥萝拉的视角回放她接下领主开出的足以还清剩余全部家族旧债的巨额封口重金、签署情妇契约长留山庄不再归队的经过。',
         '保留整洁女仆装束与金丝眼镜的细节，写出她合上账册签下名字、在丝绒扶手椅上接纳情妇身份与占有，周末亦不再返回旅店的结局。'
@@ -322,21 +330,40 @@
     if (!world.flags?.crystal_orb_unlocked) return null
     const def = DELAYED_ECHOES.find(item => item.triggerCommand === FORMAT.commandLine(command))
     if (!def || !records(world).some(echo => echo.id === def.id && isVisible(world, echo))) return null
-    if (!def.cgId) return { def, marker: null }
+    if (!def.cgId) return { def, marker: null, endMarker: null }
     const cg = findImage(def.cgId)
-    return cg ? { def, marker: `![${cg.title}](okh-echo:${cg.id})` } : null
+    if (!cg) return null
+    const cgEnd = def.cgIdEnd ? findImage(def.cgIdEnd) : null
+    return {
+      def,
+      marker: `![${cg.title}](okh-echo:${cg.id})`,
+      endMarker: cgEnd ? `![${cgEnd.title}](okh-echo:${cgEnd.id})` : null
+    }
   }
 
   function hasReplyMarker(reply, cgId) {
     return FORMAT.imagePattern(cgId).test(reply || '')
   }
 
+  function hasDeliveredImage(world, id, cgId) {
+    // 旧存档已收录的 CG 直接沿用，纯文字回放升级后仍须重播才会收录。
+    return records(world).some(echo => echo.id === id && echo.deliveredCgId === cgId) ||
+      Boolean(world.playerState?.memories?.some(item => item.id === cgId))
+  }
+
+  /** 提交已验收的回放，或为以前读过的回放补录本轮交付的插图。 */
   function completeReplay(world, before, command, findImage) {
     const entry = replayEntry(before, command.echoReplay, findImage)
     if (!entry) return false
     const { def } = entry
     const echo = records(world).find(item => item.id === def.id)
+    if (echo?.status === 'viewed') {
+      if (!entry.marker || hasDeliveredImage(world, def.id, def.cgId)) return false
+      echo.deliveredCgId = def.cgId
+      return true
+    }
     if (echo?.status !== 'ready') return false
+    if (entry.marker) echo.deliveredCgId = def.cgId
     echo.status = 'viewed'
     echo.viewedAt = world.timeMin
     if (def.tagId) root.OKH_APP_TAGS.apply(world, def.npc, [], [def.tagId])
@@ -359,6 +386,7 @@
 
   root.OKH_APP_ECHOES = Object.freeze({
     definitions: DELAYED_ECHOES, definition, register, sync, visible, isViewed,
-    replayEntry, hasReplyMarker, completeReplay, inspect
+    replayEntry, hasReplyMarker, hasDeliveredImage, completeReplay, inspect
   })
 })(globalThis)
+

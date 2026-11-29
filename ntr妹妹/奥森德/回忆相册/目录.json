@@ -11,5 +11,506 @@
         "id": "echo_gulan_ed_hypnosis"
       }
     ]
+  },
+  {
+    "id": "cg_gulan_final_fall",
+    "npc": "gulan",
+    "kind": "cg",
+    "title": "血脉深处的黑龙烙印",
+    "file": "资源/echo-gulan-final-fall.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_gulan_final_fall"
+      }
+    ]
+  },
+  {
+    "id": "cg_gulan_final_fall_virgin",
+    "npc": "gulan",
+    "kind": "cg",
+    "title": "初夜失守的黑龙烙印",
+    "file": "资源/echo-gulan-final-fall-virgin.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_gulan_final_fall_virgin"
+      }
+    ]
+  },
+  {
+    "id": "cg_gulan_arena_fall",
+    "npc": "gulan",
+    "kind": "cg",
+    "title": "午后演武场的猎龙异香",
+    "file": "资源/echo-gulan-arena-fall.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_gulan_arena_fall"
+      }
+    ]
+  },
+  {
+    "id": "cg_gulan_arena_fallen",
+    "npc": "gulan",
+    "kind": "cg",
+    "title": "演武场阴影中的反客为主",
+    "file": "资源/echo-gulan-arena-fallen.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_gulan_arena_fallen"
+      }
+    ]
+  },
+  {
+    "id": "cg_isna_camp_torture",
+    "npc": "isna",
+    "kind": "cg",
+    "title": "黑兽人地牢的拷问初夜",
+    "file": "资源/echo-isna-camp-torture.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_isna_camp_torture"
+      }
+    ]
+  },
+  {
+    "id": "cg_isna_mud_spy",
+    "npc": "isna",
+    "kind": "cg",
+    "title": "三日归巢的汇报与赏赐",
+    "file": "资源/echo-isna-mud-spy.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_isna_mud_spy"
+      }
+    ]
+  },
+  {
+    "id": "cg_isna_fallen_pet",
+    "npc": "isna",
+    "kind": "cg",
+    "title": "千夫长帐下的忠犬与诱饵",
+    "file": "资源/echo-isna-fallen-pet.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_isna_fallen_pet"
+      }
+    ]
+  },
+  {
+    "id": "cg_nise_casino_dealer",
+    "npc": "nise",
+    "kind": "cg",
+    "title": "金碧赌场的荷官暗影",
+    "file": "资源/echo-nise-casino-dealer.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_nise_casino_dealer"
+      }
+    ]
+  },
+  {
+    "id": "cg_nise_casino_secretary",
+    "npc": "nise",
+    "kind": "cg",
+    "title": "账房长桌的屈辱抵债",
+    "file": "资源/echo-nise-casino-secretary.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_nise_casino_secretary"
+      }
+    ]
+  },
+  {
+    "id": "cg_nise_casino_contract",
+    "npc": "nise",
+    "kind": "cg",
+    "title": "金箔契约与血指印",
+    "file": "资源/echo-nise-casino-contract.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_nise_casino_contract"
+      }
+    ]
+  },
+  {
+    "id": "cg_aurora_manor_hush",
+    "npc": "aurora",
+    "kind": "cg",
+    "title": "书房里的“涨薪”试探",
+    "file": "资源/echo-aurora-manor-hush.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_aurora_manor_hush"
+      }
+    ]
+  },
+  {
+    "id": "cg_aurora_night_service",
+    "npc": "aurora",
+    "kind": "cg",
+    "title": "厚重橡木门后的夜侍",
+    "file": "资源/echo-aurora-night-service.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_aurora_night_service"
+      }
+    ]
+  },
+  {
+    "id": "cg_aurora_baron_mistress",
+    "npc": "aurora",
+    "kind": "cg",
+    "title": "清空千金的契约签名",
+    "file": "资源/echo-aurora-baron-mistress.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_aurora_baron_mistress"
+      }
+    ]
+  },
+  {
+    "id": "portrait_gulan_normal",
+    "npc": "gulan",
+    "kind": "portrait",
+    "title": "古兰 · 常态立绘",
+    "file": "资源/portrait-gulan-normal.webp",
+    "unlock": [
+      {
+        "type": "introduced"
+      }
+    ]
+  },
+  {
+    "id": "portrait_gulan_fallen",
+    "npc": "gulan",
+    "kind": "portrait",
+    "title": "古兰 · 龙血堕落",
+    "file": "资源/portrait-gulan-fallen.webp",
+    "unlock": [
+      {
+        "type": "metric",
+        "key": "blood_density",
+        "min": 100
+      }
+    ]
+  },
+  {
+    "id": "cg_gulan_camp_battle",
+    "npc": "gulan",
+    "kind": "cg",
+    "title": "古兰 · 血战兽人营地",
+    "file": "资源/cg-gulan-camp-battle.webp",
+    "unlock": [
+      {
+        "type": "event",
+        "id": "gulan_rescue_player_rush_camp"
+      }
+    ]
+  },
+  {
+    "id": "portrait_isna_normal",
+    "npc": "isna",
+    "kind": "portrait",
+    "title": "伊丝娜 · 常态立绘",
+    "file": "资源/portrait-isna-normal.webp",
+    "unlock": [
+      {
+        "type": "introduced"
+      }
+    ]
+  },
+  {
+    "id": "portrait_isna_fallen",
+    "npc": "isna",
+    "kind": "portrait",
+    "title": "伊丝娜 · 黑兽人归附",
+    "file": "资源/portrait-isna-fallen.webp",
+    "unlock": [
+      {
+        "type": "npcFlag",
+        "key": "isna_fallen_orc"
+      }
+    ]
+  },
+  {
+    "id": "portrait_nise_normal",
+    "npc": "nise",
+    "kind": "portrait",
+    "title": "妮丝 · 常态立绘",
+    "file": "资源/portrait-nise-normal.webp",
+    "unlock": [
+      {
+        "type": "introduced"
+      }
+    ]
+  },
+  {
+    "id": "portrait_nise_dealer",
+    "npc": "nise",
+    "kind": "portrait",
+    "title": "妮丝 · 赌场荷官",
+    "file": "资源/portrait-nise-dealer.webp",
+    "unlock": [
+      {
+        "type": "npcFlag",
+        "key": "nise_dealer_done"
+      }
+    ]
+  },
+  {
+    "id": "portrait_nise_secretary",
+    "npc": "nise",
+    "kind": "portrait",
+    "title": "妮丝 · 私人秘书",
+    "file": "资源/portrait-nise-secretary.webp",
+    "unlock": [
+      {
+        "type": "npcFlag",
+        "key": "nise_secretary_done"
+      }
+    ]
+  },
+  {
+    "id": "portrait_nise_fallen",
+    "npc": "nise",
+    "kind": "portrait",
+    "title": "妮丝 · 金箔契约",
+    "file": "资源/portrait-nise-fallen.webp",
+    "unlock": [
+      {
+        "type": "npcFlag",
+        "key": "nise_contract_done"
+      }
+    ]
+  },
+  {
+    "id": "cg_nise_casino_taste",
+    "npc": "nise",
+    "kind": "cg",
+    "title": "妮丝 · 初尝赌局",
+    "file": "资源/cg-nise-casino-taste.webp",
+    "unlock": [
+      {
+        "type": "event",
+        "id": "nise_first_taste"
+      }
+    ]
+  },
+  {
+    "id": "cg_nise_oral",
+    "npc": "nise",
+    "kind": "cg",
+    "title": "妮丝 · 账房屈辱",
+    "file": "资源/cg-nise-oral.webp",
+    "unlock": [
+      {
+        "type": "npcFlag",
+        "key": "nise_secretary_done"
+      }
+    ]
+  },
+  {
+    "id": "portrait_aurora_normal",
+    "npc": "aurora",
+    "kind": "portrait",
+    "title": "奥萝拉 · 女仆常服",
+    "file": "资源/portrait-aurora-normal.webp",
+    "unlock": [
+      {
+        "type": "introduced"
+      }
+    ]
+  },
+  {
+    "id": "portrait_aurora_fallen",
+    "npc": "aurora",
+    "kind": "portrait",
+    "title": "奥萝拉 · 山庄堕落",
+    "file": "资源/portrait-aurora-fallen.webp",
+    "unlock": [
+      {
+        "type": "npcFlag",
+        "key": "aurora_evt3_done"
+      }
+    ]
+  },
+  {
+    "id": "cg_aurora_sex",
+    "npc": "aurora",
+    "kind": "cg",
+    "title": "奥萝拉 · 书房侍奉",
+    "file": "资源/cg-aurora-sex.webp",
+    "unlock": [
+      {
+        "type": "npcFlag",
+        "key": "aurora_evt2_done"
+      }
+    ]
+  },
+  {
+    "id": "cg_aurora_doggy",
+    "npc": "aurora",
+    "kind": "cg",
+    "title": "奥萝拉 · 橡木门后",
+    "file": "资源/cg-aurora-doggy.webp",
+    "unlock": [
+      {
+        "type": "npcFlag",
+        "key": "aurora_evt3_done"
+      }
+    ]
+  },
+  {
+    "id": "portrait_eileen_normal",
+    "npc": "eileen",
+    "kind": "portrait",
+    "title": "艾琳 · 常态立绘",
+    "file": "资源/portrait-eileen-normal.webp",
+    "unlock": [
+      {
+        "type": "introduced"
+      }
+    ]
+  },
+  {
+    "id": "portrait_cecilia_normal",
+    "npc": "cecilia",
+    "kind": "portrait",
+    "title": "塞西莉亚 · 常态立绘",
+    "file": "资源/portrait-cecilia-normal.webp",
+    "unlock": [
+      {
+        "type": "introduced"
+      }
+    ]
+  },
+  {
+    "id": "portrait_ed_normal",
+    "npc": "ed",
+    "kind": "portrait",
+    "title": "爱德 · 常态立绘",
+    "file": "资源/portrait-ed-normal.webp",
+    "unlock": [
+      {
+        "type": "introduced"
+      }
+    ]
+  },
+  {
+    "id": "cg_gulan_hypnosis_1_v2",
+    "npc": "gulan",
+    "kind": "cg",
+    "title": "深夜客房的太古梦魇 · 终景",
+    "file": "资源/echo-gulan-nightmare-v2.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_gulan_ed_hypnosis"
+      }
+    ]
+  },
+  {
+    "id": "cg_gulan_final_fall_virgin_v2",
+    "npc": "gulan",
+    "kind": "cg",
+    "title": "初夜失守的黑龙烙印 · 终景",
+    "file": "资源/echo-gulan-final-fall-virgin-v2.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_gulan_final_fall_virgin"
+      }
+    ]
+  },
+  {
+    "id": "cg_gulan_arena_fall_v2",
+    "npc": "gulan",
+    "kind": "cg",
+    "title": "午后演武场的猎龙异香 · 终景",
+    "file": "资源/echo-gulan-arena-fall-v2.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_gulan_arena_fall"
+      }
+    ]
+  },
+  {
+    "id": "cg_gulan_arena_fallen_v2",
+    "npc": "gulan",
+    "kind": "cg",
+    "title": "演武场阴影中的反客为主 · 终景",
+    "file": "资源/echo-gulan-arena-fallen-v2.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_gulan_arena_fallen"
+      }
+    ]
+  },
+  {
+    "id": "cg_isna_camp_torture_v2",
+    "npc": "isna",
+    "kind": "cg",
+    "title": "黑兽人地牢的拷问初夜 · 终景",
+    "file": "资源/echo-isna-camp-torture-v2.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_isna_camp_torture"
+      }
+    ]
+  },
+  {
+    "id": "cg_isna_mud_spy_v2",
+    "npc": "isna",
+    "kind": "cg",
+    "title": "三日归巢的汇报与赏赐 · 终景",
+    "file": "资源/echo-isna-mud-spy-v2.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_isna_mud_spy"
+      }
+    ]
+  },
+  {
+    "id": "cg_aurora_manor_hush_v2",
+    "npc": "aurora",
+    "kind": "cg",
+    "title": "书房里的“涨薪”试探 · 终景",
+    "file": "资源/echo-aurora-manor-hush-v2.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_aurora_manor_hush"
+      }
+    ]
+  },
+  {
+    "id": "cg_aurora_baron_mistress_v2",
+    "npc": "aurora",
+    "kind": "cg",
+    "title": "清空千金的契约签名 · 终景",
+    "file": "资源/echo-aurora-baron-mistress-v2.webp",
+    "unlock": [
+      {
+        "type": "echo",
+        "id": "echo_aurora_baron_mistress"
+      }
+    ]
   }
 ]

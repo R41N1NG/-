@@ -1,8 +1,8 @@
 /**
  * @module okh_app_adapter
- * @updated 2026-11-27 04:22
+ * @updated 2026-11-29 03:28
  * @status  active
- * @reason  纯控制器桥接、台账字符串与监听快照视图；补充古兰一阶高好感血脉达到65门槛时的同房守护体感提示
+ * @reason  补充爱德求生常识指导（teach_skills）、市井打听（ask_intel）与询问姐姐（ask_sister）的申报契约，消除零指导时的条件门槛阻断
  * @deps    OKHBackgroundModules.utils, OKH_APP_CONFIG, OKH_APP_TIME, OKH_APP_WORLD, OKH_APP_WORLDBOOK, OKHBackgroundAdapter
  * @provides { createController, runtimeConfig, settleTimeEffects, buildLedger, buildWatch }
  */
@@ -46,7 +46,11 @@
       '可用活动解除规则：' + Object.keys(CFG.buildConfig().releaseRules).join('、') +
         '。无匹配业务条件时使用 manualRelease，等待明确 finish/cancel。'
     ];
-    if (!world.flags?.arrived_oakhaven) lines.push('行程状态：前传途中（尚未抵达奥克赫斯，镇内地点暂未开放）');
+    if (!world.flags?.arrived_oakhaven) {
+      lines.push(world.flags?.ed_joined
+        ? '行程状态：前传途中（已救下爱德，继续东行可抵达奥克赫斯；镇内地点暂未开放）'
+        : '行程状态：前传途中（尚未在荒原遇险马车中救下幸存孤童，暂不可抵达奥克赫斯；镇内地点暂未开放）');
+    }
     if (world.flags?.playerRoomTarget && world.npcs?.[world.flags.playerRoomTarget]) {
       lines.push('夜间同房：' + world.npcs[world.flags.playerRoomTarget].name);
     }
@@ -120,28 +124,40 @@
     const ed = world.npcs?.ed;
     if (ed && ed.monitored === true && ed.alive !== false) {
       const teachCount = ed.flags?.ed_teach_count ?? 0;
-      if (teachCount > 0 || ed.flags?.ed_stealth_ready) {
-        lines.push('爱德求生常识：已指导 ' + teachCount + ' 次' +
-          (ed.flags?.ed_stealth_ready ? '（已解锁潜行放哨与掩护门槛）' : '（累计 3 次解锁潜行放哨）'));
+      if (ed.flags?.ed_teach_day === day) {
+        lines.push('爱德求生常识：今日已指导完毕（已指导 ' + teachCount + ' 次' +
+          (ed.flags?.ed_stealth_ready ? '，已解锁潜行放哨与掩护门槛' : '，累计 3 次解锁潜行放哨') + '），今日无须重复申报。');
+      } else {
+        lines.push('爱德求生常识：当前已指导 ' + teachCount + ' 次' +
+          (ed.flags?.ed_stealth_ready ? '（已解锁潜行放哨与掩护门槛）' : '（累计 3 次解锁潜行放哨）') +
+          '。若本轮正文指导其识路、避险或打理行囊等求生常识，可在状态栏申报 <bond npc="ed" kind="teach_skills" />（每日限 1 次）。');
       }
-      if (ed.flags?.ed_intel_day === day) {
-        const intelPool = [
-          '粮行黑麦今早涨了半成，东街卫兵哨卡午后换防较松，城外短工雇主多在上午十点公会放榜前聚在门廊。',
-          '南市铁匠铺新到一批精铁矿料，集市客商正急招护送脚夫，断剑与麦酒后厨晚间收鲜肉。',
-          '圣辉大教堂清晨弥撒后有商贾布施，西街药铺最近草药紧俏，午后商业街客流相对稀疏。',
-          '领主山庄巡逻队在工作日午后加紧盘查，周末镇上集市摊位最多，旅店地窖清晨常需短工帮手。'
-        ];
-        lines.push('爱德今日市井情报：' + intelPool[day % intelPool.length]);
+      if (world.flags?.arrived_oakhaven) {
+        if (ed.flags?.ed_intel_day === day) {
+          const intelPool = [
+            '粮行黑麦今早涨了半成，东街卫兵哨卡午后换防较松，城外短工雇主多在上午十点公会放榜前聚在门廊。',
+            '南市铁匠铺新到一批精铁矿料，集市客商正急招护送脚夫，断剑与麦酒后厨晚间收鲜肉。',
+            '圣辉大教堂清晨弥撒后有商贾布施，西街药铺最近草药紧俏，午后商业街客流相对稀疏。',
+            '领主山庄巡逻队在工作日午后加紧盘查，周末镇上集市摊位最多，旅店地窖清晨常需短工帮手。'
+          ];
+          lines.push('爱德今日市井情报：' + intelPool[day % intelPool.length]);
+        } else {
+          lines.push('爱德市井动态：今日尚未打听。若本轮正文向爱德打听城镇风声或公会行情，可在状态栏申报 <bond npc="ed" kind="ask_intel" />（每日限 1 次）。');
+        }
       }
-      if (ed.flags?.ed_asked_sister_day === day) {
-        const sisterNote = world.flags?.alice_rescued
-          ? '姐姐爱丽丝已重掌银月珠宝铺并驱逐席德，爱德立志留队继续历练。'
-          : world.flags?.alice_truth_revealed
-            ? '已查明席德借假借据并以爱德安危相胁，并握有爱丽丝暗中递出的账目破绽，待择机堂前对质。'
-            : world.flags?.ed_watch_store_done
-              ? '已隔街望见爱丽丝在银月珠宝铺柜台算账，神色疲惫，尚待进店近身探知真相。'
-              : '已知表舅席德借假借据霸占银月珠宝铺并将爱德逐出街头，姐姐爱丽丝仍在店内受其看管。';
-        lines.push('爱丽丝线索摘要：' + sisterNote);
+      if (world.flags?.ed_permanently_joined) {
+        if (ed.flags?.ed_asked_sister_day === day) {
+          const sisterNote = world.flags?.alice_rescued
+            ? '姐姐爱丽丝已重掌银月珠宝铺并驱逐席德，爱德立志留队继续历练。'
+            : world.flags?.alice_truth_revealed
+              ? '已查明席德借假借据并以爱德安危相胁，并握有爱丽丝暗中递出的账目破绽，待择机堂前对质。'
+              : world.flags?.ed_watch_store_done
+                ? '已隔街望见爱丽丝在银月珠宝铺柜台算账，神色疲惫，尚待进店近身探知真相。'
+                : '已知表舅席德借假借据霸占银月珠宝铺并将爱德逐出街头，姐姐爱丽丝仍在店内受其看管。';
+          lines.push('爱丽丝线索摘要：' + sisterNote);
+        } else {
+          lines.push('爱丽丝线索：若本轮正文向爱德询问其姐姐爱丽丝或银月珠宝铺近况，可在状态栏申报 <bond npc="ed" kind="ask_sister" />。');
+        }
       }
     }
     if (!raid && world.flags?.arrived_oakhaven && ['wilds', 'wilds_camp'].includes(world.playerLocation)) {

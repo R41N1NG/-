@@ -34,7 +34,7 @@
         if (rule.type === 'worldFlag' || rule.type === 'npcFlag') u.check(u.id(rule.key), '相册标记名称非法')
         if (rule.type === 'echo') {
           const echo = ECHO.definition(rule.id)
-          u.check(echo?.cgId === item.id && echo.npc === item.npc, '相册引用了未知残响或不匹配的图片')
+          u.check((echo?.cgId === item.id || echo?.cgIdEnd === item.id) && echo.npc === item.npc, '相册引用了未知残响或不匹配的图片')
         }
         if (rule.type === 'event') {
           const event = DATA.EVENTS.find(e => e.id === rule.id)

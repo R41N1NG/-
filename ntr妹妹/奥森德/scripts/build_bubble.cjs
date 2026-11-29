@@ -16,7 +16,24 @@ function loadBubbleAvatars(root) {
   const assets = read('资源.json');
   const images = Object.create(null);
   const promptLines = ['通用表情：' + Object.entries(COMMON).map(([id, label]) => id + '（' + label + '）').join('、') + '。'];
-  for (const [speaker, { npc, forms }] of Object.entries(catalog)) {
+  for (const [speaker, spec] of Object.entries(catalog)) {
+    const { npc, forms } = spec;
+    if (Array.isArray(spec.faces)) {
+      const faces = assets[speaker]?.normal;
+      if (!faces || spec.faces.some(id => !faces[id])) throw new Error('对白头像不齐全：' + speaker + '/normal');
+      const normal = Object.fromEntries(spec.faces.map(id => {
+        const encoded = faces[id];
+        const bytes = typeof encoded === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(encoded)
+          ? Buffer.from(encoded, 'base64') : Buffer.alloc(0);
+        if (bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP') {
+          throw new Error('对白头像须为有效 WebP：' + speaker + '/normal/' + id);
+        }
+        return [id, 'data:image/webp;base64,' + encoded];
+      }));
+      images[speaker] = { npc, forms: { normal } };
+      if (spec.promptLine) promptLines.push(spec.promptLine);
+      continue;
+    }
     if (!/^[\u4e00-\u9fa5A-Za-z0-9_]{1,10}$/.test(speaker) || !/^[a-z][a-z0-9_]*$/.test(npc) || !Object.hasOwn(forms, 'normal')) {
       throw new Error('对白头像缺少有效角色名、ID 或常态：' + speaker);
     }

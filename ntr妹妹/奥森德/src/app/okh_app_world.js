@@ -37,6 +37,19 @@
     try { if (root.parent?.SillyTavern?.getContext) return root.parent.SillyTavern.getContext(); } catch (_) {}
     return null;
   }
+  function playerName(fallback = '玩家') {
+    try {
+      const ctx = context()
+      const name = typeof ctx?.name1 === 'string' ? ctx.name1.trim() : ''
+      if (name && name !== '{{user}}') return name
+      const resolved = ctx?.substituteParams?.('{{user}}')
+      if (typeof resolved === 'string' && resolved.trim() && resolved.trim() !== '{{user}}') return resolved.trim()
+    } catch (_) {}
+    return fallback
+  }
+  function resolvePlayer(text, name = playerName()) {
+    return text.replaceAll('{{user}}', () => name)
+  }
   function chatId() {
     const c = context();
     const value = settings.getChatId ? settings.getChatId() :
@@ -199,7 +212,7 @@
       u.validateWorld(state);
       u.check(state.bg?.version === 2 && Number.isSafeInteger(state.bg.revision) && state.bg.revision > expectedRevision,
         '存档提交版本必须递增');
-      if (reason === 'replay-history') {
+      if (reason === 'replay-history' || reason === 'opening-class') {
         u.check(Array.isArray(replayHistory) && replayHistory.every(h => u.id(h.id) && u.own(state.bg.receipts, h.id)),
           '重放检查点与回执不匹配');
         envelope.history = u.clone(replayHistory);
@@ -260,6 +273,7 @@
     get: key => rawGet(session(), key)
   });
   root.OKH_APP_WORLD = Object.freeze({ configure, context, chatId, session, assertSession,
-    loadWorld, presentation, dialogueForms, setDefaultPortrait, ensureWorld, readEnvelope, migrateSchema, commit, importLegacy, publishDerived, store, historyLimit,
+    playerName, resolvePlayer, loadWorld, presentation, dialogueForms, setDefaultPortrait, ensureWorld, readEnvelope, migrateSchema, commit, importLegacy, publishDerived, store, historyLimit,
     resetWorld: () => ensureWorld(true), STORAGE_KEY: KEY, DEFAULT_MAX_HISTORY });
 })(globalThis);
+

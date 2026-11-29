@@ -76,5 +76,14 @@
         "cue": "合眼低声祷告"
       }
     }
+  },
+  "神秘人": {
+    "npc": "mystery_person",
+    "faces": [
+      "neutral",
+      "smile",
+      "surprise"
+    ],
+    "promptLine": "神秘人仅使用以下表情：neutral（平淡）、smile（轻笑）、surprise（惊讶）。"
   }
 }

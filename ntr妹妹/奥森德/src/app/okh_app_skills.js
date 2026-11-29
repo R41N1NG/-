@@ -4,7 +4,7 @@
  * @status      active
  * @reason      技能系统解耦实现，提供 58 项全量技能白名单、已学与 6 格装配栏管理及能力比对
  * @deps        ['utils']
- * @provides    { catalog, CLASSES, ABILITIES, equip, unequip, learn, getLearned, getEquipped, migrate, checkAbility }
+ * @provides    { catalog, CLASSES, STARTING_CLASSES, ABILITIES, equip, unequip, learn, getLearned, getEquipped, migrate, checkAbility }
  */
 (function (root) {
   'use strict'
@@ -25,12 +25,14 @@
     class_arcane_blast: Object.freeze({ id: 'class_arcane_blast', name: '元素法师', branch: 'mage', stat: '智' }),
     class_rune_decode: Object.freeze({ id: 'class_rune_decode', name: '符文师', branch: 'mage', stat: '智' }),
     class_arcane_ward: Object.freeze({ id: 'class_arcane_ward', name: '结界师', branch: 'mage', stat: '智' }),
-    class_necromancer: Object.freeze({ id: 'class_necromancer', name: '死灵法师', branch: 'mage', stat: '智' }),
+    class_necromancer: Object.freeze({ id: 'class_necromancer', name: '死灵法师', branch: 'mage', stat: '智', selectable: false }),
     class_holy_heal: Object.freeze({ id: 'class_holy_heal', name: '治疗牧师', branch: 'priest', stat: '信' }),
     class_purify_ward: Object.freeze({ id: 'class_purify_ward', name: '驱魔牧师', branch: 'priest', stat: '信' }),
     class_elixir_alchemist: Object.freeze({ id: 'class_elixir_alchemist', name: '药剂师', branch: 'alchemy', stat: '智' }),
     class_bombardier: Object.freeze({ id: 'class_bombardier', name: '炼金术士', branch: 'alchemy', stat: '智' })
   })
+
+  const STARTING_CLASSES = Object.freeze(Object.values(CLASSES).filter(job => job.selectable !== false))
 
   // 7 大基础能力项
   const ABILITIES = Object.freeze(['开锁', '拆陷', '辨识', '潜行', '侦查', '治疗', '破障'])
@@ -207,6 +209,7 @@
   root.OKH_APP_SKILLS = Object.freeze({
     catalog,
     CLASSES,
+    STARTING_CLASSES,
     ABILITIES,
     MAX_EQUIPPED,
     maxEquipped,
@@ -224,3 +227,4 @@
     module.exports = root.OKH_APP_SKILLS
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this)
+

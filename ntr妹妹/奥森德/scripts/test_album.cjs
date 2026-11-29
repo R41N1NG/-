@@ -77,7 +77,7 @@ test('a selected image removed by reply rollback falls back to an owned portrait
 });
 test('mystery_orb_merchant triggers on first town visit, forces player alone, auto-resolves within 2 turns and unlocks orb system',async()=>{
  const sb=sandbox();sb._ctxObj.chat=[{is_user:false,mes:'<status_bar><time elapsed="0"/></status_bar>'}];await sb.OKH_APP.init();await sb.OKH_APP.onMessage(0);
- sb._ctxObj.chat.push({is_user:true,mes:'进镇逛逛'},{is_user:false,mes:'<status_bar><time elapsed="10"/><prologue_step flag="arrived_oakhaven"/><move to="town"/></status_bar>'});
+ sb._ctxObj.chat.push({is_user:true,mes:'救下爱德并进镇逛逛'},{is_user:false,mes:'<status_bar><time elapsed="10"/><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="town"/></status_bar>'});
  await sb.OKH_APP.onMessage(2);
  let w=sb.OKH_APP.world();const goldBefore=w.playerState.gold;
  const orbKey=JSON.stringify(['event','mystery_orb_merchant',null]);

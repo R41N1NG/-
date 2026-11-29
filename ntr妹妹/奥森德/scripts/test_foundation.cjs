@@ -450,7 +450,7 @@ async function runTests() {
     let wProCross = OKHBackground.init(OKH_APP_CONFIG.buildInitialWorld(), cfg);
     wProCross.timeMin = DAY(1, 23, 50);
     const frontProCross = OKH_APP_PARSE.buildFront(
-      '<status_bar><time elapsed="20" end="2日 00:10"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>',
+      '<status_bar><time elapsed="20" end="2日 00:10"/><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>',
       endMin, wProCross, { config: cfg, locations: OKH_APP_CONFIG.LOCATIONS, canMove: OKH_APP_CONFIG.canMove }
     );
     wProCross = OKHBackground.advance(wProCross, { id: 'proCross1', revision: 'r1', toMin: endMin, interactingIds: [], front: frontProCross }, cfg).state;
@@ -848,7 +848,7 @@ async function runTests() {
 
     // Late arrival (prologue_step at=end) cannot unlock an earlier move at=start
     const pfLate = sbPro.OKH_APP_PARSE.buildFront(
-      '<status_bar><prologue_step flag="arrived_oakhaven" at="end"/><move to="town" at="start"/></status_bar>',
+      '<status_bar><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven" at="end"/><move to="town" at="start"/></status_bar>',
       pw.timeMin + 60, pw, { config: pCfg, locations: sbPro.OKH_APP_CONFIG.LOCATIONS, canMove: sbPro.OKH_APP_CONFIG.canMove }
     );
     assert.strictEqual(pfLate.playerLocation, undefined, 'Early move before late arrival step must stay blocked');
@@ -862,8 +862,10 @@ async function runTests() {
     assert.throws(() => sbPro.OKHBackgroundModules.effects({ utils: sbPro.OKHBackgroundModules.utils })
       .apply(pwEff, pwEff.npcs.isna, { move: 'town' }, { blockedIds: new Set() }, pCfg), /当前阶段禁止移动至该地点：town/);
 
+    const pfNoEd = sbPro.OKH_APP_PARSE.buildFront('<status_bar><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>', pw.timeMin + 30, pw, { config: pCfg, locations: sbPro.OKH_APP_CONFIG.LOCATIONS, canMove: sbPro.OKH_APP_CONFIG.canMove });
+    assert.strictEqual(pfNoEd.playerLocation, undefined, 'Cannot arrive in Oakhaven before rescuing Ed');
     await sbPro.OKH_APP.step(60, {
-      text: '<status_bar><time elapsed="60"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>'
+      text: '<status_bar><time elapsed="60"/><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>'
     });
     assert.strictEqual(sbPro.OKH_APP.world().flags.arrived_oakhaven, true);
     assert.strictEqual(sbPro.OKH_APP.world().playerLocation, 'inn');
@@ -973,7 +975,7 @@ async function runTests() {
     assert.strictEqual(w.npcs.aurora.values.affection, 56);
 
     // Day 2 (Tue): arrive Oakhaven inn (gift +2, chores +1 -> 59) + wilds excursion (wilds_assist +3 -> 62) & return to inn
-    w = stepFront(w, 'a1', DAY(2, 12), '<status_bar><prologue_step flag="arrived_oakhaven"/><move to="inn"/><move npc="aurora" to="inn"/><bond npc="aurora" kind="gift"/><bond npc="aurora" kind="help_chores"/></status_bar>');
+    w = stepFront(w, 'a1', DAY(2, 12), '<status_bar><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/><move npc="aurora" to="inn"/><bond npc="aurora" kind="gift"/><bond npc="aurora" kind="help_chores"/></status_bar>');
     assert.strictEqual(w.flags.arrivedDay, 2, 'arrivedDay recorded from arrival timeMin');
     assert.strictEqual(w.flags.lord_hiring, undefined, 'lord_hiring must not post before Day 4');
     w = stepFront(w, 'a1b', DAY(2, 16), '<status_bar><move to="wilds"/><move npc="aurora" to="wilds"/><bond npc="aurora" kind="wilds_assist"/></status_bar>');
@@ -1051,7 +1053,7 @@ async function runTests() {
 
     // Case B: Low affection (< 90) Event 3 triggers full fall -> debt_pressure cleared to 0, stage 3, permanent manor mistress
     let wB = OKHBackground.init(OKH_APP_CONFIG.buildInitialWorld(), cfg);
-    wB = stepFront(wB, 'b1', DAY(1, 19), '<status_bar><prologue_step flag="arrived_oakhaven"/><move to="inn"/><move npc="aurora" to="inn"/></status_bar>');
+    wB = stepFront(wB, 'b1', DAY(1, 19), '<status_bar><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/><move npc="aurora" to="inn"/></status_bar>');
     wB = OKHBackground.advance(wB, { id: 'b2', revision: 'rb2', toMin: DAY(12, 9), interactingIds: [], front: {} }, cfg).state;
     wB = OKHBackground.advance(wB, { id: 'b3', revision: 'rb3', toMin: DAY(24, 9), interactingIds: [], front: {} }, cfg).state;
     wB = OKHBackground.advance(wB, { id: 'b4', revision: 'rb4', toMin: DAY(34, 9), interactingIds: [], front: {} }, cfg).state;
@@ -1061,7 +1063,7 @@ async function runTests() {
 
     // Case C: Weekend hiring postpones move to Monday; clearing debt early via repayment quits manor service cleanly
     let wC = OKHBackground.init(OKH_APP_CONFIG.buildInitialWorld(), cfg);
-    wC = stepFront(wC, 'c1', DAY(4, 12), '<status_bar><prologue_step flag="arrived_oakhaven"/><move to="inn"/><move npc="aurora" to="inn"/></status_bar>');
+    wC = stepFront(wC, 'c1', DAY(4, 12), '<status_bar><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/><move npc="aurora" to="inn"/></status_bar>');
     wC = OKHBackground.advance(wC, { id: 'c2', revision: 'rc2', toMin: DAY(6, 12), interactingIds: [], front: {} }, cfg).state;
     assert.strictEqual(wC.flags.lord_hiring, true);
     assert.strictEqual(wC.npcs.aurora.flags.manor_service_active, true);
@@ -1103,7 +1105,7 @@ async function runTests() {
 
     // Build Aurora to affection 80 via Days 1..3 & Weekend 6..7
     w = stepFront(w, 'ea0', DAY(1, 20), '<status_bar><bond npc="aurora" kind="reassure"/><bond npc="aurora" kind="help_chores"/><bond npc="aurora" kind="wilds_assist"/></status_bar>');
-    w = stepFront(w, 'ea1', DAY(2, 12), '<status_bar><prologue_step flag="arrived_oakhaven"/><move to="inn"/><move npc="aurora" to="inn"/><bond npc="aurora" kind="gift"/><bond npc="aurora" kind="help_chores"/></status_bar>');
+    w = stepFront(w, 'ea1', DAY(2, 12), '<status_bar><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/><move npc="aurora" to="inn"/><bond npc="aurora" kind="gift"/><bond npc="aurora" kind="help_chores"/></status_bar>');
     w = stepFront(w, 'ea1b', DAY(2, 16), '<status_bar><move to="wilds"/><move npc="aurora" to="wilds"/><bond npc="aurora" kind="wilds_assist"/></status_bar>');
     w = stepFront(w, 'ea1c', DAY(2, 17), '<status_bar><move to="inn"/><move npc="aurora" to="inn"/></status_bar>');
     w = stepFront(w, 'ea2', DAY(3, 10), '<status_bar><move to="church"/><move npc="aurora" to="church"/><bond npc="aurora" kind="church_visit"/></status_bar>');
@@ -1271,7 +1273,7 @@ async function runTests() {
 
     // Case C: Dark route (unassisted solo departure -> captured 1/7/21 stages & 90-day Griffin Knight inspection cover-up)
     let wC = OKHBackground.init(OKH_APP_CONFIG.buildInitialWorld(), cfg);
-    wC = stepFront(wC, 'ec_arr', DAY(2, 12), '<status_bar><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>');
+    wC = stepFront(wC, 'ec_arr', DAY(2, 12), '<status_bar><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>');
     wC = OKHBackground.advance(wC, { id: 'ec_d15', revision: 'rec1', toMin: DAY(15, 9), interactingIds: [], front: {} }, cfg).state;
     assert.strictEqual(wC.npcs.eileen.monitored, true);
     wC = OKHBackground.advance(wC, { id: 'ec_d21', revision: 'rec2', toMin: DAY(21, 9), interactingIds: [], front: {} }, cfg).state;
@@ -1734,7 +1736,7 @@ async function runTests() {
 
     // Manually set 40 gold to test standard 8-night drain cycle to Day 10/11
     w.playerState.gold = 40;
-    w = stepFront(w, 'e_arr', DAY(2, 12), '<status_bar><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>');
+    w = stepFront(w, 'e_arr', DAY(2, 12), '<status_bar><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>');
     // Advance 9 nights (Day 2->Day 11) with 40 gold -> 8 nights spend 40->0, 9th night triggers inn_arrears
     w = stepFront(w, 'e_d10', DAY(10, 9), '<status_bar><time elapsed="1260" end="10日09:00"/></status_bar>');
     assert.strictEqual(w.playerState.gold, 0, '8 nights of -5 gold drains 40 to 0');
@@ -1844,7 +1846,7 @@ async function runTests() {
     // (a) Errands (2d cooldown: paid vs volunteer), 7 bonds & donate affection cap at 70 + 3 sequential NSFW rewards
     let w = OKHBackground.init(OKH_APP_CONFIG.buildInitialWorld(), cfg);
     assert.strictEqual(w.npcs.cecilia.values.orphanage_funds, 50);
-    w = stepFront(w, 'c_arr', DAY(2, 8), '<status_bar><prologue_step flag="arrived_oakhaven"/><move to="church"/></status_bar>');
+    w = stepFront(w, 'c_arr', DAY(2, 8), '<status_bar><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="church"/></status_bar>');
     w.playerState.gold = 500;
     w = stepFront(w, 'c_paid', DAY(2, 11), '<status_bar><economy op="work" tier="church_paid"/></status_bar>');
     assert.strictEqual(w.playerState.gold, 503);
@@ -1909,7 +1911,7 @@ async function runTests() {
 
     // (b) Low-affection silent manor descent: zero pre-warning in ledger, triggers +30/+40/+60 sequentially only on zeroing again
     let wDark = OKHBackground.init(OKH_APP_CONFIG.buildInitialWorld(), cfg);
-    wDark = stepFront(wDark, 'cd_arr', DAY(1, 19), '<status_bar><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>');
+    wDark = stepFront(wDark, 'cd_arr', DAY(1, 19), '<status_bar><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>');
     wDark.npcs.cecilia.values.affection = 30;
     assert(!OKH_APP_ADAPTER.buildLedger(wDark).includes('领主'), 'Ledger must NEVER leak manor pre-warning for Cecilia');
     wDark.npcs.cecilia.values.orphanage_funds = 3;
@@ -1942,7 +1944,7 @@ async function runTests() {
 
     // (c) High-affection exemption (70/80/90): repeatable consultation, help saves funds, 2-day ignore or let_go triggers manor; baron_purged stops drain
     let wSave = OKHBackground.init(OKH_APP_CONFIG.buildInitialWorld(), cfg);
-    wSave = stepFront(wSave, 'cs_arr', DAY(1, 19), '<status_bar><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>');
+    wSave = stepFront(wSave, 'cs_arr', DAY(1, 19), '<status_bar><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>');
     wSave.playerState.gold = 300;
     wSave.npcs.cecilia.values.affection = 75;
     wSave.npcs.cecilia.values.orphanage_funds = 0;
@@ -2022,7 +2024,7 @@ async function runTests() {
     };
 
     let w = OKHBackground.init(OKH_APP_CONFIG.buildInitialWorld(), cfg);
-    w = stepFront(w, 'n_arr', DAY(1, 19), '<status_bar><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>');
+    w = stepFront(w, 'n_arr', DAY(1, 19), '<status_bar><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/></status_bar>');
     w.npcs.nise.values.curiosity = 70;
     w.npcs.nise.values.affection = 82;
     w.npcs.nise.location = 'town';
@@ -2354,7 +2356,7 @@ async function runTests() {
 
     // 玩家实际于第 6 天申报抵镇并入住旅店 -> 自动触发珠宝铺交接 (+10g) 与 3 天托付，所有后续节点按 arrivedDay=6 顺延
     const goldBefore = w.playerState.gold;
-    w = stepFront(w, 'ed_t3', DAY(6, 15, 0), '<status_bar><prologue_step flag="arrived_oakhaven"/><move to="inn"/><time elapsed="1346"/></status_bar>');
+    w = stepFront(w, 'ed_t3', DAY(6, 15, 0), '<status_bar><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/><time elapsed="1346"/></status_bar>');
     assert.strictEqual(w.flags.arrived_oakhaven, true);
     assert.strictEqual(w.flags.arrivedDay, 6);
     assert.strictEqual(w.flags.ed_custody_active, true);
@@ -2602,7 +2604,7 @@ async function runTests() {
     assert(OKH_APP_ADAPTER.buildLedger(w).includes('补给不足') && OKH_APP_ADAPTER.buildLedger(w).includes('幸运铜币'), 'Ledger shows shortage & MUV custom item');
 
     // 2) Arrive at inn & stay overnight -> lodging -5g, clears supply_shortage, does NOT consume supply
-    w = stepFront(w, 'arrive_inn', DAY(3, 12, 0), '<status_bar><prologue_step flag="arrived_oakhaven"/><move to="inn"/><time elapsed="240"/></status_bar>');
+    w = stepFront(w, 'arrive_inn', DAY(3, 12, 0), '<status_bar><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="inn"/><time elapsed="240"/></status_bar>');
     // Buy 6 supply at 1g each in inn -> gold 30->24, supply 0->6, clears shortage immediately
     assert.throws(() => sb.OKH_APP_PARSE.buildFront('<status_bar><economy op="buy_supply" count="0"/></status_bar>', DAY(3, 13), w, { config: cfg }));
     assert.throws(() => sb.OKH_APP_PARSE.buildFront('<status_bar><economy op="buy_supply" count="5" gold="1"/></status_bar>', DAY(3, 13), w, { config: cfg }));

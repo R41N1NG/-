@@ -57,6 +57,7 @@ const APP = [
   'okh_app_flags',
   'okh_app_debug',
   'okh_app_map',
+  'okh_app_opening',
   'okh_app_hud',
   'okh_app_entry'
 ]

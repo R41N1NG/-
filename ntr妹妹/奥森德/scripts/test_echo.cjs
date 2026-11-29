@@ -82,7 +82,7 @@ test('only a matching unlocked narrative image is collected, and edits and rollb
   const chat = sb._ctxObj.chat;
   const reply = mes => ({ is_user: false, mes });
   const send = (mes = def.triggerCommand) => chat.push({ is_user: true, mes });
-  const collect = () => sb.OKH_APP_ALBUM.list(app.world());
+  const collect = () => sb.OKH_APP_ALBUM.list(app.world()).filter(x => x.id === cg.id);
   send();
   assert(!(await app.beforeGeneration()).text.includes(marker));
   chat.push(reply(rendered));
@@ -254,9 +254,9 @@ test('gulan_final_fall_dark settles covertly with dragon_mark_linger tag and unl
   const gen = await app.beforeGeneration();
   assert(gen.text.includes('【撰写约束】正文中严禁出现任何种族称谓或特殊族群字眼'));
   assert(!gen.text.includes('侏儒'));
-  assert(!gen.text.includes('okh-echo:'));
+  assert(gen.text.includes('okh-echo:cg_gulan_final_fall'));
 
-  chat.push({ is_user: false, mes: '<content>回放完成。</content><status_bar><time elapsed="0"/></status_bar>' });
+  chat.push({ is_user: false, mes: '<content>回放完成。\n![血脉深处的黑龙烙印](okh-echo:cg_gulan_final_fall)</content><status_bar><time elapsed="0"/></status_bar>' });
   const report = await app.onMessage(1);
   assert.notEqual(report.echoNeedsRetry, true);
   assert.equal(app.world().playerState.pendingEchoes.find(item => item.id === 'echo_gulan_final_fall').status, 'viewed');

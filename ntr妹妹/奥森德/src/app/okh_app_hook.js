@@ -1,6 +1,6 @@
 /**
  * @module okh_app_hook
- * @updated 2026-11-23 19:57
+ * @updated 2026-11-28 12:08
  * @status active
  * @reason 调用时绑定聊天、生成失败清理、递增取消版本、回滚窗口校验与原子替换回复
  */
@@ -62,10 +62,11 @@
     if (!entry.marker || ECHO.hasReplyMarker(chat[target]?.mes, entry.def.cgId)) {
       return { command: entry.def.triggerCommand, retry: false };
     }
-    return { command: null, retry: !ECHO.isViewed(before, entry.def.id) };
+    return { command: null, retry: !ECHO.hasDeliveredImage(before, entry.def.id, entry.def.cgId) };
   }
   async function inject(text, s) {
     if (text) W.assertSession(s);
+    text = W.resolvePlayer(text, W.playerName('{{user}}'));
     if (options.inject) {
       const result = await options.inject(text, { chatId: s.id });
       u.check(result !== false, '提示词注入接口报告失败，事件未确认');
@@ -382,7 +383,12 @@
         const echo = ECHO.replayEntry(promptWorld, userCommandBefore(chat, generation.targetIndex), ALBUM.findImage);
         const echoInjection = echo ? [
           echo.def.promptGuidance,
-          ...(echo.marker ? [
+          ...(echo.marker && echo.endMarker ? [
+            '在本轮 <content> 正文回放的开头另起一行，原样写出以下开篇插图标记（不要放进代码块或状态栏）：',
+            echo.marker,
+            '在本轮 <content> 正文回放的结尾另起一行，原样写出以下收尾插图标记（不要放进代码块或状态栏）：',
+            echo.endMarker
+          ] : echo.marker ? [
             '在本轮 <content> 正文回放中另起一行，原样写出以下插图标记。不要放进代码块或状态栏。',
             echo.marker
           ] : []),
@@ -524,9 +530,34 @@
       return { ok: true, changed: true, message: res?.message || '', report: res?.report || null, state: draft };
     });
   }
+  /** 保存开局职业，并将它写入首楼的回滚基线。 */
+  function chooseOpeningClass(id, session) {
+    return serialSession(async s => {
+      u.check(!activeGeneration, '正在生成回复中，请稍后再试')
+      await W.ensureWorld(false, s)
+      const chat = W.context()?.chat || []
+      u.check(root.OKH_APP_OPENING.canChoose(chat), '请在新聊天的开场页选择初始职业')
+      const envelope = W.readEnvelope(s), before = envelope.world
+      const state = u.clone(before)
+      const adventure = root.OKH_APP_ADVENTURE
+      adventure.chooseClass(state, id)
+      const history = envelope.history.map(record => {
+        if (record.chatIndex !== 0) return record
+        const openingBaseline = u.clone(record.before)
+        adventure.chooseClass(openingBaseline, id)
+        return { ...record, before: openingBaseline }
+      })
+      state.bg.revision = before.bg.revision + 1
+      await W.commit(s, { expectedRevision: before.bg.revision, state, checkpoint: null, reason: 'opening-class', history })
+      await publish(s)
+      root.OKH_APP_HUD?.render?.(true)
+      return state
+    }, session)
+  }
   function restore(id) { return serialSession(async s => { await restoreRecord(s, id); await publish(s); }); }
   root.OKH_APP_HOOK = Object.freeze({ RHYTHM, configure, attach, detach, step, onMessage,
-    beforeGeneration, cancelGeneration, syncHistory, refreshWorldbook, restore, applyLocal, fingerprint, revisionFor,
+    beforeGeneration, cancelGeneration, syncHistory, refreshWorldbook, restore, applyLocal, chooseOpeningClass, fingerprint, revisionFor,
     applyFront: (front, opts = {}) => step(opts.minutes ?? 0, { ...opts, frontOverride: front }),
     parseElapsed: text => P.parseStatusBar(text).elapsed, lastReport: () => last, publish });
 })(globalThis);
+

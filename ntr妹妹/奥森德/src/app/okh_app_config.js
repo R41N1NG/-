@@ -42,7 +42,11 @@
       completeReply(world, before, command) {
         if (!command.playerAction) root.OKH_APP_ADVENTURE.settleFieldCombat(world, before, command.front?.combatTemper)
         if (ECHO.completeReplay(world, before, command, ALBUM.findImage)) ALBUM.sync(world)
-        if (command.front?.clearLocalDigest && world.bg?.localDigest?.length) world.bg.localDigest = []
+        if (command.front?.clearLocalDigest && world.bg) {
+          if (world.bg.localDigest?.length) world.bg.localDigest = []
+          world.bg.localTimeSpentMin = 0
+          world.bg.localRestUsed = false
+        }
       },
       applyPlayerAction: root.OKH_APP_ADVENTURE.apply,
       afterTimeStep: root.OKH_APP_ADVENTURE.tick,

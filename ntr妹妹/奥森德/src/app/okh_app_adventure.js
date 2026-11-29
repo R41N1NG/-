@@ -92,17 +92,22 @@
     return world
   }
 
-  function chooseClass(world, id) {
-    const ps = world.playerState
-    u.check(u.own(SKILLS.CLASSES, id), '未知主职业')
-    u.check(!ps.classChosen && ps.tier === 2 && !ps.realmProgress && !world.ruinState?.current, '主职业已定或已开始实战修行')
+  function startingSkills(id) {
     const cls = SKILLS.CLASSES[id]
     const skills = Object.values(SKILLS.catalog)
     const starter = skills.find(skill => skill.branch === cls.branch) || SKILLS.catalog.skill_first_aid
     const specialty = skills.find(skill => skill.reqClass === id && skill.tier <= 2)
+    return [starter, specialty || SKILLS.catalog.skill_basic_breach]
+  }
+
+  function chooseClass(world, id) {
+    const ps = world.playerState
+    u.check(u.own(SKILLS.CLASSES, id), '未知主职业')
+    u.check(SKILLS.CLASSES[id].selectable !== false, '该主职业暂未开放')
+    u.check(!ps.classChosen && ps.tier === 2 && !ps.realmProgress && !world.ruinState?.current, '主职业已定或已开始实战修行')
     ps.currentClass = id
     ps.classChosen = true
-    ps.equippedSkills = [starter.id, (specialty || SKILLS.catalog.skill_basic_breach).id]
+    ps.equippedSkills = startingSkills(id).map(skill => skill.id)
     for (const skillId of ps.equippedSkills) SKILLS.learn(world, skillId)
     syncRanks(world)
   }
@@ -564,7 +569,22 @@
         const fullMsg = stopHint ? `${summary}。${stopHint}，可直接发消息延续演绎或选择当前行动` : summary
         return { message: fullMsg, report: lastReport, digest: '在遗迹中推进：' + summary }
       }
+      const beforeMin = world.timeMin
+      const spent = Number.isSafeInteger(world.bg?.localTimeSpentMin) ? world.bg.localTimeSpentMin : 0
+      if (verb === '休整') {
+        u.check(!world.bg?.localRestUsed, '本轮已完成休整或休息，请先发送消息推进剧情')
+        u.check(spent === 0 || spent + 240 <= 720, '本轮零楼累计耗时已达上限，请先发送消息推进剧情')
+      }
       const res = runAdvance(world, { id: key, revision: 'local', toMin: world.timeMin, playerAction: '【冒险】' + cmd })
+      const delta = Math.max(0, world.timeMin - beforeMin)
+      if (delta > 0) {
+        world.bg ||= {}
+        world.bg.localTimeSpentMin = spent + delta
+      }
+      if (verb === '休整') {
+        world.bg ||= {}
+        world.bg.localRestUsed = true
+      }
       const msg = world.playerState.lastAdventure || '操作已完成'
       const skipDigest = ['装配', '卸下'].includes(verb)
       return {
@@ -576,11 +596,19 @@
     if (spec.kind === 'economy') {
       const { op, tier, count, npc } = spec
       const minutes = op === 'work' ? (DATA.WORK_TERMS[tier]?.minutes ?? 0) : 0
+      const spent = Number.isSafeInteger(world.bg?.localTimeSpentMin) ? world.bg.localTimeSpentMin : 0
+      if (minutes > 0 && spent > 0) {
+        u.check(spent + minutes <= 720, '本轮零楼累计耗时已达上限（12 小时），请先发送消息推进剧情')
+      }
       const econ = { op, ...(tier ? { tier } : {}), ...(count !== undefined ? { count } : {}), ...(npc ? { npc } : {}) }
       const res = runAdvance(world, {
         id: key, revision: 'local', toMin: world.timeMin + minutes, interactingIds: [],
         front: { economies: [econ] }
       })
+      if (minutes > 0) {
+        world.bg ||= {}
+        world.bg.localTimeSpentMin = spent + minutes
+      }
       const descMap = {
         buy_supply: `在${locLabel}购入 ${count || 1} 份补给`,
         donate: `在${locLabel}向塞西莉亚进行${tier === 'large' ? '大额' : '小额'}募捐`,
@@ -593,7 +621,7 @@
       u.check(u.own(root.OKH_APP_CONFIG?.LOCATIONS || {}, spec.to), '未知地点')
       if (world.playerLocation === spec.to) return { noChange: true, message: '已在当前地点' }
       const res = runAdvance(world, {
-        id: key, revision: 'local', toMin: world.timeMin + 15, interactingIds: [],
+        id: key, revision: 'local', toMin: world.timeMin, interactingIds: [],
         front: { playerLocation: spec.to }
       })
       const targetName = root.OKH_APP_CONFIG.LOCATIONS[spec.to] || spec.to
@@ -601,17 +629,28 @@
     }
     if (spec.kind === 'inn_rest') {
       u.check(!world.ruinState?.current && world.playerLocation === 'inn', '须在断剑与麦酒旅店才可回房休息')
+      u.check(!world.bg?.localRestUsed, '本轮已完成休整或休息，请先发送消息推进剧情')
       const hasPending = Object.values(world.bg?.eventStates || {}).some(ev => ev.status === 'pending')
       u.check(!hasPending, '当前有待回应的异象浮想，请先在手札处理')
+      const targetMin = nextPhaseStart(world.timeMin)
+      const delta = Math.max(0, targetMin - world.timeMin)
+      const spent = Number.isSafeInteger(world.bg?.localTimeSpentMin) ? world.bg.localTimeSpentMin : 0
+      if (delta > 0 && spent > 0) {
+        u.check(spent + delta <= 720, '本轮零楼累计耗时已达上限，请先发送消息推进剧情')
+      }
       const res = runAdvance(world, {
-        id: key, revision: 'local', toMin: nextPhaseStart(world.timeMin), interactingIds: [], front: {}
+        id: key, revision: 'local', toMin: targetMin, interactingIds: [], front: {}
       })
+      world.bg ||= {}
+      world.bg.localRestUsed = true
+      world.bg.localTimeSpentMin = spent + delta
       const message = '在断剑与麦酒旅店回房休息至下一时段'
       return { message, report: res.report, digest: message }
     }
     throw Error('未知的本地操作类型')
   }
 
-  root.OKH_APP_ADVENTURE = Object.freeze({ guilds, guildRank, shopMedicines, usableMedicines: shopMedicines, initialize, gain, isAvailable, roomOptions, apply, runLocal, tick, settleFieldCombat })
+  root.OKH_APP_ADVENTURE = Object.freeze({ guilds, guildRank, shopMedicines, usableMedicines: shopMedicines, initialize, startingSkills, chooseClass, gain, isAvailable, roomOptions, apply, runLocal, tick, settleFieldCombat })
 })(globalThis)
+
 

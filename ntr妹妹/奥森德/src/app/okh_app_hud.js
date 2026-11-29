@@ -125,7 +125,7 @@
   const CHAR_META = {
     gulan: {
       sigil: '⚔', role: '半龙人剑士',
-      bio: '伯里与妮丝的母亲，威严寡言，以武道身教磨砺后辈，从不代劳琐事。',
+      bio: '{{user}}与妮丝的母亲，威严寡言，以武道身教磨砺后辈，从不代劳琐事。',
       actions: [
         { label: '请教剑术或对练', prompt: '向古兰请教剑术并约一场对练', tag: '对练请教' },
         { label: '照料起居或打理剑具', prompt: '帮古兰擦拭打理重剑并照料日常起居', tag: '日常照料' }
@@ -141,7 +141,7 @@
     },
     nise: {
       sigil: '✧', role: '见习法师',
-      bio: '伯里之妹，骄傲好胜、好奇心旺，热衷钻研法术与新奇物件。',
+      bio: '{{user}}之妹，骄傲好胜、好奇心旺，热衷钻研法术与新奇物件。',
       actions: [
         { label: '探讨法术笔记或稳心指点', prompt: '坐下来陪妮丝探讨法术笔记并指点施法细节', tag: '法术研讨' },
         { label: '兄妹闲聊或陪她见识新鲜事', prompt: '顺着妮丝的话题斗嘴闲聊，带她看看附近的新奇事物', tag: '日常陪伴' }
@@ -1901,7 +1901,7 @@
 
   function buildRenderSignature(world) {
     // Include flags and event details as well as visible counters. Privacy can change without time advancing.
-    return JSON.stringify([mapSessionKey(), world, W.presentation()])
+    return JSON.stringify([mapSessionKey(), W.playerName(), world, W.presentation()])
   }
 
   function rerenderCurrent() {
@@ -1957,6 +1957,7 @@
       for (const el of document.querySelectorAll('[data-okh-watch]')) { el.hidden = true; el.textContent = '' }
       return false
     }
+    root.OKH_APP_OPENING?.render(document, world)
     ensureMessageHud()
     if (albumLightbox && !collectedMemories(world).some(item => item.id === albumLightbox.id)) closeLightbox()
 
@@ -1974,7 +1975,7 @@
       // Keep full state fingerprints in this closure, not duplicated into every historical message.
       const targetSig = `${modeTag}:${renderRevision}`
       if (force || changed || el.getAttribute('data-okh-sig') !== targetSig) {
-        el.innerHTML = isLatest ? buildHudHtml(world) : buildCompactHudHtml(world)
+        el.innerHTML = W.resolvePlayer(isLatest ? buildHudHtml(world) : buildCompactHudHtml(world), escapeHtml(W.playerName()))
         el.setAttribute('data-okh-sig', targetSig)
         el.setAttribute('data-okh-ready', '1')
       }
@@ -2046,5 +2047,6 @@
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this)
 ;
+
 
 

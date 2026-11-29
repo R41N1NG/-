@@ -38,6 +38,12 @@
 
   const STORE_PREFIX = 'okh_ava_';
   const STYLE_KEY = 'okh_bubble_portrait_style';
+  const SIZE_KEY = 'okh_bubble_avatar_size';
+  const AVATAR_SIZES = {
+    sm: { w: 48, h: 60, font: 18 },
+    md: { w: 64, h: 80, font: 24 },
+    lg: { w: 84, h: 106, font: 30 }
+  };
   const PLAYER_KEY = '__player__';
   const MAX_BYTES = 20 * 1024 * 1024;
   const DONE = 'data-okh-ava-done';
@@ -60,7 +66,6 @@
     '妮丝': '',
     '伊丝娜': '',
     '奥萝拉': '',
-    '伯里': '',
     '塞西莉亚': '',
     '艾琳': '',
     '爱德': '',
@@ -72,6 +77,10 @@
     try { return root.localStorage?.getItem(key); } catch (_) { return null; }
   }
 
+  function removeStore(key) {
+    try { root.localStorage?.removeItem(key); return true; } catch (_) { return false; }
+  }
+
   function saveStore(key, val) {
     try {
       root.localStorage?.setItem(key, val);
@@ -81,6 +90,8 @@
   }
 
   let portraitStyle = store(STYLE_KEY) === 'chibi' ? 'chibi' : 'original';
+  let avatarSize = AVATAR_SIZES[store(SIZE_KEY)] ? store(SIZE_KEY) : 'md';
+  function currentAvatarSize() { return AVATAR_SIZES[avatarSize] || AVATAR_SIZES.md; }
 
   function fromState(d) {
     const st = d?.stat_data;
@@ -89,6 +100,8 @@
   }
 
   function playerName() {
+    const persona = root.OKH_APP_WORLD?.playerName('');
+    if (persona) return persona;
     let v = '';
     try {
       const M = root.Mvu || (root.parent && root.parent.Mvu);
@@ -113,8 +126,8 @@
     if (!who) return false;
     const trimmed = String(who).trim();
     if (ME && trimmed === ME) return true;
-    if (Object.prototype.hasOwnProperty.call(DEFAULT_AVATARS, trimmed) && trimmed !== '伯里') return false;
-    return ['我', '你', '您', '玩家', '主角', '{{user}}', '伯里', 'Boli'].includes(trimmed);
+    if (Object.prototype.hasOwnProperty.call(DEFAULT_AVATARS, trimmed)) return false;
+    return ['我', '你', '您', '玩家', '主角', '{{user}}'].includes(trimmed);
   }
 
   function avatarKey(who) {
@@ -205,9 +218,9 @@
         justify-content: flex-end !important;
       }
       .okh-avatar {
-        flex: 0 0 44px !important;
-        width: 44px !important;
-        height: 56px !important;
+        flex: 0 0 var(--okh-ava-w, 64px) !important;
+        width: var(--okh-ava-w, 64px) !important;
+        height: var(--okh-ava-h, 80px) !important;
         border-radius: 4px !important;
         border: 1px solid rgba(226, 199, 146, 0.4) !important;
         background: #181d25 !important;
@@ -217,7 +230,7 @@
         align-items: center !important;
         justify-content: center !important;
         color: rgba(226, 199, 146, 0.9) !important;
-        font-size: 18px !important;
+        font-size: var(--okh-ava-fs, 24px) !important;
         font-weight: bold !important;
         cursor: pointer !important;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
@@ -373,9 +386,11 @@
     const img = imageFor(who, face, outfit);
     host.style.setProperty('background-image', img ? `url("${img}")` : '', 'important');
     host.textContent = img ? '' : (who.slice(0, 1) || '◈');
-    host.style.setProperty('flex', '0 0 44px', 'important');
-    host.style.setProperty('width', '44px', 'important');
-    host.style.setProperty('height', '56px', 'important');
+    const sz = currentAvatarSize();
+    host.style.setProperty('flex', `0 0 ${sz.w}px`, 'important');
+    host.style.setProperty('width', `${sz.w}px`, 'important');
+    host.style.setProperty('height', `${sz.h}px`, 'important');
+    host.style.setProperty('font-size', `${sz.font}px`, 'important');
     host.style.setProperty('border-radius', '4px', 'important');
     host.style.setProperty('align-self', 'flex-start', 'important');
     host.style.setProperty('box-sizing', 'border-box', 'important');
@@ -465,6 +480,7 @@
 
         const nm = d.querySelector('[data-okh-dlg-name]');
         if (nm) {
+          if (right && who === '{{user}}' && nm.textContent !== (ME || '玩家')) nm.textContent = ME || '玩家';
           nm.style.setProperty('font-size', '12px', 'important');
           nm.style.setProperty('color', '#9b8764', 'important');
           nm.style.setProperty('margin-bottom', '4px', 'important');
@@ -514,8 +530,14 @@
         <button type="button" class="okh-ava-btn" data-okh-bmodal-act="chibi" aria-pressed="false">Q版头像</button>
         <button type="button" class="okh-ava-btn" data-okh-bmodal-act="original" aria-pressed="false">原版头像</button>
       </div>
+      <div class="okh-ava-overlay-btns" role="group" aria-label="气泡头像大小">
+        <button type="button" class="okh-ava-btn" data-okh-bmodal-act="size-sm" aria-pressed="false">小头像</button>
+        <button type="button" class="okh-ava-btn" data-okh-bmodal-act="size-md" aria-pressed="false">中头像</button>
+        <button type="button" class="okh-ava-btn" data-okh-bmodal-act="size-lg" aria-pressed="false">大头像</button>
+      </div>
       <div class="okh-ava-overlay-btns">
         <button type="button" class="okh-ava-btn" data-okh-bmodal-act="upload">更换默认头像</button>
+        <button type="button" class="okh-ava-btn" data-okh-bmodal-act="clear-custom">清除自定义头像</button>
         <button type="button" class="okh-ava-btn" data-okh-bmodal-act="close">关闭</button>
       </div>
     `;
@@ -533,9 +555,35 @@
         updateZoomPortrait(modal, src, who);
         refreshAvatars();
       }
+      if (act === 'size-sm' || act === 'size-md' || act === 'size-lg') {
+        avatarSize = act.slice(5);
+        saveStore(SIZE_KEY, avatarSize);
+        const sz = currentAvatarSize();
+        for (const d of getTargetDocuments()) {
+          d?.documentElement?.style?.setProperty('--okh-ava-w', sz.w + 'px');
+          d?.documentElement?.style?.setProperty('--okh-ava-h', sz.h + 'px');
+          d?.documentElement?.style?.setProperty('--okh-ava-fs', sz.font + 'px');
+        }
+        const who = modal.getAttribute('data-okh-bmodal-who') || '';
+        const src = imageFor(who, expressionFor(returnFocus), outfitFor(returnFocus, who));
+        updateZoomPortrait(modal, src, who);
+        refreshAvatars();
+      }
       if (act === 'upload') {
         const who = modal.getAttribute('data-okh-bmodal-who') || '';
         if (who) pickFile(who);
+      }
+      if (act === 'clear-custom') {
+        const who = modal.getAttribute('data-okh-bmodal-who') || '';
+        if (who) {
+          const hadCustom = Boolean(store(STORE_PREFIX + avatarKey(who)));
+          removeStore(STORE_PREFIX + avatarKey(who));
+          const src = imageFor(who, expressionFor(returnFocus), outfitFor(returnFocus, who));
+          updateZoomPortrait(modal, src, who);
+          refreshAvatars();
+          const st = modal.querySelector('[data-okh-bmodal-status]');
+          if (st) st.textContent = hadCustom ? '已清除自定义头像，已恢复默认/表情头像。' : '当前未设置自定义头像。';
+        }
       }
     });
 
@@ -574,6 +622,11 @@
     for (const style of ['chibi', 'original']) {
       modal.querySelector(`[data-okh-bmodal-act="${style}"]`)?.setAttribute('aria-pressed', String(portraitStyle === style));
     }
+    for (const szKey of ['sm', 'md', 'lg']) {
+      modal.querySelector(`[data-okh-bmodal-act="size-${szKey}"]`)?.setAttribute('aria-pressed', String(avatarSize === szKey));
+    }
+    const clearBtn = modal.querySelector('[data-okh-bmodal-act="clear-custom"]');
+    if (clearBtn) clearBtn.disabled = !store(STORE_PREFIX + avatarKey(label));
     showZoomPortrait(modal.querySelector('[data-okh-bmodal-box]'), src, label);
   }
 
@@ -780,4 +833,5 @@
   });
 
 })(typeof globalThis !== 'undefined' ? globalThis : this);
+
 

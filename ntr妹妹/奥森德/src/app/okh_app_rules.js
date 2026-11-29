@@ -92,7 +92,7 @@
         if (world.npcs?.ed) {
           out.push({ target: 'ed', monitored: true, move: world.playerLocation || 'wilds' })
         }
-      } else if (flag === 'arrived_oakhaven' && !arrivedNow) {
+      } else if (flag === 'arrived_oakhaven' && !arrivedNow && edNow) {
         arrivedNow = true
         const day = Math.floor((world.timeMin ?? 0) / 1440) + 1
         out.push({ target: 'world', worldFlags: { arrived_oakhaven: true, arrivedDay: day, arrivedOakhavenAtMin: world.timeMin } })
