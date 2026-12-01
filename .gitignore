@@ -1,0 +1,29 @@
+# ── 依赖与产物 ─────────────────────────────
+node_modules/
+artifacts/
+dist-tmp/
+
+# ── 浏览器 / 自动化临时目录（体积大、纯机器生成） ──
+_tools/.chrome-profile/
+_tools/.chrome-test3/
+_tools/mock_signin/
+**/.chrome-profile/
+**/Crashpad/
+**/ShaderCache/
+**/GPUPersistentCache/
+**/DawnGraphiteCache/
+**/SmartScreen/
+_tools/.chrome-err.txt
+_tools/.chrome-out.txt
+
+# ── 截图与调试输出 ─────────────────────────
+尾行/work/shots/
+scratch_ref_bubble.js
+
+# ── 备份 / 二进制残渣 ──────────────────────
+*.bak
+*.bak.png
+*.backup.json
+_chara_raw.bin
+*.tmp
+*.log
