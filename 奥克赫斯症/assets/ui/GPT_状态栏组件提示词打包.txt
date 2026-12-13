@@ -1,0 +1,23 @@
+====================================================================
+《医院》状态栏 UI 美术组件 · GPT 生图提示词整包（共 6 张 · 仅状态栏）
+保存目录：E:\角色卡制作\医院\assets\ui\
+定稿时间：2026-12-12 02:39
+====================================================================
+
+[01] ui_crystal_normal.png | 1:1 | 透明底 PNG | 西幻主角仪 · 完好充沛赤晶簇
+A highly detailed dark-fantasy game UI asset of a levitating multi-faceted crimson ruby mana crystal cluster, centered upright. One large sharp hexagonal main ruby prism flanked by two smaller floating side ruby shards. Rich translucent deep crimson and ruby-red gemstone with warm glowing molten-gold inner core, crisp specular crystal reflections, delicate forged blackened-iron filigree clasp at the bottom tip, subtle floating warm ember sparks. Painterly realistic RPG item rendering, dramatic warm firelight rim lighting, isolated on a fully transparent background (PNG alpha), generous empty margin around the object, strictly centered, no outer magic rings, no frame, no text, no letters, no watermark. Aspect ratio 1:1.
+
+[02] ui_crystal_cracked.png | 1:1 | 透明底 PNG | 西幻主角仪 · 受难碎裂赤晶簇（与 01 同机位切换）
+A highly detailed dark-fantasy game UI asset matching a levitating multi-faceted crimson ruby crystal cluster in the exact same upright centered composition, but severely fractured and fading. Deep jagged obsidian-black cracks running across dimmed dark burgundy crystal facets, faint dying blood-red light leaking through the fissures, the two smaller side crystal shards drifting apart and breaking into tiny floating splinters, cold desaturated shadows, fragile withered atmosphere. Painterly realistic RPG item rendering, isolated on a fully transparent background (PNG alpha), generous empty margin around the object, strictly centered, no outer magic rings, no frame, no text, no letters, no watermark. Aspect ratio 1:1.
+
+[03] ui_watch_brass.png | 1:1 | 透明底 PNG | 独立跨界信物 · 古黄铜镂空机械怀表（带右下月牙旧磕痕）
+A museum-grade realistic game UI icon of an antique weathered brass mechanical pocket watch, straight front view, open bezel showing an intricate dark obsidian-bronze watch face with delicate Roman numeral tick marks and a small exposed skeletonized brass gear window at the bottom-left. Classic vintage top crown and bow ring. IMPORTANT detail: a distinct fingernail-sized crescent-shaped old dent and scratch on the lower-right edge of the brass rim, catching a crisp warm metallic highlight. Warm aged antique brass patina, moody cinematic rim light, NO second hand (leave clean center brass pin for code animation), isolated on a fully transparent background (PNG alpha), generous margin, strictly centered, no chain clutter, no text, no brand logo, no watermark. Aspect ratio 1:1.
+
+[04] ui_fantasy_corner.png | 1:1 | 透明底 PNG | 西幻石板四隅雕花角件（画左上 1 张，四角自动镜像）
+A single intricate dark-fantasy UI corner ornament for the top-left corner of a panel frame, L-shaped gothic forged blackened-iron and antique darkened-bronze filigree metalwork, featuring a tiny inlaid glowing crimson ruby cabochon rivet right at the corner joint. Crisp metallic bevels, subtle warm firelight reflection, clean sharp silhouette, strictly aligned to the top-left corner pointing right and down, isolated on a fully transparent background (PNG alpha), no background slab, no text, no watermark. Aspect ratio 1:1.
+
+[05] ui_fantasy_bg_tex.png | 16:9 | 横图底纹 | 西幻状态栏暗夜石板底纹
+Seamless dark moody slate-stone UI panel background texture for a dark fantasy RPG interface. Deep cold midnight obsidian-charcoal matte stone grain with very faint carved arcane geometric hairline engravings, subtle warm hearth-amber ambient glow from the bottom-left corner and faint crimson-ruby aura toward the right side, dark clean center area preserving high contrast for overlaid UI text. Minimalist atmospheric game UI backdrop, no characters, no objects, no border frame, no text, no watermark. Aspect ratio 16:9.
+
+[06] ui_bond_seal.png | 1:1 | 透明底 PNG | 羁绊 100 刻度门栓封印徽章（破表 101+ 击穿特效用）
+A small ornate dark-fantasy game UI clasp seal icon, upright vertical diamond-shaped blackened-iron and antique bronze lock emblem inlaid with a glowing dark-crimson ruby jewel in the center, designed as a metallic barrier stopper on a progress gauge. Crisp sculpted metal edges, subtle warm metallic sheen, isolated on a fully transparent background (PNG alpha), generous margin, strictly centered, no text, no letters, no watermark. Aspect ratio 1:1.
