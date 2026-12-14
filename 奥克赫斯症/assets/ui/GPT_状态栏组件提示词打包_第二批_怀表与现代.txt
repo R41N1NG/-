@@ -1,0 +1,30 @@
+====================================================================
+《医院》状态栏 UI 美术组件 · 第二批打包（小怀表补完 2 张 + 现代临床位面 5 张，共 7 张）
+保存目录：E:\角色卡制作\医院\assets\ui\
+定稿时间：2026-12-12 08:00
+====================================================================
+
+-------------------- 一、小怀表独立信物区补完（2 张） --------------------
+
+[07] ui_watch_jammed.png | 1:1 | 透明底 PNG | 古黄铜怀表 · 卡齿骤停/跨界异化态（与 ui_watch_brass 同机位）
+A museum-grade realistic game UI icon matching an antique weathered brass mechanical pocket watch in the exact same straight front view and centered composition, showing an eerie anomalous jammed state. Dark obsidian-bronze watch face with delicate Roman numeral tick marks and small exposed skeletonized brass gear window at the bottom-left, vintage top crown and bow ring, and the distinct fingernail-sized crescent-shaped old dent on the lower-right edge of the brass rim. NOW showing subtle surreal dimensional tension: faint hairline stress crack across the watch crystal glass, slight cold condensation frost mist at the upper edge, faint pale cyan-blue and molten-amber static shimmer trapped inside the jammed gears and glowing softly along the crescent dent. NO second hand (leave clean center brass pin for code animation), isolated on a fully transparent background (PNG alpha), generous margin, strictly centered, no chain clutter, no text, no brand logo, no watermark. Aspect ratio 1:1.
+
+[08] ui_watch_tray_bg.png | 16:9 | 横图底纹 | 独立跨界信物匣底托（胡桃木 × 暗棕绒布微光）
+Seamless top-down studio texture of a refined vintage horologist keepsake tray backdrop for a game UI bar. Deep muted dark walnut wood grain subtly transitioning into matte dark espresso-brown velvet cloth in the center, framed by a hairline tarnished antique brass inlay groove near the edges, soft warm directional museum spotlight from the left fading gently into deep dark shadow, clean uncluttered dark center for sharp text legibility. Minimalist tactile vintage artifact backdrop, no watch, no objects, no text, no letters, no watermark. Aspect ratio 16:9.
+
+-------------------- 二、现代医院位面组件（5 张 · 精准对仗西幻） --------------------
+
+[09] ui_modern_bg_tex.png | 16:9 | 横图底纹 | 圣白桦现代无菌冷白临床病历板底纹（对仗西幻石板底纹）
+Seamless ultra-clean sterile modern clinical UI panel background texture. Cool pale alabaster-white medical-grade matte composite surface with faint cool steel-blue precision millimeter grid micro-lines and barely visible brushed aluminum sheen, subtle cool fluorescent daylight gradient from the top-left corner, crisp clean bright center area optimized for high-contrast dark slate text readability. Cold clinical industrial realism, sterile hospital medical chart aesthetic, no characters, no objects, no border frame, no text, no numbers, no watermark. Aspect ratio 16:9.
+
+[10] ui_modern_corner.png | 1:1 | 透明底 PNG | 现代医用不锈钢仪器护角件（画左上 1 张，四角镜像，对仗西幻角件）
+A single sleek realistic modern medical device UI corner bracket for the top-left corner of a clinical panel frame, L-shaped brushed surgical stainless steel and pale anodized aluminum industrial guard with crisp chamfered edges, featuring a tiny recessed Phillips-head micro screw and a pinpoint cool cyan-teal status indicator glass bead right at the corner joint. Clean sterile studio lighting, sharp metallic reflections, strictly aligned to the top-left corner pointing right and down, isolated on a fully transparent background (PNG alpha), no background panel, no text, no watermark. Aspect ratio 1:1.
+
+[11] ui_modern_bond_lock.png | 1:1 | 透明底 PNG | 现代临床 100 刻度警戒限位卡扣（对仗西幻封印门栓）
+A small sleek realistic modern medical UI threshold stopper clamp icon, upright vertical brushed stainless steel and dark slate-blue precision clinical lock clip with a tiny glossy glass indicator lens glowing faint cool cyan in the center, engineered as a physical limit stopper mounted on a clinical telemetry gauge bar. Crisp industrial metallic bevels, clean sterile hospital studio lighting, isolated on a fully transparent background (PNG alpha), generous margin, strictly centered, no text, no letters, no numbers, no watermark. Aspect ratio 1:1.
+
+[12] ui_modern_med_vial.png | 1:1 | 透明底 PNG | 靶向临床试验药瓶与药片微组件（现代底栏/给药交互装饰）
+A photorealistic game UI asset of a small clear medical glass clinical vial sealed with a brushed silver aluminum crimp cap and a blank pale blue-grey clinical paper band (strictly blank, NO text or printed lines), containing clear pale cyan-tinted sterile liquid, resting beside two small crisp white round scored pharmaceutical tablets. Clean sterile cool hospital studio lighting, crisp glass caustics and specular highlights, isolated on a fully transparent background (PNG alpha), generous margin, centered, no text, no letters, no numbers, no watermark. Aspect ratio 1:1.
+
+[13] ui_modern_clip.png | 2:1 | 横图透明底 PNG | 现代特护病历板顶部不锈钢金属压纸夹
+A photorealistic straight-on front view of a modern hospital medical clipboard top spring metal clip, crafted from cold brushed surgical stainless steel with two precision circular rivets, clean geometric industrial lever arch, crisp cool fluorescent light reflections along the metallic edges. Minimalist sterile clinical hardware UI asset, isolated on a fully transparent background (PNG alpha), centered horizontally, generous margin, no clipboard board behind it, no paper, no text, no logo, no watermark. Aspect ratio 2:1.
