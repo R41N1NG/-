@@ -1,15 +1,16 @@
 /**
  * @module      okh_bubble_side
- * @updated     2026-11-20 21:50
+ * @updated     2026-12-06 12:38
  * @status      active
- * @reason      对白气泡与发言美化独立引擎：自包含即时自执行、宿主DOM穿透、行内样式双重保险与实时MutationObserver监听，解决酒馆环境中样式丢失与异步初始化导致的美化失效问题
+ * @reason      移除顶层直接 return 拦截锁，改为先调用旧实例 stop() 清理后再挂载新闭包，遵循热插拔更新戒律
  * @deps        []
- * @provides    { boot, apply, refreshAvatars, openZoom, closeZoom }
+ * @provides    { boot, stop, apply, refreshAvatars, openZoom, closeZoom }
  */
 (function (root) {
   'use strict';
-  if (root.__okhBubbleSideInitialized) return;
-  root.__okhBubbleSideInitialized = true;
+  if (typeof root.OKH_BUBBLE_SIDE?.stop === 'function') {
+    try { root.OKH_BUBBLE_SIDE.stop(); } catch (_) {}
+  }
 
   // 跨窗口穿透：酒馆助手若在 iframe 运行，主聊天消息在宿主 window.parent.document
   function getTargetDocuments() {
@@ -439,6 +440,29 @@
     for (let di = 0; di < docs.length; di++) {
       const doc = docs[di];
       if (!doc?.querySelectorAll) continue;
+      // 残响插图复用 OKH_APP_ALBUM 唯一图源，避免在 regex_scripts 中重复内嵌 22 份 base64
+      const echoImgs = doc.querySelectorAll('img[data-okh-echo-img]');
+      for (let ei = 0; ei < echoImgs.length; ei++) {
+        const el = echoImgs[ei];
+        const imgId = el.getAttribute('data-okh-echo-img');
+        if (!el.getAttribute('src')) {
+          const entry = imgId && root.OKH_APP_ALBUM?.findImage?.(imgId);
+          if (entry?.src) {
+            if (root.OKH_APP_ASSETS) root.OKH_APP_ASSETS.applyToImg(el, entry.src, img => { img.style.display = 'none'; });
+            else el.setAttribute('src', entry.src);
+          }
+        }
+        // 若该残响配置了专属 MP3，则在正文插图正下方挂载细金留声条
+        const ea = root.OKH_ECHO_AUDIO;
+        const echoId = ea?.echoIdForCg?.(imgId);
+        if (echoId && ea.urlFor(echoId) && el.nextElementSibling?.getAttribute?.('data-okh-audio-bar') !== echoId) {
+          const bar = doc.createElement('div');
+          bar.className = 'okh-audio-bar';
+          bar.setAttribute('data-okh-audio-bar', echoId);
+          bar.innerHTML = `<button type="button" class="okh-audio-play" data-okh-act="audio-toggle" data-okh-audio-id="${echoId}" data-okh-audio-btn aria-label="播放或暂停残响留声">▶</button><span class="okh-audio-label">残响留声</span><span class="okh-audio-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="okh-audio-time" data-okh-audio-time>点击聆听</span>`;
+          el.insertAdjacentElement('afterend', bar);
+        }
+      }
       const dlgs = doc.querySelectorAll('[data-okh-dlg]');
       for (let k = 0; k < dlgs.length; k++) {
         const d = dlgs[k];

@@ -1,8 +1,8 @@
 /**
  * @module okh_app_time
- * @updated 2026-11-26 22:27
+ * @updated 2026-12-15 01:08
  * @status  active
- * @reason  跨日午夜唯一键去重结算：修复妮丝阶段一与阶段二跨日赌场值守标志 nise_casino_busy_today 维护逻辑，避免排班死锁
+ * @reason  将全部六位女角色的同房护夜（playerRoomTarget）接入跨夜防传送与清晨自动解除逻辑
  * @deps    OKH_APP_DATA
  * @provides { settleTimeEffects }
  */
@@ -14,6 +14,9 @@
   if (!DATA) throw Error('time 缺少 OKH_APP_DATA')
   const GULAN_BLOOD_LIMIT = DATA.ROSTER.find(npc => npc.id === 'gulan')._metricBounds.blood_density[1]
   const GULAN_NIGHT_POSITIONS = ['传教士式', '后入式', '侧卧交缠', '骑乘位', '抱膝深压']
+  const ISNA_FALLEN_POSITIONS = ['兽皮榻跪趴后入', '跨坐千夫长腰间', '悬空架腿深顶', '营帐木桌按压后入']
+  const NISE_NIGHT_POSITIONS = ['账房长桌俯卧式', '石台跪坐后入', '沙发椅正面坐跨', '侧卧深压']
+  const AURORA_NIGHT_POSITIONS = ['书房长椅抬裙后入', '丝绒扶手椅坐跨', '寝室大床传教士式', '窗台扶栏后入']
 
   function gulanRoomBlockedUntilMin(world, fromMin) {
     if (world.flags?.playerRoomTarget !== 'gulan') return -1
@@ -24,7 +27,7 @@
     return (Math.floor((fromMin - 360) / 1440) + 1) * 1440 + 360
   }
 
-  function makeNightSim(world, fromMin) {
+  function makeNightSim(world, fromMin, blockedIds, encounterIds) {
     const gulan = world.npcs?.gulan, isna = world.npcs?.isna, nise = world.npcs?.nise
     const aurora = world.npcs?.aurora, eileen = world.npcs?.eileen, cecilia = world.npcs?.cecilia, ed = world.npcs?.ed
     const others = {}
@@ -55,6 +58,7 @@
       baronyGranted: Boolean(world.flags?.player_barony_granted),
       innLastNight: Number.isFinite(world.flags?.lastInnSettledDay) ? world.flags.lastInnSettledDay : 0,
       edJoined: Boolean(world.flags?.ed_joined),
+      edDeclined: Boolean(world.flags?.ed_declined),
       edMonitored: Boolean(ed?.monitored),
       edAlive: Boolean(ed && ed.alive !== false),
       edPatience: ed?.values?.patience ?? 100,
@@ -69,8 +73,10 @@
       gulanStage: gulan?.stage ?? 0,
       gulanBloodDensity: gulan?.values?.blood_density ?? 0,
       gulanLoc: gulan?.location || null,
+      gulanEncounterNight: Boolean(encounterIds?.has?.('gulan') && gulan?.location === world.playerLocation && (gulan?.stage ?? 0) < 3),
       gulanRoomProtectedUntil: gulanRoomBlockedUntilMin(world, fromMin),
       gulanLastNight: Number.isFinite(gulan?.flags?.lastNightSettledDay) ? gulan.flags.lastNightSettledDay : 0,
+      orcCampDestroyed: Boolean(world.flags?.orc_camp_destroyed),
       isnaStage: isna?.stage ?? 0,
       isnaAlive: Boolean(isna && isna.alive !== false),
       isnaFrozen: Boolean(isna?.flags?.gold_desire_frozen),
@@ -92,6 +98,9 @@
       niseFirstDebtDone: Boolean(nise?.flags?.nise_first_debt_done),
       niseDebtRepaidOnce: Boolean(nise?.flags?.debt_repaid_once),
       niseDebtFrozen: Boolean(nise?.flags?.casino_debt_frozen),
+      niseFledCasino: Boolean(nise?.flags?.nise_fled_casino),
+      niseGambleImmune: Boolean(nise?.flags?.nise_gamble_immune),
+      niseBlocked: Boolean(blockedIds?.has?.('nise') || (world.flags?.playerRoomTarget === 'nise' && nise?.location === world.playerLocation)),
       niseCasinoGapDays: Number.isFinite(nise?.flags?.casinoGapDays) ? nise.flags.casinoGapDays : 0,
       niseHasAff: nise?.hasAffection !== false,
       niseAffLocked: Boolean(nise?.flags?.affection_locked),
@@ -101,6 +110,7 @@
       ceciliaStage: cecilia?.stage ?? 0,
       ceciliaFunds: cecilia?.values?.orphanage_funds ?? 0,
       ceciliaAff: cecilia?.values?.affection ?? 0,
+      ceciliaStabilized: Boolean(cecilia?.flags?.cecilia_funding_stabilized),
       ceciliaMidgameCrisis: Boolean(cecilia?.flags?.cecilia_midgame_crisis),
       ceciliaQuestStage: cecilia?.flags?.cecilia_quest_stage ?? 0,
       ceciliaAppealDays: Number.isFinite(cecilia?.flags?.ceciliaAppealDays) ? cecilia.flags.ceciliaAppealDays : 0,
@@ -112,6 +122,8 @@
       auroraStage: aurora?.stage ?? 0,
       auroraManorActive: Boolean(aurora?.flags?.manor_service_active),
       auroraLeftManor: Boolean(aurora?.flags?.aurora_left_manor),
+      auroraDebtCleared: Boolean(aurora?.flags?.aurora_debt_cleared),
+      auroraBlocked: Boolean(blockedIds?.has?.('aurora') || (world.flags?.playerRoomTarget === 'aurora' && aurora?.location === world.playerLocation)),
       auroraLoc: aurora?.location || null,
       auroraWorkedDay: Number.isFinite(aurora?.flags?.aurora_worked_manor_day) ? aurora.flags.aurora_worked_manor_day : 0,
       auroraDebt: aurora?.values?.debt_pressure ?? 0,
@@ -139,8 +151,10 @@
   function settleGulanNight(sim, k, changes) {
     if (sim.gulanLastNight >= k) return false
     let bloodGain = 0
-    const roomBlocked = k * 1440 < sim.gulanRoomProtectedUntil
-    if (!roomBlocked && sim.edJoined && sim.arrived && sim.gulanAlive && sim.edMonitored && sim.gulanLoc === sim.edLoc) {
+    const roomBlocked = k * 1440 < sim.gulanRoomProtectedUntil || sim.gulanEncounterNight
+    const edNightReach = (sim.edJoined && sim.edMonitored && sim.gulanLoc === sim.edLoc) ||
+      (sim.edDeclined && DATA.TOWN_LOCATIONS.includes(sim.gulanLoc))
+    if (!roomBlocked && sim.arrived && sim.gulanAlive && sim.edAlive && edNightReach) {
       const nightlyGrowth = sim.gulanStage >= 2 ? 2 : 1
       bloodGain = Math.min(nightlyGrowth, GULAN_BLOOD_LIMIT - sim.gulanBloodDensity)
     }
@@ -180,6 +194,18 @@
       }
     } else if (sim.gulanStage >= 3) {
       change.tagsRemove = ['mud_nightly_trace']
+      if (!roomBlocked && sim.arrived && sim.gulanAlive && sim.edAlive && edNightReach) {
+        change.dossierAdd = [{
+          type: 'encounter',
+          at: k * 1440,
+          location: sim.gulanLoc,
+          parts: ['chest', 'hips'],
+          penetrative: true,
+          internal: true,
+          position: GULAN_NIGHT_POSITIONS[k % GULAN_NIGHT_POSITIONS.length],
+          volumeMl: 12 + (k % 9)
+        }]
+      }
     }
     changes.push(change)
     sim.gulanLastNight = k
@@ -211,9 +237,20 @@
     } else if (sim.isnaAlive && sim.isnaCapturedOrc && !sim.isnaFallenOrc) {
       sim.isnaCaptiveDays += 1
       change.npcFlags.orcCaptiveDays = sim.isnaCaptiveDays
-    } else if (sim.isnaAlive && sim.isnaStage === 2 && !sim.isnaCapturedOrc && !sim.isnaFallenOrc && !sim.isnaMudSealCleared) {
+    } else if (sim.isnaAlive && sim.isnaStage === 2 && !sim.isnaCapturedOrc && !sim.isnaFallenOrc && !sim.isnaMudSealCleared && !sim.orcCampDestroyed) {
       sim.isnaMudDays += 1
       change.npcFlags.isnaMudDays = sim.isnaMudDays
+    } else if (sim.isnaAlive && sim.isnaFallenOrc && !sim.orcCampDestroyed) {
+      change.dossierAdd = [{
+        type: 'encounter',
+        at: k * 1440,
+        location: 'wilds_camp',
+        parts: ['hips', 'legs'],
+        penetrative: true,
+        internal: true,
+        position: ISNA_FALLEN_POSITIONS[k % ISNA_FALLEN_POSITIONS.length],
+        volumeMl: 50 + (k % 5) * 10
+      }]
     }
     changes.push(change)
     sim.isnaWorked = false
@@ -234,7 +271,8 @@
       add.gamble_debt = interest
       sim.niseDebt = Math.min(100, sim.niseDebt + interest)
     }
-    const isCasinoShift = (sim.niseStage === 1 || sim.niseStage === 2) && !sim.niseDebtFrozen && !sim.niseFledCasino
+    const isCasinoShift = (sim.niseStage === 1 || sim.niseStage === 2) &&
+      !sim.niseDebtFrozen && !sim.niseFledCasino && !sim.niseGambleImmune && sim.niseDebt > 0
     const npcFlags = {
       nise_browsed_today: false,
       nise_tease_today: false,
@@ -246,7 +284,7 @@
       ...DAILY.affectionFlags(k + 1),
       lastNightSettledDay: k
     }
-    if (sim.arrived && sim.niseAlive && sim.niseStage < 3 && !fugitivePaused && !sim.niseDebtFrozen &&
+    if (sim.arrived && sim.niseAlive && sim.niseStage < 3 && !fugitivePaused && !sim.niseDebtFrozen && !sim.niseGambleImmune &&
         sim.niseTastedCasino && (!sim.niseFirstDebtDone || sim.niseDebt > 0 || (sim.niseDebtRepaidOnce && sim.niseAff < 90))) {
       sim.niseCasinoGapDays += 1
       npcFlags.casinoGapDays = sim.niseCasinoGapDays
@@ -257,6 +295,21 @@
     }
     const change = { target: 'nise', npcFlags }
     if (Object.keys(add).length) change.add = add
+    // 玩家与妮丝同床/互动跨夜或赌债已清零/绝赌时，午夜不得凭空记入赌场侵犯记录
+    const stage2CasinoNight = sim.niseStage === 2 && !sim.niseDebtFrozen && !sim.niseFledCasino &&
+      !sim.niseGambleImmune && sim.niseDebt > 0 && !sim.niseBlocked && k % 2 === 0
+    if (sim.arrived && sim.niseAlive && (stage2CasinoNight || sim.niseStage >= 3)) {
+      change.dossierAdd = [{
+        type: 'encounter',
+        at: k * 1440,
+        location: 'casino',
+        parts: ['hips', 'legs'],
+        penetrative: true,
+        internal: true,
+        position: NISE_NIGHT_POSITIONS[k % NISE_NIGHT_POSITIONS.length],
+        volumeMl: (sim.niseStage >= 3 ? 14 : 10) + (k % 7)
+      }]
+    }
     changes.push(change)
     sim.niseLastNight = k
   }
@@ -278,7 +331,25 @@
       sim.auroraWorkDays += 1
       npcFlags.manorWorkDays = sim.auroraWorkDays
     }
-    changes.push({ target: 'aurora', npcFlags })
+    const change = { target: 'aurora', npcFlags }
+    // 奥萝拉在非山庄与玩家同床跨夜或旧债已清时，午夜不得凭空记入山庄伯爵侵犯记录
+    const stage2ManorNight = sim.auroraStage === 2 && sim.auroraManorActive &&
+      sim.auroraDebt > 0 && !sim.auroraDebtCleared && !DATA.isWeekendDay(k) && workedToday &&
+      !(sim.auroraBlocked && sim.playerLoc !== 'manor')
+    if (sim.arrived && sim.auroraAlive && !sim.baronPurged && !sim.auroraLeftManor &&
+        (stage2ManorNight || sim.auroraStage >= 3)) {
+      change.dossierAdd = [{
+        type: 'encounter',
+        at: k * 1440,
+        location: 'manor',
+        parts: ['chest', 'hips'],
+        penetrative: true,
+        internal: true,
+        position: AURORA_NIGHT_POSITIONS[k % AURORA_NIGHT_POSITIONS.length],
+        volumeMl: (sim.auroraStage >= 3 ? 14 : 11) + (k % 6)
+      }]
+    }
+    changes.push(change)
     sim.auroraLastNight = k
   }
 
@@ -402,7 +473,7 @@
       lastNightSettledDay: k
     }
     const add = {}
-    if (sim.arrived && sim.ceciliaAlive && !sim.baronPurged && sim.ceciliaStage < 3) {
+    if (sim.arrived && sim.ceciliaAlive && !sim.baronPurged && !sim.ceciliaStabilized && sim.ceciliaStage < 3) {
       if (sim.ceciliaFunds > 0) {
         const drain = sim.ceciliaMidgameCrisis ? 5 : 3
         const drop = Math.min(sim.ceciliaFunds, drain)
@@ -434,8 +505,8 @@
       lastNightSettledDay: k
     }
     const change = { target: 'ed', npcFlags }
-    // 只有血脉实际增加时，催熟补偿才抵消每晚的 1 点自然流失。
-    if (sim.edJoined && sim.edMonitored && sim.edAlive && !bloodIncreased) {
+    // 只有血脉实际增加时，催熟补偿才抵消每晚的 1 点自然流失（未入队暗线同样衰减耐心以驱动大势与终局）。
+    if (((sim.edJoined && sim.edMonitored) || (sim.edDeclined && sim.arrived)) && sim.edAlive && !bloodIncreased) {
       change.add = { patience: -1 }
     }
     changes.push(change)
@@ -475,14 +546,23 @@
   function shouldClearRoomTarget(world, fromMin, toMin) {
     const target = world.flags?.playerRoomTarget
     if (!target) return false
-    const gulan = world.npcs?.gulan
+    const npc = world.npcs?.[target]
     if (target === 'gulan') {
       const invalidNow =
         world.playerLocation !== 'inn' ||
-        !gulan ||
-        gulan.location !== 'inn' ||
-        (gulan.stage ?? 0) >= 3 ||
-        ((gulan.stage ?? 0) === 2 && (gulan.values?.affection ?? 0) < 90)
+        !npc ||
+        npc.location !== 'inn' ||
+        (npc.stage ?? 0) >= 3 ||
+        ((npc.stage ?? 0) === 2 && (npc.values?.affection ?? 0) < 90)
+      if (invalidNow) return true
+    } else {
+      const allowedLocs = target === 'cecilia' ? ['inn', 'church'] : ['inn']
+      const invalidNow =
+        !npc ||
+        npc.alive === false ||
+        (npc.stage ?? 0) >= 3 ||
+        !allowedLocs.includes(world.playerLocation) ||
+        npc.location !== world.playerLocation
       if (invalidNow) return true
     }
     const dawnStart = Math.floor((fromMin - 360) / 1440) + 1
@@ -490,11 +570,11 @@
     return dawnStart <= dawnEnd
   }
 
-  function settleTimeEffects({ world, fromMin, toMin }) {
+  function settleTimeEffects({ world, fromMin, toMin, blockedIds, encounterIds }) {
     if (!world || toMin < fromMin) return []
     const changes = []
     if (toMin > fromMin) {
-      const sim = makeNightSim(world, fromMin)
+      const sim = makeNightSim(world, fromMin, blockedIds, encounterIds)
       const dayNow = Math.floor(fromMin / 1440) + 1
       if (sim.arrived && sim.auroraAlive && !sim.baronPurged && sim.auroraManorActive && !sim.auroraLeftManor &&
           sim.auroraStage < 3 && sim.auroraDebt > 0 && !DATA.isWeekendDay(dayNow) &&
@@ -524,7 +604,9 @@
       const day = Math.floor(toMin / 1440)
       const clock = toMin % 1440
       const mudDay = (isna.flags?.isnaMudDays ?? 0) + day - Math.floor(fromMin / 1440)
-      const away = !isna.flags?.captured_orc && !isna.flags?.isna_fallen_orc &&
+      const isnaWithPlayer = Boolean((blockedIds?.has?.('isna') || world.flags?.playerRoomTarget === 'isna') && world.playerLocation === isna.location)
+      const away = !world.flags?.orc_camp_destroyed && !isnaWithPlayer &&
+        !isna.flags?.captured_orc && !isna.flags?.isna_fallen_orc &&
         ((clock >= 1020 && [3, 6, 9].includes(mudDay)) || (clock < 360 && [3, 6, 9].includes(mudDay - 1)))
       if (away !== Boolean(isna.flags?.isnaMudOutTonight)) {
         changes.push({ target: 'isna', npcFlags: { isnaMudOutTonight: away } })
@@ -536,7 +618,10 @@
       changes.push({ target: 'world', worldFlags: clearFlags })
     }
     const orbState = world.bg?.eventStates?.[JSON.stringify(['event', 'mystery_orb_merchant', null])]
-    if (orbState?.status === 'pending' && (world.flags?.orb_merchant_turns ?? 0) < 1) {
+    // 仅在神秘人事件早于本轮起点触发时才计入 1 轮问答，防止本轮刚入队就消耗掉第 1 轮问答机会
+    if (orbState?.status === 'pending' &&
+        (orbState.triggeredAt < fromMin || (world.bg?.queue || []).some(e => e.definitionId === 'mystery_orb_merchant' && e.status === 'delivered')) &&
+        (world.flags?.orb_merchant_turns ?? 0) < 1) {
       changes.push({ target: 'world', worldFlags: { orb_merchant_turns: 1 } })
     }
     return changes

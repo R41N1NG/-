@@ -1,8 +1,8 @@
 /**
  * @module okh_app_flags
- * @updated 2026-11-25 10:42
+ * @updated 2026-12-09 09:20
  * @status active
- * @reason Flag 字段说明与只读存档检查
+ * @reason 补齐方向 A/B/C 新增的一次性世界反响、角色成长与群像记忆里程碑标记登记
  */
 (function (root) {
   'use strict'
@@ -14,7 +14,10 @@
   const worldFields = {
     arrived_oakhaven: ['布尔', false, '玩家已抵达奥克赫斯，镇内剧情可用', once],
     arrivedDay: ['游戏日或 null', null, '抵镇日，供剧情和日程计算', once],
+    ed_wagon_found: ['布尔', false, '荒原遇险马车事件已触发，防止多条件重复触发', once],
     ed_joined: ['布尔', false, '爱德已经加入队伍', once],
+    edJoinedAtMin: ['分钟或 undefined', undefined, '救下爱德时的游戏时间，用于判定当晚营地转醒', once],
+    ed_awake: ['布尔', false, '爱德已从惊吓昏迷中苏醒', once],
     playerRoomTarget: ['角色 ID 或 null', null, '当前同房角色', '分房、同房条件失效或拂晓时清空'],
     lastGulanRoomMin: ['分钟或 undefined', undefined, '上次与古兰同房保护的时间戳，高好感提供 2880 分钟余韵缓冲', '同房或拂晓自然分房时刷新'],
     curfew_active: ['布尔', undefined, '镇内宵禁', '清算或封路后的替代剧情分支可清除'],
@@ -30,7 +33,17 @@
     supply_shortage: ['布尔', false, '队伍补给短缺', '补足供给或结算条件恢复时清除'],
     playerOddJobDay: ['游戏日或 null', null, '玩家上次完成零工的日期', daily],
     lastGuildCommissionDay: ['游戏日或 null', null, '玩家上次完成公会委托并结算的日期', '新委托结算时覆盖，冷却仍按原规则计算'],
-    lastChurchErrandDay: ['游戏日或 null', null, '玩家上次完成教堂杂务并结算的日期', '新杂务结算时覆盖，冷却仍按原规则计算']
+    lastChurchErrandDay: ['游戏日或 null', null, '玩家上次完成教堂杂务并结算的日期', '新杂务结算时覆盖，冷却仍按原规则计算'],
+    balak_grudge_warned: ['布尔', undefined, '巴拉克已在赌场门廊就账房失窃发出冷面警告', once],
+    squad_gold_acclaim_done: ['布尔', undefined, '断剑酒馆黄金小队挂牌贺酒事件已触发', once],
+    squad_hearth_evening_done: ['布尔', undefined, '小队断剑酒馆壁炉夜话群像事件已完成', once],
+    gulan_aurora_tea_done: ['布尔', undefined, '古兰与奥萝拉清晨擦剑奉茶群像事件已完成', once],
+    nise_ed_homework_done: ['布尔', undefined, '妮丝教爱德心算记账群像事件已完成', once],
+    isna_aurora_herbs_done: ['布尔', undefined, '奥萝拉夜奉安神药茶照拂伊丝娜事件已完成', once],
+    nise_isna_banter_done: ['布尔', undefined, '妮丝与伊丝娜商业街拌嘴分肉干事件已完成', once],
+    gulan_nise_drill_done: ['布尔', undefined, '古兰与妮丝重剑短杖协同演练事件已完成', once],
+    gulan_eileen_respect_done: ['布尔', undefined, '平叛后古兰与艾琳宗师名门互敬事件已完成', once],
+    alice_girls_tea_done: ['布尔', undefined, '银月珠宝铺后堂茶叙与器物养护事件已完成', once]
   }
 
   const sharedNpcFields = {
@@ -43,7 +56,8 @@
       ed_hypnosis_play_done: ['布尔', undefined, '首次水晶球暗线已经触发，用于防止重复触发', once],
       gulan_rescue_count: ['整数', 0, '古兰三段式守护成功次数（0/1/2/3）', once],
       gulan_pure_bond_done: ['布尔', undefined, '已完成第三次身心缔约守护，永久关闭暗线收割', once],
-      gulan_final_fall_done: ['布尔', undefined, '古兰终局暗线收割已触发', once]
+      gulan_final_fall_done: ['布尔', undefined, '古兰终局暗线收割已触发', once],
+      gulan_master_ack_done: ['布尔', undefined, '主角晋升四阶宗师后古兰同阶认可事件已触发', once]
     },
     isna: {
       orcCaptiveDays: ['整数', 0, '伊丝娜被黑兽人营地关押累计天数', '获救或转入泥足期时清零'],
@@ -67,7 +81,15 @@
       aurora_manor_confessed: ['布尔', undefined, '奥萝拉已向玩家坦白山庄经历', once],
       aurora_resign_talked: ['布尔', undefined, '已完成周末独处「辞职」谈心事件', once],
       aurora_resign_failed: ['布尔', undefined, '山庄陪同辞职遭伯爵强扣失败，需等待艾琳线救局', once],
-      aurora_shared_debt_vow_done: ['布尔', undefined, '归队后共同面对债务与未来占位回执已触发', once]
+      aurora_shared_debt_vow_done: ['布尔', undefined, '归队后共同面对债务与未来占位回执已触发', once],
+      aurora_new_chapter_done: ['布尔', undefined, '脱离山庄契约后自立新篇事件已触发（移除畏权退让）', once]
+    },
+    eileen: {
+      eileen_player_vanguard: ['布尔', undefined, '主角已以四阶宗师实力敲定正面拦阻山庄宗师供奉的反攻方案', once]
+    },
+    cecilia: {
+      ceciliaQuestAcceptMin: ['分钟或 null', null, '接取修道院紧急救济任务时的游戏时间，用于判定后续是否打通对应完整遗迹', '交付救济任务后清空'],
+      ceciliaQuestAcceptDay: ['游戏日或 undefined', undefined, '接取修道院紧急救济任务的游戏日，供旧档兼容比对', '交付救济任务后覆盖']
     },
     ed: {
       ed_teach_count: ['整数', undefined, '爱德累计传授次数，缺失时按 0 读取', '每次有效传授累加，无每日清零'],

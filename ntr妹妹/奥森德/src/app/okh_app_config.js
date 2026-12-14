@@ -1,8 +1,8 @@
 /**
  * @module okh_app_config
- * @updated 2026-11-18 21:08
+ * @updated 2026-12-15 01:08
  * @status  active
- * @reason  薄运行时配置装配器：透传 itemCatalog 已注册物品白名单供内核原子结算与前端渲染共源读取
+ * @reason  玩家换地时对同地出发且本轮有移动后互动的在队同伴自动同步跟行，避免 AI 漏报同伴 move 导致掉队
  * @deps    OKH_APP_DATA, OKH_APP_RULES, OKH_APP_TIME, OKH_APP_MIGRATE
  * @provides { SCHEMA_VERSION, DAY, WEEKDAYS, weekdayOf, isWeekendDay, weekdayLabel, PHASES, LOCATIONS, TOWN_LOCATIONS, STAGES, AFFECTION_TIERS, ITEM_CATALOG, getAffectionTier, isFugitiveSyncedNpc, syncWorld, isMetricLocked, onStageChange, canMove, ACTIONS, NODES, EVENTS, ROSTER, buildConfig, buildInitialWorld, migrateWorld, settleTimeEffects, applyPrologueSteps, resolveRoom, resolveBonds, resolveEconomy }
  */
@@ -40,8 +40,49 @@
       canMove: RULES.canMove,
       syncWorld,
       completeReply(world, before, command) {
+        // 玩家换地且 AI 漏报同伴 <move> 时，将轮初同地且本轮移动后互动的自由在队同伴同步跟行
+        if (before && before.playerLocation !== world.playerLocation && Array.isArray(command.front?.followNpcIds)) {
+          for (const id of command.front.followNpcIds) {
+            const npc = world.npcs?.[id]
+            const prevNpc = before.npcs?.[id]
+            const npcPatch = command.front?.npcs?.[id]
+            if (!npc || !prevNpc || npcPatch?.location !== undefined || npcPatch?.moves) continue
+            if (prevNpc.location === before.playerLocation && npc.location === before.playerLocation &&
+                RULES.canFollowPlayer?.(world, npc, world.playerLocation)) {
+              npc.location = world.playerLocation
+            }
+          }
+        }
         if (!command.playerAction) root.OKH_APP_ADVENTURE.settleFieldCombat(world, before, command.front?.combatTemper)
+        const nise = world.npcs?.nise
+        const beforeNise = before?.npcs?.nise
+        const sameAtEnd = Boolean(nise && nise.location === world.playerLocation)
+        const sameAtStart = Boolean(
+          before && beforeNise && beforeNise.monitored === true &&
+          beforeNise.alive !== false && beforeNise.location === before.playerLocation
+        )
+        if (nise && nise.monitored === true && nise.alive !== false && (sameAtEnd || sameAtStart) &&
+            Array.isArray(command.front?.interactingIds) && command.front.interactingIds.includes('nise') &&
+            !(command.front?.bonds || []).some(b => b && b.npc === 'nise' && b.kind === 'offend')) {
+          // 轮初同地后出门取轮初所在日，轮末同地取轮末所在日，确保同楼移动不漏刷且不跨日虚记
+          const startDay = Math.floor(((before?.timeMin ?? world.timeMin) ?? 0) / 1440) + 1
+          const endDay = Math.floor((world.timeMin ?? 0) / 1440) + 1
+          const touchDay = sameAtEnd ? endDay : startDay
+          nise.flags ||= {}
+          nise.flags.lastInteractDay = Math.max(nise.flags.lastInteractDay ?? 1, touchDay)
+        }
         if (ECHO.completeReplay(world, before, command, ALBUM.findImage)) ALBUM.sync(world)
+        if (world.flags?.arrived_oakhaven && !world.ruinState?.current) {
+          const fromMin = before?.timeMin ?? world.timeMin
+          const workUntilMin = command.front?.workUntilMin ?? world.timeMin
+          const floorMin = Math.max(world.flags.arrivedOakhavenAtMin ?? 0, world.flags.lastPlayerWorkEndMin ?? 0)
+          const workedOrArrivedThisTurn = floorMin > fromMin
+          const baseStart = Math.max(fromMin, floorMin)
+          const tailCredit = Math.max(0, workUntilMin - baseStart)
+          const prevCredit = workedOrArrivedThisTurn ? 0 : Math.max(0, world.flags.workCreditMin ?? 0)
+          // 2880 = 48 小时累计工时封顶，足以覆盖 24h 高危委托且防止无限囤积
+          world.flags.workCreditMin = Math.min(2880, prevCredit + tailCredit)
+        }
         if (command.front?.clearLocalDigest && world.bg) {
           if (world.bg.localDigest?.length) world.bg.localDigest = []
           world.bg.localTimeSpentMin = 0
@@ -50,6 +91,7 @@
       },
       applyPlayerAction: root.OKH_APP_ADVENTURE.apply,
       afterTimeStep: root.OKH_APP_ADVENTURE.tick,
+      onCombatTemper: (world, spec) => root.OKH_APP_ADVENTURE.temperFromEvent(world, spec),
       applyTags: root.OKH_APP_TAGS.apply,
       isMetricLocked: RULES.isMetricLocked,
       onStageChange: RULES.onStageChange,

@@ -1,8 +1,8 @@
 /**
  * @module okh_effects
- * @updated 2026-11-19 15:44
+ * @updated 2026-12-13 20:32
  * @status active
- * @reason 集中结算位置、数值、标记与物品增删；支持 alive 效果字段（死亡结算置 false 并同步关闭 monitored），确保角色存活状态受引擎规范管辖
+ * @reason 新增 storyItemsRemove 效果字段，支持安全核销背包中的自定义剧情物品以对接出售变现链路
  */
 (function (root) {
   'use strict';
@@ -16,6 +16,7 @@
         'goldDelta',
         'itemsAdd',
         'storyItemsAdd',
+        'storyItemsRemove',
         'itemsRemove',
         'add',
         'npcFlags',
@@ -25,7 +26,8 @@
         'stage',
         'tagsAdd',
         'tagsRemove',
-        'dossierAdd'
+        'dossierAdd',
+        'combatTemper'
       ]);
 
       Object.keys(data).forEach(name => {
@@ -46,6 +48,17 @@
         world.playerState ||= {};
         const currentGold = Number.isSafeInteger(world.playerState.gold) ? world.playerState.gold : 0;
         world.playerState.gold = Math.max(0, currentGold + data.goldDelta);
+      }
+
+      if (data.combatTemper !== undefined) {
+        const spec = data.combatTemper;
+        const validSpec = (Number.isInteger(spec) && spec >= 1 && spec <= 4) ||
+          (spec && typeof spec === 'object' && Number.isInteger(spec.tier) && spec.tier >= 1 && spec.tier <= 4 &&
+            (spec.source === undefined || ['event', 'field_shared', 'gulan_spar'].includes(spec.source)));
+        u.check(!npc && validSpec, 'combatTemper 只能用于世界目标且敌方阶位须为 1~4');
+        if (typeof config?.onCombatTemper === 'function') {
+          config.onCombatTemper(world, spec, ctx);
+        }
       }
 
       if (data.itemsAdd !== undefined) {
@@ -88,6 +101,23 @@
           const previous = inv.find(entry => entry?.id === id);
           if (previous?.custom && previous.source === 'story') previous.count = Math.min(999, previous.count + count);
           else if (!previous) inv.push({ id, name, count, custom: true, source: 'story', category: 'supply', desc: evidence });
+        }
+      }
+
+      if (data.storyItemsRemove !== undefined) {
+        u.check(!npc && Array.isArray(data.storyItemsRemove), 'storyItemsRemove 只能用于世界目标且须为数组');
+        world.playerState ||= {};
+        const inv = world.playerState.inventory = Array.isArray(world.playerState.inventory) ? world.playerState.inventory : [];
+        for (const spec of data.storyItemsRemove) {
+          const targetId = typeof spec === 'string' ? spec : spec?.id;
+          const targetName = typeof spec === 'object' ? spec?.name : null;
+          const delta = typeof spec === 'string' ? 1 : (spec?.count ?? 1);
+          u.check((targetId || targetName) && Number.isSafeInteger(delta) && delta >= 1, 'storyItemsRemove 条目非法');
+          const idx = inv.findIndex(entry => entry && entry.custom === true &&
+            ((targetId && entry.id === targetId) || (targetName && entry.name === targetName)));
+          if (idx < 0) continue;
+          if ((inv[idx].count ?? 1) <= delta) inv.splice(idx, 1);
+          else inv[idx].count -= delta;
         }
       }
 

@@ -1,8 +1,8 @@
 /**
  * @module okh_app_map
- * @updated 2026-11-23 20:12
+ * @updated 2026-12-05 11:18
  * @status active
- * @reason 正式 HUD 地图浏览与六间客房；读取当前存档，浏览和意图不直接写游戏状态
+ * @reason 接入 OKH_APP_ASSETS 统一解析器，支持地图底图走本地图包→图链→占位四级降级并修复图链模式加载
  */
 (function (root) {
   'use strict'
@@ -57,9 +57,18 @@
   }
   let session = null, ui = null, assetBase = ''
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-  function image(key) {
+  function rawImage(key) {
     const [token, path] = ASSETS[key]
-    return token.startsWith('data:') ? token : assetBase + path
+    if (token.startsWith('data:') || /^https?:\/\//i.test(token)) return token
+    return assetBase + path
+  }
+  function image(key) {
+    const raw = rawImage(key)
+    return root.OKH_APP_ASSETS ? root.OKH_APP_ASSETS.resolveUrl(raw) : raw
+  }
+  function imageAttrs(key) {
+    const raw = rawImage(key)
+    return root.OKH_APP_ASSETS ? root.OKH_APP_ASSETS.imgAttrs(raw) : `src="${esc(raw)}"`
   }
   function context(world, key = 'default') {
     if (!ui || session !== key) {
@@ -198,7 +207,7 @@
       detail = chosen ? `<section class="okh-m-detail" aria-label="房间与角色"><div class="okh-m-room-head">${icon(chosen)}<div><strong>${chosen.npc === 'player' ? '你的房间' : esc(chosen.name) + (chosen.known ? '的房间' : '')}</strong><p>客房 ${chosen.number} · ${esc(chosen.role)}</p></div></div><p class="okh-m-status">${esc(chosen.status)}</p><nav class="okh-m-actions">${chosen.actions.map(a => button('map-intent', '› ' + esc(a.label), `data-okh-room="${chosen.id}" data-okh-intent="${a.key}"`)).join('')}</nav></section>` : '<p class="okh-m-hint">点选一扇房门，查看住客与可用行动。</p>'
     }
     const floors = floor ? `<nav class="okh-m-floors" aria-label="楼层">${[['ground', '一层 · 大厅'], ['upper', '二层 · 客房']].map(([id, label]) => button('map-view', label, `data-okh-view="${id}" aria-pressed="${view === id}"`)).join('')}</nav>` : ''
-    return `${header}<div id="okh-map-content" class="okh-m-journal" data-map-view="${view}"><div class="okh-m-head"><h3>${title}</h3>${floors}</div><figure class="okh-m-image"><img src="${esc(image(view))}" alt="${esc(MAP_ALT[view] || title)}" onerror="this.hidden=true;this.parentElement.classList.add('image-unavailable')"><span class="okh-m-image-error">图稿暂未载入，仍可使用下方入口。</span>${overlay}</figure><nav class="okh-m-options${view === 'upper' ? ' is-rooms' : ''}" aria-label="${view === 'upper' ? '按姓名选择房间' : '地图入口'}">${options}</nav>${detail}${legend}<p class="okh-m-feedback" role="status">${esc(state.feedback)}</p>${state.draft ? `<textarea class="okh-m-draft" aria-label="可复制的行动草稿" readonly>${esc(state.draft)}</textarea>` : ''}</div></section>`
+    return `${header}<div id="okh-map-content" class="okh-m-journal" data-map-view="${view}"><div class="okh-m-head"><h3>${title}</h3>${floors}</div><figure class="okh-m-image"><img ${imageAttrs(view)} alt="${esc(MAP_ALT[view] || title)}" onerror="if(window.OKH_APP_ASSETS&&OKH_APP_ASSETS.handleError(this))return;this.hidden=true;this.parentElement.classList.add('image-unavailable')"><span class="okh-m-image-error">图稿暂未载入，仍可使用下方入口。</span>${overlay}</figure><nav class="okh-m-options${view === 'upper' ? ' is-rooms' : ''}" aria-label="${view === 'upper' ? '按姓名选择房间' : '地图入口'}">${options}</nav>${detail}${legend}<p class="okh-m-feedback" role="status">${esc(state.feedback)}</p>${state.draft ? `<textarea class="okh-m-draft" aria-label="可复制的行动草稿" readonly>${esc(state.draft)}</textarea>` : ''}</div></section>`
   }
   function handle(el, world, key, fill, onLocal) {
     const action = el.getAttribute('data-okh-act')

@@ -13,7 +13,7 @@ const listeners=new Map(),variables=new Map(),prompts=new Map();
 window.previewContext={chatId:'card-import-preview',chat:[{is_user:false,is_system:false,mes:previewCard.data.first_mes}],event_types:{GENERATION_STARTED:'GENERATION_STARTED',MESSAGE_RECEIVED:'MESSAGE_RECEIVED',MESSAGE_EDITED:'MESSAGE_EDITED',MESSAGE_DELETED:'MESSAGE_DELETED',MESSAGE_SWIPED:'MESSAGE_SWIPED',GENERATION_STOPPED:'GENERATION_STOPPED',CHAT_CHANGED:'CHAT_CHANGED'},setExtensionPrompt:(id,text)=>{prompts.set(id,text);return true}};
 window.SillyTavern={getContext:()=>previewContext};
 function display(text){
- const rules=previewCard.data.extensions.regex_scripts.filter(r=>!r.disabled);
+ const rules=previewCard.data.extensions.regex_scripts.filter(r=>!r.disabled&&r.markdownOnly);
  const apply=(value,rule)=>{const end=rule.findRegex.lastIndexOf('/');return value.replace(new RegExp(rule.findRegex.slice(1,end),rule.findRegex.slice(end+1)),rule.replaceString)};
  const echoRules=rules.filter(rule=>rule.id.startsWith('okh-display-echo-'));
  const images=[];

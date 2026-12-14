@@ -1,8 +1,8 @@
 /**
  * @module okh_events
- * @updated 2026-11-23 19:39
+ * @updated 2026-12-12 22:45
  * @status active
- * @reason 条件事件与原子结算；依赖角色转段的事件须读取本时间点结算后的阶段
+ * @reason 修复跨时段结算事件被中途提前过期导致整楼报错重演，并支持前台容错模式下逐条隔离无效 event_resolve 防整楼丢档
  */
 (function (root) {
   'use strict';
@@ -72,6 +72,8 @@
           if (npc && event.targets && !event.targets.includes(npc.id)) continue;
 
           const key = u.key('event', event.id, npc?.id ?? null);
+          // 本轮已排期等待结案的事件不中途过期，防止跨时段工时急件或轮末结案在阶段边界被提前作废
+          if (ctx.resolvingEventKeys?.has(key)) continue;
           const existingState = world.bg.eventStates[key];
           const unavailable = npc && !event.allowInactive && !u.active(npc);
           if (existingState?.status === 'pending' &&
@@ -294,11 +296,23 @@
 
     function resolve(world, resolutions, config, ctx) {
       if (!resolutions?.length) return;
-      const draft = u.clone(world);
+      let draft = u.clone(world);
       draft.bg.eventStates ||= {};
 
-      for (const resolution of resolutions) {
-        applyOneResolution(draft, resolution, config, ctx);
+      if (ctx?.lenientResolve === true) {
+        for (const resolution of resolutions) {
+          const itemDraft = u.clone(draft);
+          try {
+            applyOneResolution(itemDraft, resolution, config, ctx);
+            draft = itemDraft;
+          } catch (error) {
+            ctx.diagnostics?.push('已容错跳过未满足条件的事件结案（' + (resolution?.eventId || '未知') + '）：' + error.message);
+          }
+        }
+      } else {
+        for (const resolution of resolutions) {
+          applyOneResolution(draft, resolution, config, ctx);
+        }
       }
 
       // 全批通过校验后原子写回，保证任意单项失败时不残留部分修改

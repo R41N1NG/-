@@ -25,22 +25,32 @@ const CORE_ALLOWED = {
 }
 
 const APP_ALLOWED = {
-  okh_bubble_side: ['OKH_APP_CONFIG', 'OKH_APP_WORLD'],
-  okh_app_data: [],
-  okh_app_album: ['OKH_APP_DATA'],
-  okh_app_rules: ['OKH_APP_DATA'],
-  okh_app_time: ['OKH_APP_DATA'],
-  okh_app_migrate: ['OKH_APP_DATA'],
-  okh_app_config: ['OKH_APP_DATA', 'OKH_APP_RULES', 'OKH_APP_TIME', 'OKH_APP_MIGRATE', 'OKH_APP_ALBUM'],
-  okh_app_world: ['utils', 'OKH_APP_CONFIG', 'OKH_APP_ALBUM', 'OKHBackground'],
-  okh_app_adapter: ['utils', 'OKH_APP_CONFIG', 'OKH_APP_DATA', 'OKH_APP_TIME', 'OKH_APP_WORLD', 'OKH_APP_WORLDBOOK', 'OKHBackgroundAdapter', 'OKHBackground'],
+  okh_app_assets: [],
+  okh_app_tags: [],
+  okh_app_skills: [],
+  okh_app_ruins: [],
+  okh_app_echo_format: [],
+  okh_app_flags: [],
+  okh_app_echoes: ['OKH_APP_ECHO_FORMAT', 'OKH_APP_TAGS'],
+  okh_app_data: ['OKH_APP_RUINS', 'OKH_APP_ADVENTURE', 'OKH_APP_TAGS', 'OKH_APP_SKILLS'],
+  okh_app_daily: ['OKH_APP_DATA'],
+  okh_app_adventure: ['OKH_APP_DATA', 'OKH_APP_RUINS', 'OKH_APP_SKILLS', 'OKH_APP_TAGS', 'OKH_APP_CONFIG', 'OKHBackground'],
+  okh_app_rules: ['OKH_APP_DATA', 'OKH_APP_DAILY', 'OKH_APP_ADVENTURE'],
+  okh_app_time: ['OKH_APP_DATA', 'OKH_APP_DAILY'],
+  okh_app_migrate: ['OKH_APP_DATA', 'OKH_APP_TAGS', 'OKH_APP_ADVENTURE'],
+  okh_app_album: ['OKH_APP_DATA', 'OKH_APP_ECHOES'],
+  okh_app_config: ['OKH_APP_DATA', 'OKH_APP_RULES', 'OKH_APP_TIME', 'OKH_APP_MIGRATE', 'OKH_APP_ALBUM', 'OKH_APP_ECHOES', 'OKH_APP_ADVENTURE', 'OKH_APP_TAGS'],
+  okh_app_world: ['utils', 'OKH_APP_CONFIG', 'OKH_APP_ALBUM', 'OKH_BUBBLE_SIDE', 'OKHBackground'],
   okh_app_worldbook: ['OKH_APP_WORLD'],
-  okh_app_parse: ['utils'],
-  okh_app_hook: ['utils', 'OKH_APP_CONFIG', 'OKH_APP_WORLD', 'OKH_APP_ADAPTER', 'OKH_APP_PARSE', 'OKH_APP_WORLDBOOK', 'OKHBackground'],
-  okh_app_debug: ['OKH_APP_CONFIG', 'OKH_APP_WORLD', 'OKH_APP_ADAPTER', 'OKH_APP_HOOK', 'OKHBackground'],
-  okh_app_map: ['OKH_APP_CONFIG'],
-  okh_app_hud: ['OKH_APP_CONFIG', 'OKH_APP_WORLD', 'OKH_APP_ADAPTER', 'OKH_APP_MAP', 'OKH_APP_ALBUM'],
-  okh_app_entry: ['utils', 'OKHBackground', 'OKH_APP_CONFIG', 'OKH_APP_WORLD', 'OKH_APP_ADAPTER', 'OKH_APP_HOOK', 'OKH_APP_DEBUG', 'OKH_APP_HUD']
+  okh_app_adapter: ['utils', 'OKH_APP_CONFIG', 'OKH_APP_DATA', 'OKH_APP_RULES', 'OKH_APP_TIME', 'OKH_APP_WORLD', 'OKH_APP_WORLDBOOK', 'OKH_APP_ADVENTURE', 'OKH_APP_SKILLS', 'OKHBackgroundAdapter', 'OKHBackground'],
+  okh_app_parse: ['utils', 'OKH_APP_DATA', 'OKH_APP_WORLD'],
+  okh_app_opening: ['OKH_APP_SKILLS', 'OKH_APP_ADVENTURE', 'OKH_APP_HOOK', 'OKH_APP_WORLD', 'OKH_APP_ASSETS'],
+  okh_app_hook: ['utils', 'OKH_APP_CONFIG', 'OKH_APP_WORLD', 'OKH_APP_ADAPTER', 'OKH_APP_PARSE', 'OKH_APP_WORLDBOOK', 'OKH_APP_ALBUM', 'OKH_APP_ECHOES', 'OKH_APP_ADVENTURE', 'OKH_APP_HUD', 'OKH_APP_OPENING', 'OKH_BUBBLE_SIDE', 'OKHBackground'],
+  okh_app_debug: ['OKH_APP_CONFIG', 'OKH_APP_WORLD', 'OKH_APP_ADAPTER', 'OKH_APP_HOOK', 'OKH_APP_DAILY', 'OKH_APP_ECHOES', 'OKH_APP_FLAGS', 'OKH_APP_TAGS', 'OKHBackground'],
+  okh_app_map: ['OKH_APP_CONFIG', 'OKH_APP_ASSETS'],
+  okh_bubble_side: ['OKH_APP_CONFIG', 'OKH_APP_WORLD', 'OKH_APP_ALBUM', 'OKH_APP_ASSETS'],
+  okh_app_hud: ['OKH_APP_CONFIG', 'OKH_APP_DATA', 'OKH_APP_WORLD', 'OKH_APP_ADAPTER', 'OKH_APP_MAP', 'OKH_APP_ALBUM', 'OKH_APP_ASSETS', 'OKH_APP_ECHOES', 'OKH_APP_ADVENTURE', 'OKH_APP_RUINS', 'OKH_APP_SKILLS', 'OKH_APP_TAGS', 'OKH_APP_HOOK', 'OKH_APP_OPENING', 'OKH_BUBBLE_SIDE'],
+  okh_app_entry: ['utils', 'OKHBackground', 'OKH_APP_CONFIG', 'OKH_APP_WORLD', 'OKH_APP_ADAPTER', 'OKH_APP_HOOK', 'OKH_APP_DEBUG', 'OKH_APP_HUD', 'OKH_BUBBLE_SIDE']
 }
 
 const OWN_EXPORT = {
@@ -53,19 +63,30 @@ const OWN_EXPORT = {
   okh_turn: 'turn',
   okh_api: 'OKHBackground',
   okh_adapter: 'OKHBackgroundAdapter',
+  okh_app_assets: 'OKH_APP_ASSETS',
+  okh_app_tags: 'OKH_APP_TAGS',
+  okh_app_skills: 'OKH_APP_SKILLS',
+  okh_app_ruins: 'OKH_APP_RUINS',
+  okh_app_echo_format: 'OKH_APP_ECHO_FORMAT',
+  okh_app_flags: 'OKH_APP_FLAGS',
+  okh_app_echoes: 'OKH_APP_ECHOES',
   okh_app_data: 'OKH_APP_DATA',
-  okh_app_album: 'OKH_APP_ALBUM',
+  okh_app_daily: 'OKH_APP_DAILY',
+  okh_app_adventure: 'OKH_APP_ADVENTURE',
   okh_app_rules: 'OKH_APP_RULES',
   okh_app_time: 'OKH_APP_TIME',
   okh_app_migrate: 'OKH_APP_MIGRATE',
+  okh_app_album: 'OKH_APP_ALBUM',
   okh_app_config: 'OKH_APP_CONFIG',
   okh_app_world: 'OKH_APP_WORLD',
-  okh_app_adapter: 'OKH_APP_ADAPTER',
   okh_app_worldbook: 'OKH_APP_WORLDBOOK',
+  okh_app_adapter: 'OKH_APP_ADAPTER',
   okh_app_parse: 'OKH_APP_PARSE',
+  okh_app_opening: 'OKH_APP_OPENING',
   okh_app_hook: 'OKH_APP_HOOK',
   okh_app_debug: 'OKH_APP_DEBUG',
   okh_app_map: 'OKH_APP_MAP',
+  okh_bubble_side: 'OKH_BUBBLE_SIDE',
   okh_app_hud: 'OKH_APP_HUD',
   okh_app_entry: 'OKH_APP'
 }
@@ -101,12 +122,12 @@ function scanLayer(subDir, allowedMap, isCore) {
       continue
     }
 
-    if (isCore && /\bOKH_APP\b|\bOKH_APP_\w+\b/.test(content)) {
+    if (isCore && /\bOKH_APP\b|\bOKH_APP_\w+\b|\bOKH_BUBBLE_SIDE\b/.test(content)) {
       errors.push(`core 层越权引用 app 层标识：${subDir}/${file}`)
     }
 
     const refs = new Set()
-    for (const m of content.matchAll(/(?:root|registry)\.(OKH_APP(?:_\w+)?|OKHBackground(?:Adapter)?|utils|rules|activity|effects|events|nodes|turn)\b/g)) {
+    for (const m of content.matchAll(/(?:root|registry)\.(OKH_APP(?:_\w+)?|OKH_BUBBLE_SIDE|OKHBackground(?:Adapter)?|utils|rules|activity|effects|events|nodes|turn)\b/g)) {
       const sym = m[1]
       if (sym === OWN_EXPORT[mod]) continue
       if (sym === 'OKHBackgroundModules') continue
@@ -139,4 +160,4 @@ if (errors.length) {
   for (const e of errors) console.error('ERROR:', e)
   process.exit(1)
 }
-console.log('PASS: module dependencies, headers and thresholds are valid.')
+console.log(`PASS: ${Object.keys(CORE_ALLOWED).length} core + ${Object.keys(APP_ALLOWED).length} app modules verified (headers, deps & thresholds).`)

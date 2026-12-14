@@ -1,8 +1,8 @@
 /**
  * @module okh_nodes
- * @updated 2026-11-12 08:35
+ * @updated 2026-12-06 23:17
  * @status active
- * @reason 专属数值经节点推进阶段；跳过非阶段角色并回调 config.onStageChange
+ * @reason 暗线阶段节点（奥萝拉/妮丝/伊丝娜共 8 条）声明了 echoId，补齐 complete() 调用 config.registerEcho 回调，防止节点残响永不入队
  */
 (function (root) {
   'use strict';
@@ -47,6 +47,10 @@
 
       if (fromPending) {
         events.supersede(world, queueId(node, npc));
+      }
+
+      if (typeof config?.registerEcho === 'function') {
+        config.registerEcho(world, node, npc);
       }
 
       if (node.covert === true) return;

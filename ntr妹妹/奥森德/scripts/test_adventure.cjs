@@ -343,3 +343,135 @@ test('90-affection alone events grant global tags, items, mechanical perks, and 
   assert(hudHtml.includes('天才法师妮丝大人罩着你~'))
   assert(hudHtml.includes('愿你永安'))
 })
+
+test('journey guide is spoiler-free, renders guild crest & ledger goal, and local move consumes 30/60/180 min', () => {
+  const { sandbox } = fixture({ merit: 0, location: 'wilds' })
+  const ADV = sandbox.OKH_APP_ADVENTURE
+  const HUD = sandbox.OKH_APP_HUD
+  const ADAPTER = sandbox.OKH_APP_ADAPTER
+  const cfg = sandbox.OKH_APP_CONFIG.buildConfig()
+
+  // 1. Travel durations: 30m in-town, 60m wilds/manor, 180m wilds_camp
+  assert.equal(ADV.moveTravelMinutes('inn', 'town'), 30)
+  assert.equal(ADV.moveTravelMinutes('inn', 'wilds'), 60)
+  assert.equal(ADV.moveTravelMinutes('town', 'manor'), 60)
+  assert.equal(ADV.moveTravelMinutes('wilds', 'wilds_camp'), 180)
+  assert.equal(ADV.moveTravelMinutes('town', 'town'), 0)
+
+  // 2. Fresh opening before Ed rescue: no spoiler of Ed / child
+  const fresh = sandbox.OKHBackground.init(sandbox.OKH_APP_CONFIG.buildInitialWorld(), cfg)
+  const g0 = ADV.deriveJourneyGuide(fresh)
+  assert.equal(g0.primary.tag, '旅途启程')
+  assert(!g0.primary.title.includes('爱德') && !g0.primary.detail.includes('爱德') && !g0.primary.detail.includes('孩童'))
+  const hudFresh = HUD.buildHudHtml(fresh)
+  assert(hudFresh.includes('沿官道赶赴奥克赫斯城落脚'))
+  assert(hudFresh.includes('data-okh-act="guide-fill"') && hudFresh.includes('✦ 整队启程'))
+  assert(hudFresh.includes('okh-meta-guild') && hudFresh.includes('okh-guild-crest') && hudFresh.includes('见习小队') && hudFresh.includes(`功绩 0/${g0.guild.nextMerit}`))
+  assert(ADAPTER.buildLedger(fresh).includes('当前小队明面目标：沿官道赶赴奥克赫斯城落脚'))
+
+  // 3. Arrived in town with crystal orb unlocked: guild rank progression & crest in HUD, no unreached core ruin spoiler
+  fresh.flags.ed_joined = true
+  fresh.flags.arrived_oakhaven = true
+  fresh.flags.crystal_orb_unlocked = true
+  fresh.playerLocation = 'inn'
+  fresh.playerState.guild_merit = 10
+  const g1 = ADV.deriveJourneyGuide(fresh)
+  assert.equal(g1.guild.id, 'guild_novice')
+  assert.equal(g1.primary.targetLoc, 'town')
+  const hudInTown = HUD.buildHudHtml(fresh)
+  assert(hudInTown.includes('okh-guild-crest'))
+  assert(hudInTown.includes(`前往${HUD.locName('town')} · 30分`))
+  assert(!hudInTown.includes('龙骸裂隙') && !hudInTown.includes('沉没王陵'))
+
+  // 4. Local move advances clock by 30m (inn->town) and 60m (town->wilds)
+  const t0 = fresh.timeMin
+  ADV.runLocal(fresh, { kind: 'move', to: 'town' }, 'mv1')
+  assert.equal(fresh.playerLocation, 'town')
+  assert.equal(fresh.timeMin, t0 + 30)
+  ADV.runLocal(fresh, { kind: 'move', to: 'wilds' }, 'mv2')
+  assert.equal(fresh.playerLocation, 'wilds')
+  assert.equal(fresh.timeMin, t0 + 90)
+})
+
+test('journey guide v2 enforces pending anti-spoiler, guild cooldown, core ruin names/closeout, Eileen steps & companion threads', () => {
+  const { sandbox } = fixture({ merit: 0, location: 'wilds' })
+  const ADV = sandbox.OKH_APP_ADVENTURE
+  const cfg = sandbox.OKH_APP_CONFIG.buildConfig()
+
+  // 1. Pending anti-spoiler: ed_joined=true with ed_wagon_rescue still pending must NOT spoil child rescue
+  const w = sandbox.OKHBackground.init(sandbox.OKH_APP_CONFIG.buildInitialWorld(), cfg)
+  w.flags.ed_joined = true
+  w.bg.queue = [{ definitionId: 'ed_wagon_rescue', status: 'pending' }]
+  assert.equal(ADV.deriveJourneyGuide(w).primary.tag, '旅途启程')
+  w.bg.queue[0].status = 'delivered'
+  assert.equal(ADV.deriveJourneyGuide(w).primary.tag, '护送进城')
+
+  // Pending nise_debt_confess must NOT leak debt before delivery
+  w.flags.arrived_oakhaven = true
+  w.flags.crystal_orb_unlocked = true
+  w.playerLocation = 'inn'
+  w.npcs.nise.flags.nise_debt_known = true
+  w.npcs.nise.values.gamble_debt = 15
+  w.bg.queue = [{ definitionId: 'nise_debt_confess', status: 'pending' }]
+  assert(!ADV.deriveJourneyGuide(w).tasks.some(t => t.title.includes('妮丝')))
+  w.bg.queue[0].status = 'delivered'
+  assert(ADV.deriveJourneyGuide(w).tasks.some(t => t.title.includes('妮丝') && t.title.includes('150 金')))
+
+  // 2. Guild commission cooldown awareness at Novice rank
+  w.timeMin = 5 * 1440 + 600
+  w.flags.lastGuildCommissionStartMin = 4 * 1440 + 600
+  const gCd = ADV.deriveJourneyGuide(w)
+  assert.equal(gCd.primary.targetLoc, 'church')
+  assert.match(gCd.primary.detail, /公会委托冷却中/)
+
+  // 3. Core ruin naming by rank & 3/3 closeout
+  w.flags.lastGuildCommissionStartMin = null
+  w.playerState.guild_merit = 60 // Silver
+  assert.match(ADV.deriveJourneyGuide(w).primary.detail, /龙喉裂谷·先遣石殿/)
+  w.ruinState.clearedCores = ['core_ruin_dragon_chasm']
+  assert(!ADV.deriveJourneyGuide(w).primary.detail.includes('龙喉裂谷'))
+
+  w.playerState.guild_merit = 120 // Gold
+  assert.match(ADV.deriveJourneyGuide(w).primary.detail, /寒霜墓道·殉道圣武士地宫/)
+  w.ruinState.clearedCores = ['core_ruin_dragon_chasm', 'core_ruin_frost_crypt']
+  w.playerState.guild_merit = 200 // Mithril
+  assert.match(ADV.deriveJourneyGuide(w).primary.detail, /倒悬魔导塔·星穹构装中枢/)
+  w.ruinState.clearedCores = ['core_ruin_dragon_chasm', 'core_ruin_frost_crypt', 'core_ruin_arcane_tower']
+  const gDone = ADV.deriveJourneyGuide(w)
+  assert.equal(gDone.primary.tag, '秘银圆满')
+  assert.match(gDone.primary.title, /3\/3/)
+
+  // 4. Eileen fugitive step-by-step guidance
+  w.flags.eileen_fugitive = true
+  w.npcs.eileen.monitored = true
+  w.npcs.eileen.values.counterattack = 20
+  assert.match(ADV.deriveJourneyGuide(w).primary.title, /搜山追兵/)
+  w.npcs.eileen.flags.eileen_wilds_hunt_done = true
+  w.npcs.eileen.values.counterattack = 35
+  assert.match(ADV.deriveJourneyGuide(w).primary.title, /请托古兰/)
+  assert.equal(ADV.deriveJourneyGuide(w).primary.targetLoc, 'town')
+  w.npcs.eileen.flags.eileen_gulan_contacted = true
+  assert.match(ADV.deriveJourneyGuide(w).primary.title, /山庄外围踩点/)
+  w.npcs.eileen.flags.eileenReconCount = 3
+  w.npcs.aurora.flags.manor_service_active = true
+  w.npcs.aurora.values.affection = 85
+  assert.match(ADV.deriveJourneyGuide(w).primary.title, /山庄内情/)
+  w.npcs.eileen.values.counterattack = 100
+  assert.equal(ADV.deriveJourneyGuide(w).primary.tag, '反攻夺管')
+
+  // 5. Aurora resign_failed no longer suggests manor negotiation; Isna rescue & blood-seal tasks
+  w.tags.aurora = ['tag_aurora_resign_determined']
+  w.npcs.aurora.flags.aurora_resign_failed = true
+  const tResignFail = ADV.deriveJourneyGuide(w).tasks.find(t => t.title.includes('奥萝拉'))
+  assert(tResignFail && tResignFail.title.includes('辞职遭扣受阻'))
+  assert(!tResignFail.title.includes('交涉辞职'))
+
+  w.npcs.isna.flags.isna_help_real = true
+  w.npcs.isna.flags.isna_camp_distress = 'pendant'
+  assert(ADV.deriveJourneyGuide(w).tasks.some(t => t.tag === '同伴急援' && t.targetLoc === 'wilds_camp'))
+  w.npcs.isna.flags.isna_help_real = false
+  w.npcs.isna.flags.isna_camp_distress = null
+  w.npcs.isna.stage = 2
+  w.npcs.isna.flags.isnaMudTruthKnown = true
+  assert(ADV.deriveJourneyGuide(w).tasks.some(t => t.title.includes('拔除兽人血契') && t.targetLoc === 'church'))
+})

@@ -1,8 +1,8 @@
 /**
  * @module okh_app_parse
- * @updated 2026-11-18 21:08
+ * @updated 2026-12-15 01:08
  * @status  active
- * @reason  只解析唯一闭合状态栏；扩展 <economy op="buy_supply" count="N" /> 补给采买解析并保持数值防作弊校验
+ * @reason  放行绕过马车直接抵镇（由 rules 自动按 ed_declined 承接暗线），并记录玩家移动后的同席互动同伴供后台自动跟行防掉队
  * @deps    OKHBackgroundModules.utils
  * @provides { statusBody, grabTags, parseAttrs, parseDayClock, parseActivity, parseInteract, parseMove, parseStatusBar, buildFront, compareEnd }
  */
@@ -11,59 +11,187 @@
   const u = root.OKHBackgroundModules?.utils;
   if (!u) throw Error('parse 缺少 utils');
 
-  const PROLOGUE_FLAGS = new Set(['ed_joined', 'arrived_oakhaven']);
-  const DOSSIER_NPCS = new Set(['gulan', 'isna', 'nise', 'aurora']);
+  const PROLOGUE_FLAGS = new Set(['ed_joined', 'ed_declined', 'arrived_oakhaven']);
+  const DOSSIER_NPCS = new Set(['gulan', 'isna', 'nise', 'aurora', 'eileen', 'cecilia']);
   const MILESTONE_KINDS = new Set(['promise', 'entrustment', 'shared_experience']);
   const DOSSIER_PARTS = ['head', 'chest', 'hips', 'legs', 'hands'];
+  const NON_PENETRATIVE_POS_RE = /口交|吹箫|含弄|手交|指交|乳交|足交|腿交|素股|磨蹭|拥抱|亲吻|接吻|爱抚|抚摸|oral|handjob|paizuri|footjob|kiss|hug|caress|fingering/i;
+  function normalizeDossierPart(raw) {
+    const p = String(raw || '').trim();
+    if (DOSSIER_PARTS.includes(p)) return p;
+    if (/^[头脸唇耳颈]|嘴唇/.test(p)) return 'head';
+    if (/胸|乳/.test(p)) return 'chest';
+    if (/臀|腰|胯|下身|私处|秘处|阴|穴|vagina|waist|ass|pelvis/i.test(p)) return 'hips';
+    if (/腿|足|脚|膝/.test(p)) return 'legs';
+    if (/手|指/.test(p)) return 'hands';
+    return null;
+  }
 
-  function dossierText(value, limit, field) {
+  function dossierText(value, limit) {
     const text = value?.trim();
-    u.check(text && text.length <= limit && !/[<>\u0000-\u001f\u007f]/u.test(text), field + '须为简短的单行文字');
-    return text;
+    if (!text || /[<>\u0000-\u001f\u007f]/u.test(text)) return null;
+    return text.length > limit ? text.slice(0, limit) : text;
   }
 
   function dossierBoolean(value) {
     if (value === undefined) return undefined;
-    u.check(value === 'yes' || value === 'no', '档案事实的布尔值须为 yes 或 no');
-    return value === 'yes';
+    const norm = String(value).trim().toLowerCase();
+    if (norm === 'yes' || norm === 'true' || norm === '1' || norm === '是') return true;
+    if (norm === 'no' || norm === 'false' || norm === '0' || norm === '否') return false;
+    return null;
   }
 
-  function parseDossierRecord(type, attrs, fromMin, toMin) {
-    const fields = type === 'milestone' ? ['kind', 'note'] : ['parts', 'position', 'penetrative', 'internal', 'volume_ml'];
-    u.check(Object.keys(attrs).every(key => ['npc', 'at', ...fields].includes(key)), '档案回执包含未知属性');
-    u.check(DOSSIER_NPCS.has(attrs.npc), '该角色没有档案记录入口');
+  function parseDossierRecord(type, attrs, fromMin, toMin, diagnostics) {
+    if (!DOSSIER_NPCS.has(attrs.npc)) {
+      diagnostics?.push('忽略无档案入口的角色档案回执：' + (attrs.npc || '未知'));
+      return null;
+    }
     const at = parseAtAttr(attrs.at, fromMin, toMin);
     const target = { type, npc: attrs.npc, ...(at === undefined ? {} : { at }) };
     if (type === 'milestone') {
-      u.check(MILESTONE_KINDS.has(attrs.kind), '未知同行经历类别');
-      return { ...target, kind: attrs.kind, note: dossierText(attrs.note, 100, '同行经历') };
+      if (!MILESTONE_KINDS.has(attrs.kind)) {
+        diagnostics?.push('忽略未知同行经历类别：' + (attrs.kind || '空'));
+        return null;
+      }
+      const note = dossierText(attrs.note, 100);
+      if (!note) {
+        diagnostics?.push('忽略内容为空或非法的同行经历记录');
+        return null;
+      }
+      return { ...target, kind: attrs.kind, note };
     }
-    const requested = attrs.parts?.split(',').map(part => part.trim()) ?? [];
-    u.check(requested.every(part => DOSSIER_PARTS.includes(part)), '未知档案部位');
-    const parts = DOSSIER_PARTS.filter(part => requested.includes(part));
-    const penetrative = dossierBoolean(attrs.penetrative);
-    const internal = dossierBoolean(attrs.internal);
-    const position = attrs.position === undefined ? undefined : dossierText(attrs.position, 24, '体位');
-    const volumeMl = attrs.volume_ml === undefined ? undefined : Number(attrs.volume_ml);
-    if (volumeMl !== undefined) u.check(internal === true && /^\d{1,6}(?:\.\d{1,3})?$/.test(attrs.volume_ml), '只在明确发生且具体容量已知时记录容量');
+    const requested = attrs.parts ? attrs.parts.split(/[,，、/\s]+/).map(part => part.trim()).filter(Boolean) : [];
+    const mapped = new Set();
+    const unknownParts = [];
+    for (const part of requested) {
+      const norm = normalizeDossierPart(part);
+      if (norm) mapped.add(norm);
+      else unknownParts.push(part);
+    }
+    if (unknownParts.length) diagnostics?.push('忽略未登记的档案部位：' + unknownParts.join(','));
+    const parts = DOSSIER_PARTS.filter(part => mapped.has(part));
+    let penetrative = dossierBoolean(attrs.penetrative);
+    let internal = dossierBoolean(attrs.internal);
+    if (penetrative === null || internal === null) {
+      diagnostics?.push('忽略布尔值非法的亲密档案回执');
+      return null;
+    }
+    const position = attrs.position === undefined ? undefined : (dossierText(attrs.position, 24) ?? undefined);
+    let volumeMl;
+    if (attrs.volume_ml !== undefined) {
+      const cleanVol = String(attrs.volume_ml).trim().replace(/\s*ml$/i, '');
+      if (/^\d{1,6}(?:\.\d{1,3})?$/.test(cleanVol)) {
+        const volNum = Number(cleanVol);
+        if (internal === undefined && penetrative !== false && volNum > 0) internal = true;
+        if (internal === true) volumeMl = volNum;
+        else diagnostics?.push('忽略未满足内射前提或格式非法的容量字段：' + attrs.volume_ml);
+      } else {
+        diagnostics?.push('忽略未满足内射前提或格式非法的容量字段：' + attrs.volume_ml);
+      }
+    }
+    // 内射或明确插入体位（且未显式标明 penetrative="no"）自动推断为插入破处，避免模型漏写 penetrative 导致前端误显仍为处女
+    if (penetrative === undefined) {
+      if (internal === true || (position && !NON_PENETRATIVE_POS_RE.test(position))) penetrative = true;
+    }
+    if (penetrative === true && !parts.length) parts.push('hips');
     return { ...target, parts, ...(position === undefined ? {} : { position }),
       ...(penetrative === undefined ? {} : { penetrative }), ...(internal === undefined ? {} : { internal }),
       ...(volumeMl === undefined ? {} : { volumeMl }) };
   }
 
-  function statusBody(text) {
-    const outside = String(text || '').replace(/```[\s\S]*?```/g, '')
-      .replace(/<content\b[^>]*>[\s\S]*?<\/content\s*>/gi, '');
-    const matches = [...outside.matchAll(/<status_bar\b[^>]*>([\s\S]*?)<\/status_bar\s*>/gi)];
-    const starts = (outside.match(/<status_bar\b/gi) || []).length;
-    u.check(starts === matches.length, 'status_bar 未闭合');
-    u.check(matches.length <= 1, '每轮只能有一个 status_bar');
-    return matches[0]?.[1] ?? null;
+  const COT_RE = /<(thinking|thought|think|cot|reasoning|scratchpad|analysis|思考|构思|推演|(?:ta|tw)_(?:plan|hub|choices|record|npc_inner|status|resolve))\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+  const STATUS_CLOSED_RE = /<status_bar\b[^>]*>((?:(?!<status_bar\b)[\s\S])*?)<\/status_bar\s*>/gi;
+  const STATUS_OPEN_RE = /<status_bar\b/gi;
+  const KNOWN_TAGS = new Set([
+    'time', 'move', 'interact', 'focus', 'room', 'bond', 'event_resolve',
+    'combat_temper', 'story_item', 'economy', 'activity', 'milestone',
+    'prologue_step', 'encounter', 'reveal_delivered'
+  ]);
+  const STATUS_TAG_ALT = 'status_bar|time|move|interact|focus|room|bond|event_resolve|combat_temper|story_item|economy|activity|milestone|prologue_step|encounter|reveal_delivered';
+  const ESCAPED_STATUS_RE = new RegExp(
+    '(?:&(?:amp;)*lt;|＜|<)(\\/?(?:' + STATUS_TAG_ALT + ')\\b(?:(?!(?:&(?:amp;)*lt;|＜|<)).)*?)(?:&(?:amp;)*gt;|＞|>)',
+    'gi'
+  );
+
+  function stripCot(text) {
+    return String(text || '').replace(COT_RE, '');
   }
 
-  function parseAttrs(raw) {
+  // 兼容 TRANS-AM / 双马尾等预设环境中原始消息出现 &lt;status_bar&gt; 或全角 ＜status_bar＞ 的情况
+  function normalizeStatusBrackets(text) {
+    return String(text || '').replace(ESCAPED_STATUS_RE, (full, inner) => {
+      if (full.startsWith('<') && full.endsWith('>') && !/&(?:amp;)*(?:quot|apos);/i.test(inner)) return full;
+      return '<' + inner.replace(/&(?:amp;)*quot;/gi, '"').replace(/&(?:amp;)*apos;/gi, "'") + '>';
+    });
+  }
+
+  function extractStatusBody(text, options = {}) {
+    const tolerant = options?.tolerant === true;
+    const diagnostics = [];
+    const stripped = stripCot(text);
+    const cleaned = tolerant ? normalizeStatusBrackets(stripped) : stripped;
+    const outside = cleaned
+      .replace(/```[\s\S]*?```/g, '')
+      .replace(/<content\b[^>]*>[\s\S]*?<\/content\s*>/gi, '')
+      .replace(/<details\b[^>]*>[\s\S]*?<\/details\s*>/gi, '');
+    const outMatches = [...outside.matchAll(STATUS_CLOSED_RE)];
+    const outStarts = (outside.match(STATUS_OPEN_RE) || []).length;
+
+    if (!tolerant) {
+      if (outStarts > 0 || outMatches.length > 0) {
+        u.check(outStarts === outMatches.length, 'status_bar 未闭合');
+        u.check(outMatches.length <= 1, '每轮只能有一个 status_bar');
+        return { body: outMatches[0]?.[1] ?? null, diagnostics };
+      }
+    } else if (outMatches.length > 0) {
+      if (outMatches.length > 1 || outStarts > outMatches.length) {
+        diagnostics.push('检测到多个或未闭合的 status_bar，已容错采用最后一个完整闭合块');
+      }
+      return { body: outMatches[outMatches.length - 1][1], diagnostics };
+    }
+
+    // 兜底 1：兼容预设把 <status_bar> 包进 ```xml ... ``` 代码块（仍排除正文与 details）
+    const withoutContent = cleaned
+      .replace(/<content\b[^>]*>[\s\S]*?<\/content\s*>/gi, '')
+      .replace(/<details\b[^>]*>[\s\S]*?<\/details\s*>/gi, '');
+    const fencedMatches = [...withoutContent.matchAll(STATUS_CLOSED_RE)];
+    if (fencedMatches.length > 0) {
+      if (!tolerant) u.check(fencedMatches.length <= 1, '每轮只能有一个 status_bar');
+      diagnostics.push('已兼容提取代码块内包装的 status_bar');
+      return { body: fencedMatches[fencedMatches.length - 1][1], diagnostics };
+    }
+
+    // 兜底 2：兼容创世回廊 / 双马尾等预设将 <status_bar> 误包进 <content> 或 <details> 内部
+    const nestedMatches = [...cleaned.matchAll(STATUS_CLOSED_RE)];
+    if (nestedMatches.length > 0) {
+      if (!tolerant) u.check(nestedMatches.length <= 1, '每轮只能有一个 status_bar');
+      diagnostics.push('已兼容提取预设容器内包装的 status_bar');
+      return { body: nestedMatches[nestedMatches.length - 1][1], diagnostics };
+    }
+
+    // 兜底 3（仅前台容错模式）：若尾部因截断或双马尾丢失闭合标签 </status_bar>，但已输出合法状态标签则抢救提取
+    if (tolerant) {
+      const tailMatch = /<status_bar\b[^>]*>((?:(?!<status_bar\b)[\s\S])+)$/i.exec(cleaned);
+      if (tailMatch && /<(?:time|move|interact|focus|room|bond|event_resolve|combat_temper|story_item|economy|activity|milestone|prologue_step|encounter|reveal_delivered)\b/i.test(tailMatch[1])) {
+        diagnostics.push('status_bar 尾部未闭合，已容错抢救已输出标签');
+        return { body: tailMatch[1], diagnostics };
+      }
+    }
+
+    return { body: null, diagnostics };
+  }
+
+  function statusBody(text, options = {}) {
+    return extractStatusBody(text, options).body;
+  }
+
+  function parseAttrs(raw, options = {}) {
+    const tolerant = options?.tolerant === true;
+    const normalized = tolerant
+      ? String(raw || '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
+      : String(raw || '');
     const attrs = {};
-    const remaining = raw.replace(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g, (_, name, a, b) => {
+    const remaining = normalized.replace(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g, (_, name, a, b) => {
       u.check(u.id(name) && !u.own(attrs, name), '重复或非法标签属性：' + name);
       attrs[name] = a ?? b;
       return '';
@@ -72,17 +200,33 @@
     return attrs;
   }
 
-  function rawTags(body) {
-    const out = [], re = /<([a-z_][\w-]*)\b((?:"[^"]*"|'[^']*'|[^'"<>])*)\/\s*>/gi;
+  function rawTags(body, options = {}) {
+    const tolerant = options?.tolerant === true;
+    const diagnostics = options?.diagnostics;
+    const cleanBody = String(body || '').replace(/<!--[\s\S]*?-->/g, '');
+    const out = [];
+    // 兼容标准自闭合 <tag .../>，并对已知状态栏标签兼容省略斜杠的 <tag ...> / <tag ...></tag>
+    const re = /<([a-z_][\w-]*)\b((?:"[^"]*"|'[^']*'|“[^”]*”|‘[^’]*’|[^'"“”‘’<>/])*)(\/?)\s*>/gi;
     let match;
-    while ((match = re.exec(body || '')) !== null) {
-      out.push({ name: match[1].toLowerCase(), attrs: parseAttrs(match[2]) });
+    while ((match = re.exec(cleanBody)) !== null) {
+      const name = match[1].toLowerCase();
+      const selfClosing = match[3] === '/';
+      if (!selfClosing && !KNOWN_TAGS.has(name)) continue;
+      if (tolerant) {
+        try {
+          out.push({ name, attrs: parseAttrs(match[2], { tolerant: true }) });
+        } catch (error) {
+          diagnostics?.push('忽略属性格式异常的 ' + name + ' 标签：' + error.message);
+        }
+      } else {
+        out.push({ name, attrs: parseAttrs(match[2], { tolerant: false }) });
+      }
     }
     return out;
   }
 
-  function grabTags(text, tagName) {
-    return rawTags(statusBody(text)).filter(t => t.name === tagName).map(t => t.attrs);
+  function grabTags(text, tagName, options = {}) {
+    return rawTags(statusBody(text, options), options).filter(t => t.name === tagName).map(t => t.attrs);
   }
 
   function parseDayClock(raw) {
@@ -110,12 +254,16 @@
     return spec;
   }
 
-  function parseStatusBar(text) {
-    const body = statusBody(text), diagnostics = [];
-    const tags = rawTags(body);
+  function parseStatusBar(text, options = {}) {
+    const tolerant = options?.tolerant === true;
+    const { body, diagnostics } = extractStatusBody(text, { tolerant });
+    const tags = rawTags(body, { tolerant, diagnostics });
     const times = tags.filter(t => t.name === 'time');
-    u.check(times.length <= 1, '状态栏只能有一个 time');
-    const time = times[0]?.attrs;
+    if (times.length > 1) {
+      if (!tolerant) u.check(false, '状态栏只能有一个 time');
+      diagnostics.push('检测到多个 time 标签，已沿用最后一项');
+    }
+    const time = times[times.length - 1]?.attrs;
     let elapsed = null, endMin = null;
     if (time?.elapsed !== undefined) {
       const value = Number(time.elapsed);
@@ -126,12 +274,15 @@
       endMin = parseDayClock(time.end);
       if (endMin === null) diagnostics.push('end 格式非法，不能校验落幕时间');
     }
-    const confirmations = rawTags(body?.replace(/<!--[\s\S]*?-->/g, ''))
-      .filter(t => t.name === 'reveal_delivered');
+    const confirmations = tags.filter(t => t.name === 'reveal_delivered');
     let revealDeliveryId = null;
     if (confirmations.length === 1 && u.id(confirmations[0].attrs.id)) {
-      const plainReply = String(text || '').replace(/```[\s\S]*?```/g, '').replace(/<!--[\s\S]*?-->/g, '');
-      const scenes = [...plainReply.matchAll(/<content\b[^>]*>([\s\S]*?)<\/content\s*>/gi)].map(match => match[1]);
+      const plainReply = stripCot(text)
+        .replace(/```[\s\S]*?```/g, '')
+        .replace(/<!--[\s\S]*?-->/g, '')
+        .replace(STATUS_CLOSED_RE, '');
+      const contentScenes = [...plainReply.matchAll(/<content\b[^>]*>([\s\S]*?)<\/content\s*>/gi)].map(match => match[1]);
+      const scenes = contentScenes.length ? contentScenes : [plainReply];
       const depictsReveal = scenes.some(scene => scene.split(/[。！？!?\r\n]/).some(sentence =>
         /[爱艾]德/.test(sentence) &&
         /真身|原形|古龙|巨龙|恶龙|龙躯|龙形/.test(sentence) &&
@@ -152,22 +303,31 @@
     return null;
   }
 
-  function collectPrologueSteps(tags, world, now, diagnostics) {
+  function collectPrologueSteps(tags, world, now, diagnostics, tolerant = false) {
     const steps = [];
     const seen = new Set();
     let arrivedAtMin = world.flags?.arrived_oakhaven ? -Infinity : Infinity;
-    let edJoinedNow = Boolean(world.flags?.ed_joined);
+    let edResolvedNow = Boolean(world.flags?.ed_joined || world.flags?.ed_declined);
 
     for (const { name, attrs } of tags) {
-      if (name !== 'prologue_step') continue;
-      u.check(PROLOGUE_FLAGS.has(attrs.flag), '未知前传里程碑：' + attrs.flag);
-      const at = parseAtAttr(attrs.at, world.timeMin, now);
-      if (attrs.flag === 'ed_joined') edJoinedNow = true;
+      if (name !== 'milestone' && name !== 'prologue_step') continue;
+      // 同伴档案 <milestone npc="..." kind="..." note="..." /> 归入档案记录，不与旅途进展 <milestone flag="..." /> 混用
+      if (name === 'milestone' && attrs.flag === undefined && (attrs.npc !== undefined || attrs.kind !== undefined)) continue;
+      if (!PROLOGUE_FLAGS.has(attrs.flag)) {
+        if (!tolerant) u.check(false, '未知旅途进展标记：' + attrs.flag);
+        diagnostics?.push('忽略未知旅途进展标记：' + attrs.flag);
+        continue;
+      }
+      let at;
+      try {
+        at = parseAtAttr(attrs.at, world.timeMin, now);
+      } catch (error) {
+        if (!tolerant) throw error;
+        diagnostics?.push('忽略时间非法的旅途进展标记：' + error.message);
+        continue;
+      }
+      if (attrs.flag === 'ed_joined' || attrs.flag === 'ed_declined') edResolvedNow = true;
       if (attrs.flag === 'arrived_oakhaven') {
-        if (!edJoinedNow) {
-          diagnostics?.push('未救下并接纳爱德入队前，不可抵达奥克赫斯');
-          continue;
-        }
         arrivedAtMin = Math.min(arrivedAtMin, toMinute(at, now, world.timeMin, now));
       }
       if (!seen.has(attrs.flag)) {
@@ -253,17 +413,19 @@
   }
 
   function buildFront(text, now, world, options = {}) {
-    const body = statusBody(text);
-    const tags = rawTags(body), diagnostics = [], npcs = {}, virtual = {}, playerMoves = [];
+    const tolerant = options?.tolerant === true;
+    const extracted = extractStatusBody(text, { tolerant });
+    const diagnostics = [...extracted.diagnostics];
+    const tags = rawTags(extracted.body, { tolerant, diagnostics });
+    const npcs = {}, virtual = {}, playerMoves = [];
     const storyItems = new Set();
-    const plain = String(text ?? '').replace(/```[\s\S]*?```/g, '');
+    const plain = stripCot(text).replace(/```[\s\S]*?```/g, '').replace(STATUS_CLOSED_RE, '');
     const blocks = [...plain.matchAll(/<content\b[^>]*>([\s\S]*?)<\/content\s*>/gi)];
-    const narrative = blocks.length ? blocks.map(match => match[1]).join('\n') :
-      plain.replace(/<status_bar\b[^>]*>[\s\S]*?<\/status_bar\s*>/gi, '');
+    const narrative = blocks.length ? blocks.map(match => match[1]).join('\n') : plain;
     const front = { interactingIds: [] }, interacting = new Set();
     const token = options.token || String(now), config = options.config || {};
     const canMoveFn = typeof options.canMove === 'function' ? options.canMove : config.canMove;
-    const { steps: prologueSteps, arrivedAtMin } = collectPrologueSteps(tags, world, now, diagnostics);
+    const { steps: prologueSteps, arrivedAtMin } = collectPrologueSteps(tags, world, now, diagnostics, tolerant);
     if (prologueSteps.length) front.prologueSteps = prologueSteps;
 
     const known = id => u.own(world.npcs, id) ? true : (diagnostics.push('忽略未知角色：' + id), false);
@@ -288,9 +450,12 @@
     };
 
     const counts = { focus: 0, room: 0 };
+    let seenPlayerMove = false;
+    const followNpcIds = new Set();
     const actCtx = { world, known, patch, location, relocate, diagnostics, virtual, config, now, token, index: 0 };
 
     for (const { name, attrs: a } of tags) {
+      try {
       if (name === 'move') {
         const to = location(a.to);
         const at = parseAtAttr(a.at, world.timeMin, now);
@@ -310,17 +475,24 @@
             }
           }
         } else if (relocate(null, to, 'player', at)) {
+          seenPlayerMove = true;
           simPlayerLoc = to;
           playerMoves.push({ to, ...(at !== undefined ? { at } : {}) });
         }
       } else if (name === 'interact') {
-        if (known(a.npc)) interacting.add(a.npc);
+        if (known(a.npc)) {
+          interacting.add(a.npc);
+          if (seenPlayerMove) followNpcIds.add(a.npc);
+        }
       } else if (name === 'focus') {
-        u.check(++counts.focus === 1, '本轮只能申报一个 focus');
+        if (++counts.focus > 1) diagnostics.push('检测到多个 focus，沿用最后一项');
         if (known(a.npc)) front.focusNpcId = a.npc;
       } else if (name === 'room') {
         u.check(++counts.room === 1 && (a.state === 'together' || a.state === 'separate'), 'room 申报非法');
-        if (a.state === 'together') u.check(a.npc && u.own(world.npcs, a.npc), 'room together 需要已知 npc');
+        if (a.state === 'together') {
+          u.check(a.npc && u.own(world.npcs, a.npc), 'room together 需要已知 npc');
+          interacting.add(a.npc);
+        }
         const at = parseAtAttr(a.at, world.timeMin, now);
         front.room = { npc: a.npc || null, state: a.state, ...(at !== undefined ? { at } : {}) };
       } else if (name === 'bond') {
@@ -347,8 +519,14 @@
         const npcId = inferEventNpcId(world, config, a.id, a.npc);
         (front.resolveEvents ||= []).push({ eventId: a.id, npcId, outcome: a.outcome, ...(at !== undefined ? { at } : {}) });
       } else if (name === 'combat_temper') {
-        u.check(front.combatTemper === undefined && Object.keys(a).length === 1 && /^[1-4]$/.test(a.enemy_tier), '战斗回执仅接受一个敌方阶位')
-        front.combatTemper = Number(a.enemy_tier)
+        const romanMap = { i: 1, ii: 2, iii: 3, iv: 4 };
+        const rawTier = String(a.enemy_tier ?? '').trim();
+        const tierNum = /^[1-4]$/.test(rawTier) ? Number(rawTier) : (romanMap[rawTier.toLowerCase()] ?? 0);
+        if (tierNum >= 1 && tierNum <= 4) {
+          front.combatTemper = front.combatTemper === undefined ? tierNum : Math.max(front.combatTemper, tierNum);
+        } else {
+          diagnostics.push('忽略非法的实战磨砺阶位：' + rawTier);
+        }
       } else if (name === 'story_item') {
         const item = readStoryItem(a, narrative);
         if (item && storyItems.size < 8 && !storyItems.has(item.name)) {
@@ -360,16 +538,34 @@
           a.amount === undefined && a.delta === undefined && a.value === undefined && a.add === undefined && a.gold === undefined,
           'economy 只能申报枚举事实，禁止携带数值金额字段'
         );
-        u.check(['work', 'repay', 'donate', 'buy_supply'].includes(a.op), 'economy op 非法');
+        u.check(['work', 'repay', 'donate', 'buy_supply', 'clear_casino', 'sell', 'earn'].includes(a.op), 'economy op 非法');
         const at = parseAtAttr(a.at, world.timeMin, now);
         let tier = a.tier;
         let count;
+        let sellItem;
         if (a.op === 'work') {
           u.check(['odd', 'guild_normal', 'guild_high', 'church_paid', 'church_volunteer'].includes(tier), 'economy work tier 非法');
         } else if (a.op === 'repay') {
           u.check(['aurora', 'nise'].includes(a.npc), 'economy repay npc 非法');
           tier = tier || 'part';
           u.check(['part', 'all'].includes(tier), 'economy repay tier 非法');
+        } else if (a.op === 'clear_casino') {
+          u.check(!a.npc || a.npc === 'nise', 'economy clear_casino 仅适用于妮丝');
+        } else if (a.op === 'sell') {
+          if (a.item !== undefined && String(a.item).trim()) {
+            sellItem = String(a.item).trim().slice(0, 64);
+            const rawCount = a.count === undefined ? '1' : String(a.count).trim();
+            const parsedCount = Number(rawCount);
+            u.check(/^\d+$/.test(rawCount) && Number.isSafeInteger(parsedCount) && parsedCount >= 1 && parsedCount <= 99,
+              'economy sell count 必须为 1~99 的整数');
+            count = parsedCount;
+          } else {
+            tier = tier || 'small';
+            u.check(['small', 'medium', 'large'].includes(tier), 'economy sell tier 非法');
+          }
+        } else if (a.op === 'earn') {
+          tier = tier || 'small';
+          u.check(['small', 'medium', 'large'].includes(tier), 'economy earn tier 非法');
         } else if (a.op === 'donate') {
           u.check(a.npc === 'cecilia', 'economy donate npc 非法');
           tier = tier || 'small';
@@ -386,13 +582,25 @@
           op: a.op,
           ...(tier !== undefined ? { tier } : {}),
           ...(count !== undefined ? { count } : {}),
+          ...(sellItem !== undefined ? { item: sellItem } : {}),
           ...(a.npc ? { npc: a.npc } : {}),
           ...(at !== undefined ? { at } : {})
         });
       } else if (name === 'activity') {
         parseActivityTag(a, actCtx);
       } else if (name === 'milestone' || name === 'encounter') {
-        if (known(a.npc)) (front.dossierRecords ||= []).push(parseDossierRecord(name, a, world.timeMin, now));
+        if (name === 'milestone' && a.flag !== undefined && a.npc === undefined) continue;
+        if (known(a.npc)) {
+          const rec = parseDossierRecord(name, a, world.timeMin, now, diagnostics);
+          if (rec) {
+            (front.dossierRecords ||= []).push(rec);
+            if (name === 'encounter') interacting.add(a.npc);
+          }
+        }
+      }
+      } catch (error) {
+        if (!tolerant) throw error;
+        diagnostics.push('忽略异常标签 <' + name + '>：' + error.message);
       }
     }
 
@@ -408,14 +616,15 @@
       if (data.activities?.length === 1) { data.activity = data.activities[0]; delete data.activities; }
     }
     if (Object.keys(npcs).length) front.npcs = npcs;
+    if (followNpcIds.size) front.followNpcIds = [...followNpcIds];
     front.interactingIds = [...interacting];
     Object.defineProperty(front, 'diagnostics', { value: diagnostics, enumerable: false });
     return front;
   }
 
   function parseActivity(text, now, world, options) { return buildFront(text, now, world, options).npcs || {}; }
-  function parseInteract(text) { return [...new Set(grabTags(text, 'interact').map(a => a.npc).filter(Boolean))]; }
-  function parseMove(text) { return grabTags(text, 'move').find(a => !a.npc)?.to || null; }
+  function parseInteract(text, options = {}) { return [...new Set(grabTags(text, 'interact', options).map(a => a.npc).filter(Boolean))]; }
+  function parseMove(text, options = {}) { return grabTags(text, 'move', options).find(a => !a.npc)?.to || null; }
   function compareEnd(parsed, expectedMin) {
     return {
       expectedMin,

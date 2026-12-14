@@ -13,9 +13,9 @@ const page=`<!DOCTYPE html><html lang="zh-CN"><meta charset="UTF-8"><meta name="
 window.previewReady=(async()=>{
  const store=new Map();OKH_APP.configure({getContext:()=>previewContext,getChatId:()=>previewContext.chatId,storage:{get:k=>store.get(k),set:(k,v)=>{store.set(k,v);return true}}});
  await OKH_APP.init();const w=OKH_APP.world();w.timeMin=15*1440+600;w.playerLocation='inn';w.playerState.gold=390;
- Object.assign(w.flags,{arrived_oakhaven:true,arrivedDay:1,ed_joined:true,ed_awake:true,ed_permanently_joined:true});
+ Object.assign(w.flags,{arrived_oakhaven:true,arrivedDay:1,ed_joined:true,ed_awake:true,ed_permanently_joined:true,crystal_orb_unlocked:true});
  for(const id of ['gulan','isna','nise','aurora','ed']){w.npcs[id].monitored=true;w.npcs[id].location='inn'}
- w.npcs.isna.location='town';w.npcs.aurora.location='manor';w.npcs.aurora.flags.manor_service_active=true;
+ w.npcs.nise.stage=1;w.npcs.isna.location='town';w.npcs.aurora.location='manor';w.npcs.aurora.stage=3;w.npcs.aurora.flags.manor_service_active=true;
  await OKH_APP.save(w,{debug:true});OKH_APP.HUD.startHud(1000);
  const change=async location=>{const next=OKH_APP.world();next.npcs.nise.location=location;await OKH_APP.save(next,{debug:true});OKH_APP.renderHud();document.getElementById('preview-result').textContent='沙盒存档已更新；地图从当前存档重新读取。'};
  document.getElementById('preview-nise-away').onclick=()=>change('town');document.getElementById('preview-nise-return').onclick=()=>change('inn');

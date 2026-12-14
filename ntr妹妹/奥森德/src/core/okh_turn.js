@@ -1,8 +1,8 @@
 /**
  * @module okh_turn
- * @updated 2026-11-27 03:13
+ * @updated 2026-12-15 01:08
  * @status active
- * @reason 统一时间语义的回执时间线穿插引擎；pickAction 支持同优先级候选项按 weight 确定性加权随机选取，满足多选常态排表
+ * @reason 同房护夜目标（playerRoomTarget）跨楼续夜自动并入 blockedIds，防止纯同住护夜期间后台排程将同伴传走
  */
 (function (root) {
   'use strict';
@@ -18,8 +18,13 @@
       });
     }
 
-    function refresh(world, config, blockedIds, report) {
-      const ctx = { world, phase: u.phaseAt(world.timeMin, config), blockedIds };
+    function refresh(world, config, blockedIds, report, resolveGuard = null) {
+      const ctx = {
+        world,
+        phase: u.phaseAt(world.timeMin, config),
+        blockedIds,
+        ...(resolveGuard ? { resolvingEventKeys: resolveGuard } : {})
+      };
       report.released.push(...activity.refresh(world, config, ctx));
       events.evaluate(world, config, ctx);
       nodes.evaluate(world, config, ctx);
@@ -245,7 +250,7 @@
       syncWorld(world, blockedIds, 'bucketMove', config);
     }
 
-    function applyBucket(world, bucket, config, blockedIds, workWindow) {
+    function applyBucket(world, bucket, config, blockedIds, workWindow, resolveMeta = null) {
       if (!bucket) return;
       if (bucket.prologueSteps.length && typeof config.applyPrologueSteps === 'function') {
         const changes = config.applyPrologueSteps(world, bucket.prologueSteps, { blockedIds, config }) || [];
@@ -265,7 +270,13 @@
       }
       applyMeta(world, bucket.meta);
 
-      const ctx = { world, phase: u.phaseAt(world.timeMin, config), blockedIds, ...workWindow };
+      const ctx = {
+        world,
+        phase: u.phaseAt(world.timeMin, config),
+        blockedIds,
+        ...workWindow,
+        ...(resolveMeta ? { lenientResolve: resolveMeta.lenientResolve, diagnostics: resolveMeta.diagnostics } : {})
+      };
       if (bucket.bonds.length && typeof config.resolveBonds === 'function') {
         const changes = config.resolveBonds(world, bucket.bonds, ctx);
         effects.apply(world, null, changes || [], { blockedIds }, config);
@@ -283,8 +294,15 @@
       }
 
       if (bucket.resolveNodes.length) nodes.resolve(world, bucket.resolveNodes, config, ctx);
-      if (bucket.resolveEvents.length) events.resolve(world, bucket.resolveEvents, config, ctx);
-      if (bucket.dossierRecords.length) config.recordDossier?.(world, bucket.dossierRecords);
+      if (bucket.resolveEvents.length) {
+        events.resolve(world, bucket.resolveEvents, config, ctx);
+        if (resolveMeta?.resolvingEventKeys) {
+          for (const item of bucket.resolveEvents) {
+            resolveMeta.resolvingEventKeys.delete(u.key('event', item.eventId, item.npcId ?? null));
+          }
+        }
+      }
+      if (bucket.dossierRecords.length) config.recordDossier?.(world, bucket.dossierRecords, ctx);
 
       for (const { npcId, task } of bucket.activities) {
         const cleanTask = { ...task };
@@ -297,6 +315,15 @@
     function initialBlockedIds(state, command, front) {
       const initialIds = command.interactingIds ?? command.sceneIds ?? state.interactingIds ?? [];
       const blockedIds = u.listIds(initialIds, state.npcs, '互动角色列表');
+      // 亲密接触、同房共处或互动羁绊涉及的同伴自动视为当轮在场互动，防后台跨夜排程把人传走
+      for (const rec of front.dossierRecords || []) {
+        if (rec?.type === 'encounter' && u.own(state.npcs, rec.npc)) blockedIds.add(rec.npc);
+      }
+      if (front.room?.state === 'together' && u.own(state.npcs, front.room.npc)) blockedIds.add(front.room.npc);
+      const activeRoomNpc = state.flags?.playerRoomTarget;
+      if (activeRoomNpc && u.own(state.npcs, activeRoomNpc) && state.npcs[activeRoomNpc].location === state.playerLocation) {
+        blockedIds.add(activeRoomNpc);
+      }
       state.interactingIds = [...blockedIds];
 
       for (const [id, patch] of Object.entries(front.npcs || {})) {
@@ -346,21 +373,37 @@
       const front = adventureClock ? {} : command.front || {};
       const toMin = adventureClock ? state.timeMin + (adventure?.minutes ?? 0) : command.toMin;
       const blockedIds = initialBlockedIds(state, command, front);
+      const encounterIds = new Set(
+        (front.dossierRecords || []).filter(rec => rec?.type === 'encounter' && u.own(state.npcs, rec.npc)).map(rec => rec.npc)
+      );
       const expedition = state.ruinState?.current;
       for (const id of [...(expedition?.partyMembers ?? []), expedition?.escort]) {
         if (id && u.own(state.npcs, id)) blockedIds.add(id);
       }
       if (adventure?.effects) effects.apply(state, null, adventure.effects, { blockedIds }, config);
       const fromMin = state.timeMin;
+      const turnStartLocs = { _player: state.playerLocation };
+      for (const [npcId, npcObj] of Object.entries(state.npcs || {})) turnStartLocs[npcId] = npcObj.location;
       const workUntilMin = front.workUntilMin ?? toMin;
       u.check(u.minute(workUntilMin) && workUntilMin >= fromMin && workUntilMin <= toMin, '工时区间超出本轮时间');
-      const workWindow = { turnFromMin: fromMin, workUntilMin };
+      const workWindow = { turnFromMin: fromMin, workUntilMin, turnStartLocs };
       const timeline = collectTimeline(state, front, fromMin, toMin, config);
-      const report = { duplicate: false, released: [], actions: [], ...(adventure ? { adventure: adventure.message } : {}) };
+      const resolvingEventKeys = new Set(
+        (front.resolveEvents || []).map(item => u.key('event', item.eventId, item.npcId ?? null))
+      );
+      const report = {
+        duplicate: false, released: [], actions: [], diagnostics: [],
+        ...(adventure ? { adventure: adventure.message } : {})
+      };
+      const resolveMeta = {
+        lenientResolve: front.lenientResolve === true,
+        resolvingEventKeys,
+        diagnostics: report.diagnostics
+      };
 
       report.released.push(...activity.releaseExpiredOrdinary(state, config));
-      if (timeline.has(fromMin)) applyBucket(state, timeline.get(fromMin), config, blockedIds, workWindow);
-      refresh(state, config, blockedIds, report);
+      if (timeline.has(fromMin)) applyBucket(state, timeline.get(fromMin), config, blockedIds, workWindow, resolveMeta);
+      refresh(state, config, blockedIds, report, resolvingEventKeys);
 
       const pendingTimes = [...timeline.keys()].filter(t => t > fromMin).sort((a, b) => a - b);
       let nextIdx = 0, steps = 0;
@@ -373,7 +416,7 @@
 
         const stepFrom = state.timeMin;
         if (config.timeEffects) {
-          const changes = config.timeEffects({ world: u.clone(state), fromMin: stepFrom, toMin: next });
+          const changes = config.timeEffects({ world: u.clone(state), fromMin: stepFrom, toMin: next, blockedIds, encounterIds });
           u.check(Array.isArray(changes), 'timeEffects 必须返回明确目标的效果数组');
           effects.apply(state, null, changes, { blockedIds }, config);
         }
@@ -382,14 +425,14 @@
 
         report.released.push(...activity.releaseExpiredOrdinary(state, config));
         if (next === nextReceipt) {
-          applyBucket(state, timeline.get(next), config, blockedIds, workWindow);
+          applyBucket(state, timeline.get(next), config, blockedIds, workWindow, resolveMeta);
           nextIdx++;
         }
 
-        refresh(state, config, blockedIds, report);
+        refresh(state, config, blockedIds, report, resolvingEventKeys);
         if (next === boundary) {
           schedule(state, config, blockedIds, report);
-          refresh(state, config, blockedIds, report);
+          refresh(state, config, blockedIds, report, resolvingEventKeys);
         }
       }
 

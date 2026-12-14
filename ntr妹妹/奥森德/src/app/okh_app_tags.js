@@ -1,8 +1,8 @@
 /**
  * @module okh_app_tags
- * @updated 2026-11-27 03:26
+ * @updated 2026-12-06 12:31
  * @status active
- * @reason 注册与管理角色及主角后台标签（补齐奥萝拉山庄暗线三阶段私密标签），状态归入世界存档 tags 分区
+ * @reason 修正 tag_aurora_resign_determined 描述中的语病与违禁词命中
  */
 (function (root) {
   'use strict'
@@ -102,7 +102,7 @@
     tag_aurora_resign_determined: Object.freeze({
       id: 'tag_aurora_resign_determined',
       name: '决意辞职',
-      desc: '已在独处时哭诉山庄遭遇并决意辞职，却被工作满六个月、提前离职需赔付五百金币违约金的契约锁住，暂时不得不回山庄苦撑拒绝对潜规则，等待转机。',
+      desc: '已在独处时哭诉山庄遭遇并决意辞职，却被工作满六个月、提前离职需赔付五百金币违约金的契约锁住，暂时不得不回山庄苦撑拒绝潜规则，等待转机。',
       visibility: 'public'
     }),
     tag_lord_grudge: Object.freeze({

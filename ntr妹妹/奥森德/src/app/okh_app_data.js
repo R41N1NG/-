@@ -1,8 +1,8 @@
 /**
  * @module okh_app_data
- * @updated 2026-11-27 04:22
+ * @updated 2026-12-14 22:12
  * @status  active
- * @reason  打通古兰一阶保处三段阶梯守护与一阶初夜失守残响分支，补齐纯爱免疫守卫
+ * @reason  支持多楼跑团累计真实工时判定（workStart allowAccumulated + workCreditMin）并新增自由剧情进账档位 EARN_TIERS/EARN_LIMITS
  * @deps    无
  * @provides { SCHEMA_VERSION, DAY, WEEKDAYS, weekdayOf, isWeekendDay, weekdayLabel, PHASES, LOCATIONS, TOWN_LOCATIONS, STAGES, AFFECTION_TIERS, ITEM_CATALOG, ACTIONS, NODES, EVENTS, ROSTER, buildInitialWorld, DRAGON_TRUE_FORM_SPEC, buildDragonRevealText }
  */
@@ -40,12 +40,35 @@
       !gulan.flags?.gulan_departed && !gulan.flags?.captured_orc && !gulan.flags?.captured_manor)
   }
 
-  const weeklyRuins = ['mire', 'vault', 'lair', 'crypt']
-  const nextWeeklyBiome = npc => weeklyRuins[(npc.flags?.ceciliaWeeklyCount ?? 0) % weeklyRuins.length]
+  /**
+   * 判断可重试互动在当前游戏日是否尚未被玩家主动忽略（cancel）；自然过期（expired）不受拦截
+   * @param {Object} world 当前世界状态
+   * @param {string} eventId 事件定义 id
+   * @param {string|null} [npcId=null] 作用域为 npc 时的目标角色 id
+   * @returns {boolean}
+   */
+  function notCancelledToday(world, eventId, npcId = null) {
+    const key = JSON.stringify(['event', eventId, npcId ?? null])
+    const st = world.bg?.eventStates?.[key]
+    if (!st || st.status !== 'cancelled' || st.outcome !== 'cancel') return true
+    if (!Number.isFinite(st.cancelledAt)) return true
+    // 同一游戏日内主动取消后静默，防止同回合 refresh 立刻原地重弹；次日恢复可触发
+    return dayAt({ timeMin: st.cancelledAt }) !== dayAt(world)
+  }
+
+  const weeklyRuinsTier2 = ['mire', 'vault', 'lair']
+  const weeklyRuinsAll = ['mire', 'vault', 'lair', 'crypt']
+  const nextWeeklyBiome = (npc, world) => {
+    const pool = playerGuildRankIndex(world) >= 3 ? weeklyRuinsAll : weeklyRuinsTier2
+    return pool[(npc.flags?.ceciliaWeeklyCount ?? 0) % pool.length]
+  }
   const churchAudience = (world, npc) => Boolean(npc?.monitored && npc.alive !== false &&
-    world.playerLocation === 'church' && npc.location === 'church')
+    !world.ruinState?.current && world.playerLocation === 'church' && npc.location === 'church')
   const canTakeWeeklyRuin = ({ world, npc, phase }) =>
     Boolean(world.flags?.arrived_oakhaven) && !isEileenFugitive(world) &&
+    playerGuildRankIndex(world) >= 2 &&
+    (npc.values?.orphanage_funds ?? 0) > 0 &&
+    !(npc.flags?.cecilia_quest_stage > 0) &&
     !npc.flags?.ceciliaWeeklyBiome && dayAt(world) - (npc.flags?.ceciliaWeeklyLastDoneDay ?? -99) >= 7 &&
     churchAudience(world, npc) && isDaytime(phase)
 
@@ -55,6 +78,14 @@
     const biome = ruins?.getBiome(flags?.ceciliaWeeklyBiome)
     if (!biome) return null
     return { biome, ready: ruins.clearedSince(world, biome.id, flags.ceciliaWeeklyAcceptMin, flags.ceciliaWeeklyAcceptDay) }
+  }
+
+  const CECILIA_RELIEF_BIOME = { 1: 'mire', 2: 'vault', 3: 'crypt' }
+  function ceciliaReliefRuinCleared(world, npc = world.npcs?.cecilia) {
+    const stage = npc?.flags?.cecilia_quest_stage ?? 0
+    const biomeKey = CECILIA_RELIEF_BIOME[stage]
+    if (!biomeKey || !root.OKH_APP_RUINS?.clearedSince) return false
+    return root.OKH_APP_RUINS.clearedSince(world, biomeKey, npc.flags?.ceciliaQuestAcceptMin, npc.flags?.ceciliaQuestAcceptDay)
   }
 
   function isAloneWith(world, npc, id = npc?.id) {
@@ -69,25 +100,49 @@
     return isAloneWith(world, npc, 'aurora')
   }
 
-  function presentMasterExists(world) {
+  function playerEffectiveTier(world) {
+    const adv = root.OKH_APP_ADVENTURE
+    if (adv?.effectiveTier) return adv.effectiveTier(world, 'player')
+    const base = world.playerState?.tier ?? 2
+    const heavy = (world.tags?.player || []).includes('debuff_heavy_wound') ? 1 : 0
+    return Math.max(1, base - heavy)
+  }
+
+  function playerGuildRankIndex(world) {
+    const adv = root.OKH_APP_ADVENTURE
+    if (adv?.guildRank) return Math.max(0, adv.guildRank(world))
+    const merit = world.playerState?.guild_merit ?? 0
+    return merit >= 200 ? 4 : merit >= 120 ? 3 : merit >= 60 ? 2 : merit >= 20 ? 1 : 0
+  }
+
+  function companionMasterPresent(world) {
     const adv = root.OKH_APP_ADVENTURE
     if (adv?.effectiveTier) {
-      if (adv.effectiveTier(world, 'player') >= 4) return true
       return Object.values(world.npcs || {}).some(
         n => n.monitored === true && n.alive !== false && n.location === world.playerLocation &&
           n.id !== 'aurora' && adv.effectiveTier(world, n.id) >= 4
       )
     }
-    if ((world.playerState?.tier ?? 2) >= 4) return true
     const tags = root.OKH_APP_TAGS?.catalog || {}
     return Object.values(world.npcs || {}).some(n => {
       if (n.monitored !== true || n.alive === false || n.location !== world.playerLocation || n.id === 'aurora') return false
       const nTags = world.tags?.[n.id] || []
       const maxTagTier = Math.max(0, ...nTags.map(id => tags[id]?.tier ?? 0))
-      const base = n.id === 'gulan' ? 5 : maxTagTier
+      const base = n.id === 'gulan' ? 4 : maxTagTier
       const heavy = nTags.includes('debuff_heavy_wound') ? 1 : 0
       return Math.max(1, base - heavy) >= 4
     })
+  }
+
+  function presentMasterExists(world) {
+    return playerEffectiveTier(world) >= 4 || companionMasterPresent(world)
+  }
+
+  function canGulanRescueIsna(world) {
+    const gulan = world.npcs?.gulan
+    if (!gulan || gulan.alive === false || (gulan.stage ?? 0) >= 3 || gulan.flags?.gulan_departed || gulan.flags?.captured_orc) return false
+    if (isEileenFugitive(world) && !world.flags?.baron_purged && world.playerLocation !== 'inn' && gulan.location === 'inn') return false
+    return true
   }
 
   const isFugitiveSquadActive = (world, npc) =>
@@ -330,11 +385,21 @@
     church_volunteer: Object.freeze({ minutes: 180, gold: 0 })
   })
 
-  function workStart({ world, turnFromMin, workUntilMin }, minutes, paid = true) {
+  function workStart({ world, turnFromMin, workUntilMin }, minutes, paid = true, opts = null) {
     const end = world.timeMin
     const start = end - minutes
-    if (!world.flags?.arrived_oakhaven || !Number.isSafeInteger(turnFromMin) || !Number.isSafeInteger(workUntilMin) || end > workUntilMin ||
-        start < Math.max(turnFromMin, world.flags.arrivedOakhavenAtMin ?? 0, world.flags.lastPlayerWorkEndMin ?? 0)) return null
+    if (!world.flags?.arrived_oakhaven || !Number.isSafeInteger(turnFromMin) || !Number.isSafeInteger(workUntilMin) || end > workUntilMin) return null
+    const floorMin = Math.max(world.flags.arrivedOakhavenAtMin ?? 0, world.flags.lastPlayerWorkEndMin ?? 0)
+    if (start < floorMin) return null
+    if (opts?.allowAccumulated) {
+      // 放宽多楼跑团累计工时：本轮内未发生新抵镇或刚完工时，累加前序真实非兜底累计工时 workCreditMin
+      const effectiveStart = Math.max(turnFromMin, floorMin)
+      const turnCredit = Math.max(0, Math.min(end, workUntilMin) - effectiveStart)
+      const priorCredit = effectiveStart === turnFromMin ? Math.max(0, world.flags.workCreditMin ?? 0) : 0
+      if (priorCredit + turnCredit < minutes) return null
+    } else if (start < turnFromMin) {
+      return null
+    }
     if (paid && paidWorkSettledToday(world)) return null
     return start
   }
@@ -357,7 +422,29 @@
   }
 
   function completedWorkFlags(world, paid = true) {
-    return { lastPlayerWorkEndMin: world.timeMin, ...(paid ? { lastPaidWorkDay: dayAt(world) } : {}) }
+    return { lastPlayerWorkEndMin: world.timeMin, workCreditMin: 0, ...(paid ? { lastPaidWorkDay: dayAt(world) } : {}) }
+  }
+
+  // 自由剧情进账档位（覆盖悬赏/打怪摸宝/商贸/赢钱等非卖货类收益，每日封顶 60 金防 AI 乱印钞）
+  const EARN_TIERS = Object.freeze({ small: 10, medium: 25, large: 60 })
+  const EARN_LIMITS = Object.freeze({ dailyCount: 2, dailyGoldCap: 60 })
+
+  // 集市变卖档位与回收价公式：已登记道具按 60% 向下取整且仅 unitPrice>=2 可售（严格低于买价，零倒卖套利）
+  const SELL_TIERS = Object.freeze({ small: 5, medium: 12, large: 25 })
+  const SELL_LIMITS = Object.freeze({ customUnitPrice: 8, dailyFreeCount: 2, dailyFreeGoldCap: 30 })
+  function sellPriceOf(entry) {
+    if (!entry) return 0
+    if (entry.custom === true) return SELL_LIMITS.customUnitPrice
+    const meta = Object.hasOwn(ITEM_CATALOG, entry.id) ? ITEM_CATALOG[entry.id] : null
+    if (!meta || !Number.isSafeInteger(meta.unitPrice) || meta.unitPrice < 2) return 0
+    return Math.max(1, Math.floor(meta.unitPrice * 0.6))
+  }
+  const isEdDarklineActive = world => Boolean(world?.flags?.arrived_oakhaven && (world?.flags?.ed_joined || world?.flags?.ed_declined))
+  const edCanApproachGulan = (world, gulan) => {
+    const ed = world.npcs?.ed
+    if (!ed || ed.alive === false) return false
+    if (world.flags?.ed_declined) return TOWN_LOCATIONS.includes(gulan?.location)
+    return ed.monitored === true && gulan?.location === ed.location
   }
 
   const ACTIONS = [
@@ -443,6 +530,7 @@
       priority: 40,
       when: ({ world, npc, phase }) =>
         Boolean(world.flags?.arrived_oakhaven) &&
+        !world.flags?.orc_camp_destroyed &&
         npc.id === 'isna' &&
         npc.stage === 2 &&
         Boolean(npc.flags?.isnaMudOutTonight) &&
@@ -460,6 +548,7 @@
       priority: 23,
       when: ({ world, npc, phase }) =>
         Boolean(world.flags?.arrived_oakhaven) &&
+        !world.flags?.orc_camp_destroyed &&
         npc.id === 'isna' &&
         !isFugitiveSquadActive(world, npc) &&
         !npc.flags?.gold_desire_frozen &&
@@ -484,6 +573,7 @@
       weight: 50,
       when: ({ world, npc, phase }) =>
         Boolean(world.flags?.arrived_oakhaven) &&
+        !world.flags?.orc_camp_destroyed &&
         npc.id === 'isna' &&
         !isFugitiveSquadActive(world, npc) &&
         !npc.flags?.captured_orc &&
@@ -502,6 +592,7 @@
       weight: 50,
       when: ({ world, npc, phase }) =>
         Boolean(world.flags?.arrived_oakhaven) &&
+        !world.flags?.orc_camp_destroyed &&
         npc.id === 'isna' &&
         !isFugitiveSquadActive(world, npc) &&
         !npc.flags?.captured_orc &&
@@ -520,6 +611,7 @@
       weight: 60,
       when: ({ world, npc, phase }) =>
         Boolean(world.flags?.arrived_oakhaven) &&
+        !world.flags?.orc_camp_destroyed &&
         npc.id === 'isna' &&
         !isFugitiveSquadActive(world, npc) &&
         !npc.flags?.captured_orc &&
@@ -538,6 +630,7 @@
       weight: 40,
       when: ({ world, npc, phase }) =>
         Boolean(world.flags?.arrived_oakhaven) &&
+        !world.flags?.orc_camp_destroyed &&
         npc.id === 'isna' &&
         !isFugitiveSquadActive(world, npc) &&
         !npc.flags?.captured_orc &&
@@ -640,6 +733,9 @@
         npc.stage === 2 &&
         Boolean(npc.flags?.nise_casino_busy_today) &&
         !npc.flags?.nise_fled_casino &&
+        !npc.flags?.casino_debt_frozen &&
+        !npc.flags?.nise_gamble_immune &&
+        (npc.values.gamble_debt ?? 0) > 0 &&
         ['morning', 'afternoon', 'night'].includes(phase.id) &&
         npc.location !== 'casino',
       effects: { move: 'casino' },
@@ -655,6 +751,9 @@
         npc.stage === 1 &&
         Boolean(npc.flags?.nise_casino_busy_today) &&
         !npc.flags?.nise_fled_casino &&
+        !npc.flags?.casino_debt_frozen &&
+        !npc.flags?.nise_gamble_immune &&
+        (npc.values.gamble_debt ?? 0) > 0 &&
         ['morning', 'afternoon'].includes(phase.id) &&
         npc.location !== 'casino',
       effects: { move: 'casino' },
@@ -709,7 +808,7 @@
         npc.id === 'aurora' &&
         Boolean(npc.flags?.manor_service_active) &&
         !npc.flags?.aurora_left_manor &&
-        (npc.stage >= 3 || !isWeekendDay(dayAt(world))) &&
+        (npc.stage >= 3 || (!npc.flags?.aurora_debt_cleared && (npc.values.debt_pressure ?? 0) > 0 && !isWeekendDay(dayAt(world)))) &&
         npc.location !== 'manor',
       effects: { move: 'manor' },
       occupation: { kind: 'ordinary', label: '前往领主山庄任职' }
@@ -740,7 +839,7 @@
         if (npc.id === 'ed' && npc.flags?.ed_home_visiting) return false
         if (npc.id === 'gulan' && (npc.flags?.gulan_departed || npc.monitored === false)) return false
         if (npc.id === 'isna' && npc.flags?.isnaMudOutTonight) return false
-        if (npc.id === 'nise' && (npc.stage >= 3 || (npc.stage === 2 && !npc.flags?.casino_debt_frozen && !npc.flags?.nise_fled_casino))) {
+        if (npc.id === 'nise' && (npc.stage >= 3 || (npc.stage === 2 && !npc.flags?.casino_debt_frozen && !npc.flags?.nise_fled_casino && (npc.values.gamble_debt ?? 0) > 0))) {
           return false
         }
         if (npc.id === 'aurora' && npc.flags?.manor_service_active && !npc.flags?.aurora_left_manor) {
@@ -883,7 +982,7 @@
         if ((npc.values.debt_pressure ?? 0) <= 0) return false
         if ((npc.values.affection ?? 0) >= 90 && !npc.flags?.aurora_evt2_delayed) return false
         const hasResignTag = (world.tags?.aurora || []).includes('tag_aurora_resign_determined')
-        // 高好感宽限与决意辞职拒绝对潜规则各自延后 7 个工作日，可叠加至 21 天
+        // 高好感宽限与决意辞职拒绝潜规则各自延后 7 个工作日，可叠加至 21 天
         const baseDays = 7 + (npc.flags?.aurora_evt2_delayed ? 7 : 0) + (hasResignTag ? 7 : 0)
         const reqDays = baseDays - (npc.flags?.aurora_lord_punished ? 3 : 0)
         return Boolean(npc.flags?.aurora_evt1_done) && (npc.flags?.manorWorkDays ?? 0) >= reqDays
@@ -894,7 +993,7 @@
         tagsAdd: ['tag_aurora_night_service'],
         tagsRemove: ['tag_aurora_manor_hush'],
         dossierAdd: [
-          { npc: 'aurora', type: 'encounter', parts: ['vagina'], penetrative: true, internal: true, position: '书房长椅抬裙后入', volumeMl: 12 }
+          { npc: 'aurora', type: 'encounter', parts: ['hips', 'legs'], penetrative: true, internal: true, position: '书房长椅抬裙后入', volumeMl: 12 }
         ]
       },
       text: '在领主山庄高额加码封口费的步步相逼下，{name}最终没能推辞那笔足以还清三成旧债的私室夜侍重金。厚实橡木门隔绝了外间动静，事后她强忍屈辱收下钱袋，从此每逢工作日入夜便默认留在山庄侍寝，只在周末换回素净长裙勉强返店归队。'
@@ -928,7 +1027,7 @@
         tagsAdd: ['tag_aurora_baron_mistress'],
         tagsRemove: ['tag_aurora_night_service'],
         dossierAdd: [
-          { npc: 'aurora', type: 'encounter', parts: ['vagina'], penetrative: true, internal: true, position: '丝绒扶手椅正面坐跨', volumeMl: 15 }
+          { npc: 'aurora', type: 'encounter', parts: ['chest', 'hips'], penetrative: true, internal: true, position: '丝绒扶手椅正面坐跨', volumeMl: 15 }
         ]
       },
       text: '面对领主开出足以还清全部剩余家庭旧债的巨额封口重金与情妇契约，{name}轻叹着合上手中账册签下名字；她拿着这笔钱结清了外债，正式长留在领主山庄成为伯爵情妇，从此周末亦不再返回旅店。'
@@ -987,6 +1086,7 @@
         Boolean(world.flags?.arrived_oakhaven) &&
         !isFugitiveSquadActive(world, npc) &&
         !npc.flags?.nise_fled_casino &&
+        !npc.flags?.casino_debt_frozen &&
         !npc.flags?.nise_dealer_done &&
         !npc.activity &&
         !blockedIds?.has(npc.id) &&
@@ -1011,6 +1111,7 @@
         Boolean(world.flags?.arrived_oakhaven) &&
         !isFugitiveSquadActive(world, npc) &&
         !npc.flags?.nise_fled_casino &&
+        !npc.flags?.casino_debt_frozen &&
         Boolean(npc.flags?.nise_dealer_done) &&
         !npc.flags?.nise_secretary_done &&
         !npc.activity &&
@@ -1022,7 +1123,7 @@
         move: 'casino',
         npcFlags: { nise_secretary_done: true, nise_casino_busy_today: true },
         dossierAdd: [
-          { npc: 'nise', type: 'encounter', parts: ['vagina'], penetrative: true, internal: true, position: '长桌俯卧式', volumeMl: 12 }
+          { npc: 'nise', type: 'encounter', parts: ['hips', 'legs'], penetrative: true, internal: true, position: '长桌俯卧式', volumeMl: 12 }
         ]
       },
       text: '越滚越高的赌债将{name}逼入更深的筹码泥潭；黑巨汉以暂缓强收与不向家里告发为挟，把她唤入赌场二三层内室充当贴身私人秘书，在账房长桌前强行破处占有并整夜扣押，被迫以身抵债。'
@@ -1038,6 +1139,7 @@
       when: ({ world, npc, blockedIds }) =>
         Boolean(world.flags?.arrived_oakhaven) &&
         !npc.flags?.nise_fled_casino &&
+        !npc.flags?.casino_debt_frozen &&
         Boolean(npc.flags?.nise_secretary_done) &&
         !npc.flags?.nise_contract_done &&
         !npc.activity &&
@@ -1048,7 +1150,7 @@
         move: 'casino',
         npcFlags: { nise_contract_done: true, casino_debt_frozen: true, nise_casino_busy_today: false },
         dossierAdd: [
-          { npc: 'nise', type: 'encounter', parts: ['vagina'], penetrative: true, internal: true, position: '石台跪坐后入', volumeMl: 15 }
+          { npc: 'nise', type: 'encounter', parts: ['hips', 'legs'], penetrative: true, internal: true, position: '石台跪坐后入', volumeMl: 15 }
         ]
       },
       text: '债务逼近尽头之际，走投无路的{name}在畏惧责罚与麻木屈服中于卖身契上按下了指印，从此不再回到断剑与麦酒旅店，长留地下赌场沦为黑老大掌控的专属抵债玩物。'
@@ -1058,9 +1160,10 @@
       mode: 'result',
       fromStage: 0,
       toStage: 1,
-      when: ({ world, npc }) =>
+      when: ({ world, npc, blockedIds }) =>
         Boolean(world.flags?.arrived_oakhaven) &&
         !world.flags?.baron_purged &&
+        !blockedIds?.has(npc.id) &&
         npc.stage === 0 &&
         !npc.flags?.cecilia_evt1_done &&
         !npc.flags?.cecilia_quest_stage &&
@@ -1080,9 +1183,10 @@
       fromStage: 1,
       toStage: 2,
       requires: ['cecilia_stage_1'],
-      when: ({ world, npc }) =>
+      when: ({ world, npc, blockedIds }) =>
         Boolean(world.flags?.arrived_oakhaven) &&
         !world.flags?.baron_purged &&
+        !blockedIds?.has(npc.id) &&
         npc.stage === 1 &&
         Boolean(npc.flags?.cecilia_evt1_done) &&
         !npc.flags?.cecilia_evt2_done &&
@@ -1103,9 +1207,10 @@
       fromStage: 2,
       toStage: 3,
       requires: ['cecilia_stage_2'],
-      when: ({ world, npc }) =>
+      when: ({ world, npc, blockedIds }) =>
         Boolean(world.flags?.arrived_oakhaven) &&
         !world.flags?.baron_purged &&
+        !blockedIds?.has(npc.id) &&
         npc.stage === 2 &&
         Boolean(npc.flags?.cecilia_evt2_done) &&
         !npc.flags?.cecilia_evt3_done &&
@@ -1135,7 +1240,7 @@
           npc: 'isna',
           at: world.timeMin,
           type: 'encounter',
-          parts: ['vagina'],
+          parts: ['hips', 'legs'],
           penetrative: true,
           internal: true,
           position: '被按在石台后入',
@@ -1181,7 +1286,8 @@
       toStage: 3,
       requires: ['isna_stage_2'],
       echoId: 'echo_isna_fallen_pet',
-      when: ({ npc }) =>
+      when: ({ world, npc }) =>
+        !world.flags?.orc_camp_destroyed &&
         npc.stage === 2 &&
         !npc.flags?.isnaMudSealCleared &&
         // 已坦白血契真相时留出第 10 天白天拔除窗口，拖过第 10 天仍未拔除才在第 11 天沉沦
@@ -1200,7 +1306,7 @@
           npc: 'isna',
           at: world.timeMin,
           type: 'encounter',
-          parts: ['vagina'],
+          parts: ['chest', 'hips'],
           penetrative: true,
           internal: true,
           position: '跨坐千夫长腰间深顶',
@@ -1288,7 +1394,7 @@
   }
 
   const canTriggerPassCollapse = world =>
-    Boolean(world.flags?.arrived_oakhaven && world.flags?.ed_joined) &&
+    isEdDarklineActive(world) &&
     !world.flags?.grand_tier_3 &&
     !world.flags?.ed_showdown_done &&
     (world.npcs?.ed?.values?.patience ?? 100) <= 25
@@ -1303,7 +1409,7 @@
       targets: ['gulan'],
       when: ctx => gulanSoloTrainingGrounds(ctx) && ctx.npc.stage < 2,
       text: [
-        '午后演武场内，十余名亡命地痞觊觎{name}独处，借着下风处暗燃高价购得的黑市猎龙异香。{name}身为 V 阶宗师且兼具体魄，毒质难侵脏腑，仅在烈药冲刷下气血加速运转、面颊微现薄红。围逼宵小见状误以为药效得手，拔出短斧匕首叫嚣着扑上。',
+        '午后演武场内，十余名亡命地痞觊觎{name}独处，借着下风处暗燃高价购得的黑市猎龙异香。{name}身为 IV 阶宗师且兼半龙体魄，毒质难侵脏腑，仅在烈药冲刷下气血加速运转、面颊微现薄红。围逼宵小见状误以为药效得手，拔出短斧匕首叫嚣着扑上。',
         '{name}瞬息辨出此香乃专门围猎亚龙魔兽的特制炼金药，断定歹人暗中必伏有针对龙裔的捕兽机关或死士后手，决不可陷入缠斗；加之体内沸腾的龙血急需宣泄，她果断催动真血覆鳞，阔刃重剑出鞘横斩。',
         '宗师战气激荡如雷，精钢重剑坚固沉凝、劈坚折锐毫无卷刃，数息之间将来犯狂徒全部格杀于血泊之中。确认四下并无埋伏后，{name}退至武器架阴影处拭净剑刃血痕，反手击塌半边擂台木架以销毁战技痕迹，拢紧黑金长裙内衬的轻便软锁甲，沿偏僻暗巷从容隐匿撤离。'
       ].join('\n'),
@@ -1391,12 +1497,10 @@
       echoId: 'echo_gulan_ed_hypnosis',
       targets: ['gulan'],
       when: ({ world, npc, phase }) => {
-        if (!world.flags?.arrived_oakhaven || !world.flags?.ed_joined) return false
-        const ed = world.npcs?.ed
-        if (!ed || ed.monitored !== true || ed.alive === false) return false
+        if (!isEdDarklineActive(world)) return false
+        if (!edCanApproachGulan(world, npc)) return false
         if (npc.stage !== 1 || npc.flags?.ed_hypnosis_play_done || npc.flags?.gulan_pure_bond_done || world.flags?.ed_showdown_done) return false
         if (!['night', 'deep_night'].includes(phase.id)) return false
-        if (npc.location !== ed.location) return false
         if (world.flags?.playerRoomTarget === 'gulan') return false
         const aff = npc.values?.affection ?? 0
         if (aff >= 90 && Number.isFinite(world.flags?.lastGulanRoomMin) && world.timeMin - world.flags.lastGulanRoomMin < 2880) {
@@ -1508,12 +1612,10 @@
       echoId: 'echo_gulan_final_fall',
       targets: ['gulan'],
       when: ({ world, npc, phase }) => {
-        if (!world.flags?.arrived_oakhaven || !world.flags?.ed_joined) return false;
-        const ed = world.npcs?.ed;
-        if (!ed || ed.monitored !== true || ed.alive === false) return false;
+        if (!isEdDarklineActive(world)) return false;
+        if (!edCanApproachGulan(world, npc)) return false;
         if (npc.stage !== 2 || npc.flags?.gulan_final_fall_done || npc.flags?.gulan_pure_bond_done || world.flags?.ed_showdown_done) return false;
         if (!['night', 'deep_night'].includes(phase.id)) return false;
-        if (npc.location !== ed.location) return false;
         if (world.flags?.playerRoomTarget === 'gulan') return false;
         const rescueCount = npc.flags?.gulan_rescue_count ?? 0;
         if (rescueCount >= 3) return false;
@@ -1541,12 +1643,10 @@
       echoId: 'echo_gulan_final_fall_virgin',
       targets: ['gulan'],
       when: ({ world, npc, phase }) => {
-        if (!world.flags?.arrived_oakhaven || !world.flags?.ed_joined) return false;
-        const ed = world.npcs?.ed;
-        if (!ed || ed.monitored !== true || ed.alive === false) return false;
+        if (!isEdDarklineActive(world)) return false;
+        if (!edCanApproachGulan(world, npc)) return false;
         if (npc.stage !== 1 || npc.flags?.ed_hypnosis_play_done || npc.flags?.gulan_final_fall_done || npc.flags?.gulan_pure_bond_done || world.flags?.ed_showdown_done) return false;
         if (!['night', 'deep_night'].includes(phase.id)) return false;
-        if (npc.location !== ed.location) return false;
         if (world.flags?.playerRoomTarget === 'gulan') return false;
         const rescueCount = npc.flags?.gulan_rescue_count ?? 0;
         if (rescueCount >= 3) return false;
@@ -2018,29 +2118,45 @@
       retryOnCancel: true,
       when: ({ world, npc }) => {
         const gulan = world.npcs?.gulan
+        const gulanFallenIntercept = Boolean(gulan && gulan.alive !== false && (gulan.stage ?? 0) >= 3 && !gulan.flags?.gulan_departed)
         return Boolean(npc.flags?.isna_help_real) &&
           Boolean(npc.flags?.isna_camp_distress || npc.flags?.captured_orc) &&
           !npc.flags?.isna_fallen_orc &&
           !npc.flags?.isna_captured_ed &&
-          !(Boolean(isEileenFugitive(world) && !world.flags?.baron_purged) && world.playerLocation !== 'inn' && gulan?.location === 'inn') &&
-          Boolean(gulan && gulan.alive !== false && (gulan.stage ?? 0) < 3)
+          !gulanFallenIntercept &&
+          (canGulanRescueIsna(world) || playerEffectiveTier(world) >= 4)
       },
-      expireWhen: ({ world, npc }) =>
-        !npc.flags?.isna_help_real ||
-        Boolean(npc.flags?.isna_fallen_orc || npc.flags?.isna_captured_ed) ||
-        (!npc.flags?.isna_camp_distress && !npc.flags?.captured_orc) ||
-        (world.npcs?.gulan?.stage ?? 0) >= 3,
-      text: '确认了{name}受困于城外黑兽人前哨据点的求救方位后，古兰已提剑整装待发，正看着你决定是否即刻动身赶往荒原据点营救。',
+      expireWhen: ({ world, npc }) => {
+        const gulan = world.npcs?.gulan
+        const gulanFallenIntercept = Boolean(gulan && gulan.alive !== false && (gulan.stage ?? 0) >= 3 && !gulan.flags?.gulan_departed)
+        return !npc.flags?.isna_help_real ||
+          Boolean(npc.flags?.isna_fallen_orc || npc.flags?.isna_captured_ed) ||
+          (!npc.flags?.isna_camp_distress && !npc.flags?.captured_orc) ||
+          gulanFallenIntercept ||
+          (!canGulanRescueIsna(world) && playerEffectiveTier(world) < 4)
+      },
+      text: ({ world }) => {
+        const hasGulan = canGulanRescueIsna(world)
+        const pMaster = playerEffectiveTier(world) >= 4
+        if (hasGulan && pMaster) {
+          return '确认了{name}受困于城外黑兽人前哨据点的求救方位后，古兰已提剑整装待发；如今你也已踏入四阶宗师之境，正可与她双宗师联手赶赴荒原据点突袭救人。'
+        }
+        if (hasGulan) {
+          return '确认了{name}受困于城外黑兽人前哨据点的求救方位后，古兰已提剑整装待发，正看着你决定是否即刻动身赶往荒原据点营救。'
+        }
+        return '确认了{name}受困于城外黑兽人前哨据点的求救方位后，眼下虽无古兰同行，但凭你已臻四阶宗师的修为足以正面硬撼兽人千夫长，正可即刻动身突袭营救。'
+      },
       outcomes: {
         rescue_now: {
           when: ({ world }) => ['inn', 'town', 'wilds', 'wilds_camp'].includes(world.playerLocation),
-          effects: [
-            { target: 'gulan', add: { blood_density: 10, affection: 4 } },
-            {
+          effects: ({ world }) => {
+            const hasGulan = canGulanRescueIsna(world)
+            const pMaster = playerEffectiveTier(world) >= 4
+            const isnaClear = {
               target: 'isna',
               move: 'inn',
               forceMove: true,
-              add: { gold_desire: -30, affection: 8 },
+              add: { gold_desire: -30, affection: hasGulan ? 8 : 10 },
               npcFlags: {
                 captured_orc: false,
                 isna_camp_distress: null,
@@ -2048,8 +2164,26 @@
                 gold_desire_frozen: false
               }
             }
-          ],
-          text: '你随古兰星夜奔袭城外黑兽人前哨据点。面对千夫长克罗格与精锐守军合围，古兰果断开启龙血化速战速决（古兰血脉浓度 +10），成功撕开防线将{name}护送回断剑与麦酒旅店（伊丝娜金钱渴望 -30，好感度 +8）。'
+            const temper = { target: 'world', combatTemper: 3 }
+            if (!hasGulan) return [temper, isnaClear]
+            return [
+              temper,
+              // 主角已达四阶宗师并肩破阵时，古兰无需强开龙血化（免涨 +10 血脉浓度）
+              { target: 'gulan', add: pMaster ? { affection: 4 } : { blood_density: 10, affection: 4 } },
+              isnaClear
+            ]
+          },
+          text: ({ world }) => {
+            const hasGulan = canGulanRescueIsna(world)
+            const pMaster = playerEffectiveTier(world) >= 4
+            if (hasGulan && pMaster) {
+              return '你与古兰双宗师联手星夜奔袭城外黑兽人前哨据点。由你正面接下四阶千夫长克罗格的狂暴攻势，古兰无需动用龙血底牌便凭常态重剑撕开精锐守军防线（古兰血脉浓度 +0，好感度 +4），二人默契配合将{name}平安护送回断剑与麦酒旅店（伊丝娜金钱渴望 -30，好感度 +8）。'
+            }
+            if (hasGulan) {
+              return '你随古兰星夜奔袭城外黑兽人前哨据点。面对千夫长克罗格与精锐守军合围，古兰果断开启龙血化速战速决（古兰血脉浓度 +10），成功撕开防线将{name}护送回断剑与麦酒旅店（伊丝娜金钱渴望 -30，好感度 +8）。'
+            }
+            return '你凭四阶宗师修为星夜奔袭城外黑兽人前哨据点，正面硬撼并震退千夫长克罗格，在精锐狼骑合围锁死前强行撕开缺口抢出{name}，一路护送她返回断剑与麦酒旅店（伊丝娜金钱渴望 -30，好感度 +10）。'
+          }
         }
       }
     },
@@ -2079,7 +2213,7 @@
             at: world.timeMin,
             location: 'wilds_camp',
             type: 'encounter',
-            parts: ['vagina'],
+            parts: ['hips', 'legs'],
             penetrative: true,
             internal: true,
             position: positions[(count - 1) % positions.length],
@@ -2342,7 +2476,9 @@
       effects: [
         { target: 'world', playerMove: 'wilds' }
       ],
-      text: '你试图接近黑兽人前哨据点营救古兰，但作为见习冒险者连营地外围重重哨卡都无法突破，暗哨与巡逻栅栏密布，只得无功而返退回荒原；若执意硬闯，必定会被营地精锐围杀。'
+      text: ({ world }) => playerEffectiveTier(world) >= 4
+        ? '你试图接近黑兽人前哨据点营救古兰，然而古兰遇袭后整座要塞已进入死守戒备，千夫长克罗格率全营重装狼骑与反制机关层层锁死内营；孤身硬闯必陷重兵合围死地，只得暂退荒原另寻破局之机。'
+        : '你试图接近黑兽人前哨据点营救古兰，但凭眼下实力连戒严的营地外围重重哨卡都难以强行突破，暗哨与巡逻栅栏密布，只得无功而返退回荒原；若执意硬闯，必定会被营地精锐围杀。'
     },
     {
       id: 'gulan_orc_camp_destroyed_resolve_with_note',
@@ -2671,7 +2807,7 @@
             tagsAdd: ['tag_aurora_resign_determined'],
             npcFlags: { aurora_resign_talked: true }
           },
-          text: '{{user}}握住{name}发凉的指尖明确表示支持她辞职。听见承诺的{name}眼眶微热地用力点头，下定决心不再任由领主一步步得寸进尺（获得标签【决意辞职】）；虽被六个月与五百金币的苛刻违约金暂时锁住、不得不先强忍回去上班，她已打定主意拒绝一切留宿要求，盼着你陪同前往山庄与伯爵交涉，或等待彻底脱身的转机。'
+          text: '{{user}}握住{name}发凉的指尖明确表示支持她辞职。听见承诺的{name}眼眶微热地用力点头，下定决心不再任由领主一步步得寸进尺（获得标签【决意辞职】）；虽被六个月与五百金币的苛刻违约金暂时锁住、不得不先强忍回去上班，她已打定主意拒绝一切留宿要求，盼着你陪同前往山庄与伯爵交涉，或等待真正脱身的转机。'
         }
       }
     },
@@ -2716,7 +2852,9 @@
               npcFlags: { manor_service_active: false, aurora_left_manor: true }
             }
           ],
-          text: '雷蒙德领主瞥见陪同前来的宗师阶强者气度沉凝，心知犯不上为了一个女仆与宗师撕破脸；他立刻换上一副客客气气、和颜悦色的笑脸当场批准了{name}的辞职，还顺带“慷慨”减免了大半违约金，只象征性收下两百金币便放人离去（持有金币 -200，获得标签【领主的记恨】，{name}脱身返回旅店归队）。'
+          text: ({ world }) => companionMasterPresent(world)
+            ? '雷蒙德领主瞥见陪同前来的宗师阶强者气度沉凝，心知犯不上为了一个女仆与宗师撕破脸；他立刻换上一副客客气气、和颜悦色的笑脸当场批准了{name}的辞职，还顺带“慷慨”减免了大半违约金，只象征性收下两百金币便放人离去（持有金币 -200，获得标签【领主的记恨】，{name}脱身返回旅店归队）。'
+            : '雷蒙德领主瞥见你如今已踏入四阶宗师之境、气度沉凝，心知犯不上为了一个女仆与一位新晋宗师撕破脸；他立刻换上一副客客气气、和颜悦色的笑脸当场批准了{name}的辞职，还顺带“慷慨”减免了大半违约金，只象征性收下两百金币便放人离去（持有金币 -200，获得标签【领主的记恨】，{name}脱身返回旅店归队）。'
         },
         negotiate_blocked: {
           when: ({ world }) => !presentMasterExists(world),
@@ -2729,7 +2867,6 @@
       }
     },
     {
-      // TODO: 占位事件，后续可能修改或扩展细节
       id: 'aurora_shared_debt_vow',
       priority: 3,
       mode: 'result',
@@ -2744,7 +2881,7 @@
       effects: {
         npcFlags: { aurora_shared_debt_vow_done: true }
       },
-      text: '【占位提醒】脱离领主山庄归队后，{{user}}与{name}并肩坐在一起核对剩余的家庭旧债账册；纵使前路仍有千金债务重压，{{user}}仍决意与{name}共同面对接下来的债务与未来。'
+      text: '脱离领主山庄归队后，你与{name}并肩坐下核对剩余的家庭旧债账册；纵使前路仍有千金债务重压，二人仍定下并肩面对的约定。'
     },
     {
       id: 'eileen_arrive',
@@ -2760,7 +2897,9 @@
         { target: 'world', worldFlags: { eileen_arrived: true } },
         { target: 'eileen', monitored: true, move: 'manor', npcFlags: { eileenInspectDays: 0 } }
       ],
-      text: '镇门号角吹响，一队王都仪仗车马沿官道上山入驻领主山庄——王国特派三等巡查使艾琳·冯·兰开斯特奉命前来审计边疆账务；高傲的名门千金眼下只按公文程序接受雷蒙德伯爵宴待，不与镇上见习冒险者往来。'
+      text: ({ world }) => playerGuildRankIndex(world) >= 3
+        ? '镇门号角吹响，一队王都仪仗车马沿官道上山入驻领主山庄——王国特派三等巡查使艾琳·冯·兰开斯特奉命前来审计边疆账务；这位名门千金虽在入城简报中听闻过你们这支边境高阶小队的名号，眼下仍按王室巡查规制接受雷蒙德伯爵宴待并闭门核账，暂不私下接见外人。'
+        : '镇门号角吹响，一队王都仪仗车马沿官道上山入驻领主山庄——王国特派三等巡查使艾琳·冯·兰开斯特奉命前来审计边疆账务；高傲的名门千金眼下只按公文程序接受雷蒙德伯爵宴待，不与地方寻常冒险者私下往来。'
     },
     {
       id: 'aurora_eileen_arrive_tip',
@@ -2782,10 +2921,11 @@
       scope: 'npc',
       targets: ['eileen'],
       allowCancel: false,
-      when: ({ world, npc, phase }) => eileenEscortOpen(world, npc) && isDaytime(phase) &&
-        (auroraManorInsider(world) || world.playerLocation === 'town'),
+      when: ({ world, npc, phase }) => eileenEscortOpen(world, npc) && isDaytime(phase) && !world.ruinState?.current &&
+        ((auroraManorInsider(world) && TOWN_LOCATIONS.includes(world.playerLocation)) || world.playerLocation === 'town'),
       resolveWhen: ({ world, npc, phase }) =>
-        eileenEscortOpen(world, npc) && isDaytime(phase) && world.playerLocation === 'town',
+        eileenEscortOpen(world, npc) && isDaytime(phase) && !world.ruinState?.current &&
+        ((auroraManorInsider(world) && TOWN_LOCATIONS.includes(world.playerLocation)) || world.playerLocation === 'town'),
       expireWhen: ({ world, npc }) => !eileenEscortOpen(world, npc),
       text: ({ world }) => auroraManorInsider(world)
         ? '王都特使{name}完成奥克赫斯城巡查并向王都发出返程报信函件。离开前她嘱咐侍女奥萝拉去城内冒险者公会挂出一份报酬优渥的密封护送任务，念着与你的交情，奥萝拉优先赶来私下把这份委托悄悄递到你手边。'
@@ -2793,7 +2933,7 @@
       outcomes: {
         accept: {
           effects: [
-            { target: 'world', playerMove: 'wilds', worldFlags: { eileen_departed: true, eileen_fugitive: true } },
+            { target: 'world', playerMove: 'wilds', combatTemper: 3, worldFlags: { eileen_departed: true, eileen_fugitive: true } },
             { target: 'eileen', add: { affection: 30 }, npcFlags: { eileen_fugitive: true, eileen_disguised: true } }
           ],
           text: '出城半途突遭掩盖身份的领主私兵合围截杀！古兰因不干涉公会常规护送未曾同行，同行雇佣卫士死战断后；队伍趁乱杀出重围遁入荒原，{name}急忙掏出暗袋里的王室魔能讯号管求救，却愕然发现管体早被伯爵偷换为不能激发的赝品。'
@@ -2959,6 +3099,7 @@
     {
       id: 'eileen_wilds_hunt',
       mode: 'interaction',
+      repeatable: true,
       scope: 'npc',
       targets: ['eileen'],
       allowCancel: true,
@@ -2966,14 +3107,21 @@
       when: ({ world, npc, phase }) =>
         Boolean(isEileenFugitive(world) && !hasEileenSignal(world) && !world.flags?.baron_purged) &&
         world.playerLocation === 'wilds' &&
-        ['morning', 'afternoon', 'evening'].includes(phase.id) &&
+        isDaytime(phase) &&
         (npc.flags?.eileenFugitiveDays ?? 0) >= 2 &&
         !npc.flags?.eileen_wilds_hunt_done,
+      expireWhen: ({ world, npc, phase }) =>
+        !isEileenFugitive(world) || hasEileenSignal(world) ||
+        Boolean(world.flags?.baron_purged || npc.flags?.eileen_wilds_hunt_done) ||
+        world.playerLocation !== 'wilds' || !isDaytime(phase),
       text: '下风向忽然传来急促犬吠与甲叶摩擦声——雷蒙德伯爵派出的山林私兵与猎犬正顺着荒野林缘包抄过来。{name}迅速拉紧兜帽遮面，指节按住藏在披风下的细剑剑柄，原本打算由她向反方向佯动引开追兵，却因左肩旧伤渗血动作一滞，只能压低声音向你确认如何应对眼前合围。',
       outcomes: {
         counter_ambush: {
           when: ({ world }) => world.playerLocation === 'wilds',
-          effects: { add: { counterattack: 15, affection: 6 }, npcFlags: { eileen_wilds_hunt_done: true } },
+          effects: [
+            { target: 'world', combatTemper: 2 },
+            { target: 'eileen', add: { counterattack: 15, affection: 6 }, npcFlags: { eileen_wilds_hunt_done: true } }
+          ],
           text: '你与{name}没有盲目逃窜，反而借乱石林线抢先卡住视野死角，干脆利落地剪除掉队的搜捕领队并从其怀中搜出伯爵府近期巡防口令与换防签条（艾琳反攻值 +15，好感 +6）。从口供与签条中得知：山庄内庭有伯爵重金聘请的宗师供奉坐镇，城门白昼混在商旅人流中可乔装接头，入夜则全城严查。'
         },
         evade_stealth: {
@@ -2994,6 +3142,7 @@
     {
       id: 'eileen_seek_gulan',
       mode: 'interaction',
+      repeatable: true,
       scope: 'npc',
       targets: ['eileen'],
       allowCancel: true,
@@ -3007,7 +3156,12 @@
           world.playerLocation === 'town' &&
           ['morning', 'afternoon'].includes(phase.id)
       },
-      text: '白昼混在商旅人流中乔装潜入城内练武场一隅，外貌二十余岁的冷艳黑角重剑宗师古兰收剑立于场边，琥珀色竖瞳平静扫过你们。{name}收敛了皇室巡查官的傲气，以平辈礼节郑重说明山庄内有伯爵重金聘请的宗师供奉镇守，凭小队自身难以正面破局，恳请古兰届时只在山庄外围出手制造动静牵制对方、绝不拖她正面卷入王室纷争。',
+      expireWhen: ({ world, npc, phase }) =>
+        !canPrepareCounterattack(world) || Boolean(npc.flags?.eileen_gulan_contacted) ||
+        !availableGulan(world) || world.playerLocation !== 'town' || !['morning', 'afternoon'].includes(phase.id),
+      text: ({ world }) => playerEffectiveTier(world) >= 4
+        ? '白昼混在商旅人流中乔装潜入城内练武场一隅，外貌二十余岁的冷艳黑角重剑宗师古兰收剑立于场边，琥珀色竖瞳平静扫过你们。{name}收敛了皇室巡查官的傲气，以平辈礼节郑重说明山庄内有伯爵重金聘请的宗师供奉镇守——虽{{user}}已臻宗师之境可正面抗衡供奉，但一人缠斗势必惊动全庄私兵锁死内室，故恳请古兰届时在外围出手制造动静分担牵制，由{{user}}亲护{name}突入夺管。'
+        : '白昼混在商旅人流中乔装潜入城内练武场一隅，外貌二十余岁的冷艳黑角重剑宗师古兰收剑立于场边，琥珀色竖瞳平静扫过你们。{name}收敛了皇室巡查官的傲气，以平辈礼节郑重说明山庄内有伯爵重金聘请的宗师供奉镇守，凭小队自身难以正面破局，恳请古兰届时只在山庄外围出手制造动静牵制对方、绝不拖她正面卷入王室纷争。',
       outcomes: {
         pledge_divert: {
           when: ({ world, npc, phase }) => canPrepareCounterattack(world) && availableGulan(world) &&
@@ -3023,6 +3177,7 @@
     {
       id: 'eileen_decoy_prep',
       mode: 'interaction',
+      repeatable: true,
       scope: 'npc',
       targets: ['eileen'],
       allowCancel: true,
@@ -3034,15 +3189,24 @@
           !npc.flags?.eileen_gulan_contacted &&
           !availableGulan(world) &&
           world.playerLocation === 'wilds' &&
-          ['morning', 'afternoon', 'evening'].includes(phase.id)
+          isDaytime(phase)
       },
-      text: '眼下已无法指望古兰在城内协助牵制，面对山庄内宗师供奉坐镇的硬钉子，{name}与你摊开草图商议，只能自行在城外筹备一套引火与假信号声东击西的方案。',
+      expireWhen: ({ world, npc, phase }) =>
+        !canPrepareCounterattack(world) || Boolean(npc.flags?.eileen_gulan_contacted) ||
+        availableGulan(world) || world.playerLocation !== 'wilds' || !isDaytime(phase),
+      text: ({ world }) => playerEffectiveTier(world) >= 4
+        ? '眼下已无法请古兰在城内协助牵制，但你自身已踏入四阶宗师之境，足以正面抗衡山庄内坐镇的宗师供奉；{name}与你摊开山庄草图，商定由你亲作锋矢正面拦下供奉、掩护她趁隙抢入暗格的破局方案。'
+        : '眼下已无法指望古兰在城内协助牵制，面对山庄内宗师供奉坐镇的硬钉子，{name}与你摊开草图商议，只能自行在城外筹备一套引火与假信号声东击西的方案。',
       outcomes: {
         decoy_prep: {
           when: ({ world, npc }) => canPrepareCounterattack(world) && !availableGulan(world) &&
             !npc.flags?.eileen_gulan_contacted && world.playerLocation === 'wilds',
-          effects: { add: { counterattack: 12, affection: 3 }, npcFlags: { eileen_gulan_contacted: true } },
-          text: '二人反复校准风向与几处外围引火点，勉强拼出一套声东击西吸引宗师注意的替补方案（艾琳反攻值 +12，好感 +3）。'
+          effects: ({ world }) => playerEffectiveTier(world) >= 4
+            ? { add: { counterattack: 20, affection: 5 }, npcFlags: { eileen_gulan_contacted: true, eileen_player_vanguard: true } }
+            : { add: { counterattack: 12, affection: 3 }, npcFlags: { eileen_gulan_contacted: true } },
+          text: ({ world }) => playerEffectiveTier(world) >= 4
+            ? '二人依据山庄内庭地形敲定进退动线：届时由已入宗师之境的你正面出手拦截伯爵府宗师供奉，为{name}撕开潜入内室暗格的时间差（艾琳反攻值 +20，好感 +5）。'
+            : '二人反复校准风向与几处外围引火点，勉强拼出一套声东击西吸引宗师注意的替补方案（艾琳反攻值 +12，好感 +3）。'
         }
       }
     },
@@ -3061,13 +3225,13 @@
         !npc.flags?.eileen_recon_today &&
         (npc.flags?.eileenReconCount ?? 0) < 3 &&
         world.playerLocation === 'wilds' &&
-        ['morning', 'afternoon', 'evening'].includes(phase.id),
+        isDaytime(phase),
       expireWhen: ({ world, npc }) => !canPrepareCounterattack(world) ||
         (npc.flags?.eileenReconCount ?? 0) >= 3 || (npc.values.counterattack ?? 0) >= 100,
       resolveWhen: ({ world, npc, phase }) => canPrepareCounterattack(world) &&
         !npc.flags?.eileen_recon_today && (npc.flags?.eileenReconCount ?? 0) < 3 &&
         (npc.values.counterattack ?? 0) < 100 && world.playerLocation === 'wilds' &&
-        ['morning', 'afternoon', 'evening'].includes(phase.id),
+        isDaytime(phase),
       text: ({ npc }) => {
         const count = npc.flags?.eileenReconCount ?? 0
         if (count === 0) {
@@ -3104,6 +3268,7 @@
     {
       id: 'aurora_pass_manor_intel',
       mode: 'interaction',
+      repeatable: true,
       scope: 'npc',
       targets: ['aurora'],
       allowCancel: true,
@@ -3115,6 +3280,10 @@
         (npc.values.affection ?? 0) >= 80 &&
         !npc.flags?.aurora_eileen_intel_given &&
         world.playerLocation === npc.location,
+      expireWhen: ({ world, npc }) =>
+        !isEileenFugitive(world) ||
+        Boolean(world.flags?.baron_purged || npc.flags?.aurora_left_manor || npc.flags?.aurora_eileen_intel_given) ||
+        npc.stage >= 3 || world.playerLocation !== npc.location,
       text: '你在稳妥时机与在山庄当差的{name}私下碰面了；她左右确认无人盯梢，正紧张地朝你靠近，似乎记下了领主书房内室的重要秘密准备通报。',
       outcomes: {
         receive_intel: {
@@ -3133,6 +3302,7 @@
     {
       id: 'eileen_reclaim_tube',
       mode: 'interaction',
+      repeatable: true,
       scope: 'npc',
       targets: ['eileen'],
       allowCancel: true,
@@ -3141,21 +3311,29 @@
         Boolean(isEileenFugitive(world) && !hasEileenSignal(world) && !world.flags?.baron_purged) &&
         world.playerLocation === 'manor' &&
         (npc.values.counterattack ?? 0) >= 100,
+      expireWhen: ({ world }) =>
+        !isEileenFugitive(world) || hasEileenSignal(world) ||
+        Boolean(world.flags?.baron_purged) || world.playerLocation !== 'manor',
       text: '历经荒野蓄势与各方情报汇总（反攻值已满 100），{name}眼神沉静而果断地看向伯爵山庄方向——如今已摸清府内换防与重金宗师供奉的巡值破绽，趁夜色或换防间隙亲抵山庄潜入夺回那支被掉包的真正王室魔能讯号管，时机已成熟。',
       outcomes: {
         strike: {
           when: ({ world, npc }) => canPrepareCounterattack(world) && world.playerLocation === 'manor' &&
             (npc.values.counterattack ?? 0) >= 100,
           effects: [
-            { target: 'world', worldFlags: { eileen_signal_fired: true }, itemsRemove: [{ id: 'manor_intel_note', all: true }] },
+            { target: 'world', combatTemper: 4, worldFlags: { eileen_signal_fired: true }, itemsRemove: [{ id: 'manor_intel_note', all: true }] },
             { target: 'eileen', npcFlags: { eileen_signal_fired: true, eileenSignalDays: 0 } }
           ],
-          text: ({ world }) => {
+          text: ({ world, npc }) => {
             const gulanDivert = availableGulan(world) && world.npcs.gulan.flags?.gulan_divert_promised === true
-            return (gulanDivert
-              ? '众人按推演好的破绽分头行动：请出古兰隐匿身份在山庄外围出手制造动静调虎离山，成功引开伯爵重金聘请的宗师供奉；其余人趁隙摸入山庄防线深处破开暗格，'
-              : '众人按推演好的破绽声东击西引开伯爵重金聘请的宗师供奉与精锐守卫，趁隙摸入山庄防线深处破开暗格，') +
-              '{name}亲手夺回原装王室魔能讯号管当空拉响传讯焰火！兰开斯特家族东境狮鹫骑士团瞬间收到召唤，一日后即将降临奥克赫斯城！'
+            const pMaster = Boolean(npc?.flags?.eileen_player_vanguard) || playerEffectiveTier(world) >= 4
+            const leadText = gulanDivert && pMaster
+              ? '众人按推演好的破绽分头行动：古兰隐匿身份在山庄外围出手调虎离山，已臻宗师之境的你亲自护在锋前震退内院拦路精锐、直取暗格，'
+              : gulanDivert
+                ? '众人按推演好的破绽分头行动：请出古兰隐匿身份在山庄外围出手制造动静调虎离山，成功引开伯爵重金聘请的宗师供奉；其余人趁隙摸入山庄防线深处破开暗格，'
+                : pMaster
+                  ? '众人按推演好的动线果断突入山庄：已达四阶宗师之境的你正面出手硬撼并牢牢架住伯爵府宗师供奉，掩护同伴趁隙闯入防线深处破开暗格，'
+                  : '众人按推演好的破绽声东击西引开伯爵重金聘请的宗师供奉与精锐守卫，趁隙摸入山庄防线深处破开暗格，'
+            return leadText + '{name}亲手夺回原装王室魔能讯号管当空拉响传讯焰火！兰开斯特家族东境狮鹫骑士团瞬间收到召唤，一日后即将降临奥克赫斯城！'
           }
         }
       }
@@ -3313,6 +3491,9 @@
         !isFugitiveSquadActive(world, npc) &&
         npc.stage < 3 &&
         !npc.flags?.tasted_casino &&
+        !npc.flags?.casino_debt_frozen &&
+        !npc.flags?.nise_fled_casino &&
+        !npc.flags?.nise_gamble_immune &&
         (npc.values.curiosity ?? 0) >= 70 &&
         ['morning', 'afternoon'].includes(phase.id) &&
         npc.location === 'town' &&
@@ -3335,6 +3516,9 @@
         npc.stage < 3 &&
         Boolean(npc.flags?.tasted_casino) &&
         !npc.flags?.nise_first_debt_done &&
+        !npc.flags?.casino_debt_frozen &&
+        !npc.flags?.nise_fled_casino &&
+        !npc.flags?.nise_gamble_immune &&
         (npc.values.gamble_debt ?? 0) === 0 &&
         (npc.flags?.casinoGapDays ?? 0) >= 3 &&
         ['morning', 'afternoon'].includes(phase.id) &&
@@ -3359,6 +3543,7 @@
         npc.stage < 3 &&
         !npc.flags?.casino_debt_frozen &&
         !npc.flags?.nise_fled_casino &&
+        !npc.flags?.nise_gamble_immune &&
         (npc.values.gamble_debt ?? 0) > 0 &&
         (npc.flags?.casinoGapDays ?? 0) >= 3 &&
         ['morning', 'afternoon'].includes(phase.id) &&
@@ -3436,17 +3621,18 @@
         );
         return bestStealth >= 2 && bestLockpick >= 3;
       },
-      effects: ({ world }) => [
+      effects: ({ world, npc }) => [
         {
           target: 'nise',
-          set: { gamble_debt: 0 },
+          add: { gamble_debt: -(npc?.values?.gamble_debt ?? world.npcs?.nise?.values?.gamble_debt ?? 0) },
           npcFlags: {
             nise_heist_done: true,
             nise_gamble_immune: true,
             casino_debt_frozen: true,
             nise_casino_busy_today: false
           },
-          tagsAdd: ['nise_gamble_immune']
+          tagsAdd: ['nise_gamble_immune'],
+          tagsRemove: ['tag_nise_dealer_shame', 'tag_nise_secretary_fall']
         },
         {
           target: 'player',
@@ -3482,13 +3668,16 @@
       when: ({ world, npc }) =>
         Boolean(world.flags?.arrived_oakhaven) &&
         !world.flags?.baron_purged &&
+        !world.ruinState?.current &&
+        TOWN_LOCATIONS.includes(world.playerLocation) &&
         npc.stage === 0 &&
         !npc.flags?.cecilia_manor_go_stage1 &&
         !npc.flags?.cecilia_quest_stage &&
         (npc.values.orphanage_funds ?? 0) <= 0 &&
         (npc.values.affection ?? 0) >= 70,
       resolveWhen: ({ world, npc }) =>
-        !world.flags?.baron_purged && npc.stage === 0 && (npc.values.orphanage_funds ?? 0) <= 0,
+        !world.flags?.baron_purged && !world.ruinState?.current && TOWN_LOCATIONS.includes(world.playerLocation) &&
+        npc.stage === 0 && (npc.values.orphanage_funds ?? 0) <= 0,
       expireWhen: ({ world, npc }) =>
         Boolean(world.flags?.baron_purged) ||
         npc.stage !== 0 ||
@@ -3497,8 +3686,16 @@
       text: '孤儿院账面见底且孩童药柜空虚，{name}思虑再三后找到你商议——若再无办法筹措药材或善款，她只能独自前往领主山庄恳求伯爵拨款。',
       outcomes: {
         take_quest: {
-          effects: { npcFlags: { cecilia_quest_stage: 1, ceciliaAppealDays: 0, cecilia_manor_go_stage1: false } },
-          text: '你接下了筹措重担，决定亲赴城外毒沼菌窟外围采掘稀缺疗伤菌茸；{name}眼中泛起感激微光，叮嘱你务必小心瘴气（已接取救济任务，请前往 wilds 完成）。'
+          effects: ({ world }) => ({
+            npcFlags: {
+              cecilia_quest_stage: 1,
+              ceciliaQuestAcceptMin: world.timeMin,
+              ceciliaQuestAcceptDay: dayAt(world),
+              ceciliaAppealDays: 0,
+              cecilia_manor_go_stage1: false
+            }
+          }),
+          text: '你接下了筹措重担，决定亲赴城外毒沼菌窟外围采掘稀缺疗伤菌茸；{name}眼中泛起感激微光，叮嘱你务必小心瘴气（已接取救济任务，请前往城外荒原外围筹措，或深入通关毒沼菌窟遗迹后回教堂交付）。'
         },
         help: {
           when: ({ world }) => (world.playerState?.gold ?? 0) >= 30,
@@ -3528,13 +3725,16 @@
       when: ({ world, npc }) =>
         Boolean(world.flags?.arrived_oakhaven) &&
         !world.flags?.baron_purged &&
+        !world.ruinState?.current &&
+        TOWN_LOCATIONS.includes(world.playerLocation) &&
         npc.stage === 1 &&
         !npc.flags?.cecilia_manor_go_stage2 &&
         !npc.flags?.cecilia_quest_stage &&
         (npc.values.orphanage_funds ?? 0) <= 0 &&
         (npc.values.affection ?? 0) >= 80,
       resolveWhen: ({ world, npc }) =>
-        !world.flags?.baron_purged && npc.stage === 1 && (npc.values.orphanage_funds ?? 0) <= 0,
+        !world.flags?.baron_purged && !world.ruinState?.current && TOWN_LOCATIONS.includes(world.playerLocation) &&
+        npc.stage === 1 && (npc.values.orphanage_funds ?? 0) <= 0,
       expireWhen: ({ world, npc }) =>
         Boolean(world.flags?.baron_purged) ||
         npc.stage !== 1 ||
@@ -3543,8 +3743,16 @@
       text: '上次筹措的用度再度耗尽，{name}指尖绞着修女袍袖口再度来找你商议；她翻出一本旧教区账册，提及城外古代机关旧殿遗迹石室里曾封存过一批老修道院白银圣器与救济匣，只是普通人根本进不去。',
       outcomes: {
         take_quest: {
-          effects: { npcFlags: { cecilia_quest_stage: 2, ceciliaAppealDays: 0, cecilia_manor_go_stage2: false } },
-          text: '你接过旧教区石室草图，决定前往城外机关旧殿废墟取回封存救济匣（已接取救济任务，请前往 wilds 完成）。'
+          effects: ({ world }) => ({
+            npcFlags: {
+              cecilia_quest_stage: 2,
+              ceciliaQuestAcceptMin: world.timeMin,
+              ceciliaQuestAcceptDay: dayAt(world),
+              ceciliaAppealDays: 0,
+              cecilia_manor_go_stage2: false
+            }
+          }),
+          text: '你接过旧教区石室草图，决定前往城外机关旧殿废墟取回封存救济匣（已接取救济任务，请前往城外荒原外围筹措，或深入通关机关暗殿遗迹后回教堂交付）。'
         },
         help: {
           when: ({ world }) => (world.playerState?.gold ?? 0) >= 50,
@@ -3574,13 +3782,16 @@
       when: ({ world, npc }) =>
         Boolean(world.flags?.arrived_oakhaven) &&
         !world.flags?.baron_purged &&
+        !world.ruinState?.current &&
+        TOWN_LOCATIONS.includes(world.playerLocation) &&
         npc.stage === 2 &&
         !npc.flags?.cecilia_manor_go_stage3 &&
         !npc.flags?.cecilia_quest_stage &&
         (npc.values.orphanage_funds ?? 0) <= 0 &&
         (npc.values.affection ?? 0) >= 90,
       resolveWhen: ({ world, npc }) =>
-        !world.flags?.baron_purged && npc.stage === 2 && (npc.values.orphanage_funds ?? 0) <= 0,
+        !world.flags?.baron_purged && !world.ruinState?.current && TOWN_LOCATIONS.includes(world.playerLocation) &&
+        npc.stage === 2 && (npc.values.orphanage_funds ?? 0) <= 0,
       expireWhen: ({ world, npc }) =>
         Boolean(world.flags?.baron_purged) ||
         npc.stage !== 2 ||
@@ -3589,8 +3800,16 @@
       text: '孤儿院账房第三度空底，心系你的{name}眼含微颤找到你商议最后一线对策——邻郡教区原本拨了一支冬春救济粮车，却因城外沉沦灵堂近来亡灵异动而滞留东境商道关卡。',
       outcomes: {
         take_quest: {
-          effects: { npcFlags: { cecilia_quest_stage: 3, ceciliaAppealDays: 0, cecilia_manor_go_stage3: false } },
-          text: '你接过邻郡教区信物，准备出城清理沉沦灵堂外围游荡亡灵、护通救济车队入城（已接取救济任务，请前往 wilds 完成）。'
+          effects: ({ world }) => ({
+            npcFlags: {
+              cecilia_quest_stage: 3,
+              ceciliaQuestAcceptMin: world.timeMin,
+              ceciliaQuestAcceptDay: dayAt(world),
+              ceciliaAppealDays: 0,
+              cecilia_manor_go_stage3: false
+            }
+          }),
+          text: '你接过邻郡教区信物，准备出城清理沉沦灵堂外围游荡亡灵、护通救济车队入城（已接取救济任务，请前往城外荒原外围清障，或深入通关沉沦灵堂遗迹后回教堂交付）。'
         },
         help: {
           when: ({ world }) => (world.playerState?.gold ?? 0) >= 80,
@@ -3620,24 +3839,27 @@
       retryOnCancel: true,
       when: ({ world, npc, phase }) =>
         Boolean(world.flags?.arrived_oakhaven && !world.flags?.baron_purged) &&
+        !world.ruinState?.current &&
         npc.flags?.cecilia_quest_stage === 1 &&
+        !ceciliaReliefRuinCleared(world, npc) &&
         world.playerLocation === 'wilds' &&
-        ['morning', 'afternoon', 'evening'].includes(phase.id),
-      expireWhen: ({ world, npc }) => Boolean(world.flags?.baron_purged) || npc.flags?.cecilia_quest_stage !== 1,
+        isDaytime(phase),
+      expireWhen: ({ world, npc }) => Boolean(world.flags?.baron_purged) || npc.flags?.cecilia_quest_stage !== 1 || ceciliaReliefRuinCleared(world, npc),
       resolveWhen: ({ world, npc, phase }) =>
-        !world.flags?.baron_purged && npc.flags?.cecilia_quest_stage === 1 &&
-        world.playerLocation === 'wilds' && ['morning', 'afternoon', 'evening'].includes(phase.id),
+        !world.flags?.baron_purged && !world.ruinState?.current && npc.flags?.cecilia_quest_stage === 1 &&
+        world.playerLocation === 'wilds' && isDaytime(phase),
       text: '你按约定抵达城外毒沼菌窟外围，潮湿腐殖沼气中散落着修道院急需的发光菌茸与净水药草，只是浅滩暗影里潜伏着毒角蛙与腐水寄生体。',
       outcomes: {
         complete_quest: {
           effects: ({ npc }) => [
+            { target: 'world', playerMove: 'church', combatTemper: 2 },
             {
               target: 'cecilia',
               add: { orphanage_funds: 35, affection: 4 },
-              npcFlags: { cecilia_quest_stage: 0, ceciliaAppealDays: 0, ceciliaAidCount: (npc.flags?.ceciliaAidCount ?? 0) + 1 }
+              npcFlags: { cecilia_quest_stage: 0, ceciliaQuestAcceptMin: null, ceciliaAppealDays: 0, ceciliaAidCount: (npc.flags?.ceciliaAidCount ?? 0) + 1 }
             }
           ],
-          text: '你避开毒孢浓雾采足稀缺菌茸带回晨曦修道院，不仅解了孩童断药之急，余药变现后也稳住了账房用度（孤儿院资金 +35，好感度 +4）。'
+          text: '你避开毒孢浓雾采足稀缺菌茸赶回圣辉大教堂交到塞西莉亚手中，不仅解了孩童断药之急，余药变现后也稳住了账房用度（孤儿院资金 +35，好感度 +4）。'
         }
       }
     },
@@ -3651,24 +3873,27 @@
       retryOnCancel: true,
       when: ({ world, npc, phase }) =>
         Boolean(world.flags?.arrived_oakhaven && !world.flags?.baron_purged) &&
+        !world.ruinState?.current &&
         npc.flags?.cecilia_quest_stage === 2 &&
+        !ceciliaReliefRuinCleared(world, npc) &&
         world.playerLocation === 'wilds' &&
-        ['morning', 'afternoon', 'evening'].includes(phase.id),
-      expireWhen: ({ world, npc }) => Boolean(world.flags?.baron_purged) || npc.flags?.cecilia_quest_stage !== 2,
+        isDaytime(phase),
+      expireWhen: ({ world, npc }) => Boolean(world.flags?.baron_purged) || npc.flags?.cecilia_quest_stage !== 2 || ceciliaReliefRuinCleared(world, npc),
       resolveWhen: ({ world, npc, phase }) =>
-        !world.flags?.baron_purged && npc.flags?.cecilia_quest_stage === 2 &&
-        world.playerLocation === 'wilds' && ['morning', 'afternoon', 'evening'].includes(phase.id),
+        !world.flags?.baron_purged && !world.ruinState?.current && npc.flags?.cecilia_quest_stage === 2 &&
+        world.playerLocation === 'wilds' && isDaytime(phase),
       text: '按老修女长遗留账册的指引，你找到城外荒原那座布满机关与兽骨残痕的古代石室入口；只要破开重力暗锁取回旧教区封存的救济匣，修道院就能再撑许久。',
       outcomes: {
         complete_quest: {
           effects: ({ npc }) => [
+            { target: 'world', playerMove: 'church', combatTemper: 2 },
             {
               target: 'cecilia',
               add: { orphanage_funds: 45, affection: 4 },
-              npcFlags: { cecilia_quest_stage: 0, ceciliaAppealDays: 0, ceciliaAidCount: (npc.flags?.ceciliaAidCount ?? 0) + 1 }
+              npcFlags: { cecilia_quest_stage: 0, ceciliaQuestAcceptMin: null, ceciliaAppealDays: 0, ceciliaAidCount: (npc.flags?.ceciliaAidCount ?? 0) + 1 }
             }
           ],
-          text: '你稳妥拆解暗殿卡榫、取回尘封完好的白银圣器与救济钱匣交到塞西莉亚手中；她凝望这批跨越数十年送达的雪中炭火，眼眶微红（孤儿院资金 +45，好感度 +4）。'
+          text: '你稳妥拆解暗殿卡榫、取回尘封完好的白银圣器与救济钱匣赶回圣辉大教堂交到塞西莉亚手中；她凝望这批跨越数十年送达的雪中炭火，眼眶微红（孤儿院资金 +45，好感度 +4）。'
         }
       }
     },
@@ -3682,24 +3907,74 @@
       retryOnCancel: true,
       when: ({ world, npc, phase }) =>
         Boolean(world.flags?.arrived_oakhaven && !world.flags?.baron_purged) &&
+        !world.ruinState?.current &&
         npc.flags?.cecilia_quest_stage === 3 &&
+        !ceciliaReliefRuinCleared(world, npc) &&
         world.playerLocation === 'wilds' &&
-        ['morning', 'afternoon', 'evening'].includes(phase.id),
-      expireWhen: ({ world, npc }) => Boolean(world.flags?.baron_purged) || npc.flags?.cecilia_quest_stage !== 3,
+        isDaytime(phase),
+      expireWhen: ({ world, npc }) => Boolean(world.flags?.baron_purged) || npc.flags?.cecilia_quest_stage !== 3 || ceciliaReliefRuinCleared(world, npc),
       resolveWhen: ({ world, npc, phase }) =>
-        !world.flags?.baron_purged && npc.flags?.cecilia_quest_stage === 3 &&
-        world.playerLocation === 'wilds' && ['morning', 'afternoon', 'evening'].includes(phase.id),
+        !world.flags?.baron_purged && !world.ruinState?.current && npc.flags?.cecilia_quest_stage === 3 &&
+        world.playerLocation === 'wilds' && isDaytime(phase),
       text: '东境商道旁那座沉沦灵堂外围寒雾缭绕，几具游荡骸骨封住了邻郡教会救济车队的必经山口；唯有先拔除这股外溢亡灵，车队才敢进城。',
       outcomes: {
         complete_quest: {
           effects: ({ npc }) => [
+            { target: 'world', playerMove: 'church', combatTemper: 3 },
             {
               target: 'cecilia',
               add: { orphanage_funds: 55, affection: 4 },
-              npcFlags: { cecilia_quest_stage: 0, ceciliaAppealDays: 0, ceciliaAidCount: (npc.flags?.ceciliaAidCount ?? 0) + 1 }
+              npcFlags: { cecilia_quest_stage: 0, ceciliaQuestAcceptMin: null, ceciliaAppealDays: 0, ceciliaAidCount: (npc.flags?.ceciliaAidCount ?? 0) + 1 }
             }
           ],
-          text: '你清理了灵堂外围游荡亡灵并护送邻郡救济粮车绕开领主私兵盘剥直接驶入修道院后门，冬春之交的生计大关终于守住（孤儿院资金 +55，好感度 +4）。'
+          text: '你清理了灵堂外围游荡亡灵并护送邻郡救济粮车绕开领主私兵盘剥直接驶入修道院后门，回到圣辉大教堂与塞西莉亚完成清点交接，冬春之交的生计大关终于守住（孤儿院资金 +55，好感度 +4）。'
+        }
+      }
+    },
+    {
+      id: 'cecilia_quest_ruin_turnin',
+      mode: 'interaction',
+      repeatable: true,
+      scope: 'npc',
+      targets: ['cecilia'],
+      allowCancel: false,
+      when: ({ world, npc }) =>
+        Boolean(world.flags?.arrived_oakhaven && !world.flags?.baron_purged) &&
+        (npc.flags?.cecilia_quest_stage ?? 0) >= 1 &&
+        churchAudience(world, npc) &&
+        ceciliaReliefRuinCleared(world, npc),
+      resolveWhen: ({ world, npc }) =>
+        !world.flags?.baron_purged && (npc.flags?.cecilia_quest_stage ?? 0) >= 1 &&
+        churchAudience(world, npc) && ceciliaReliefRuinCleared(world, npc),
+      expireWhen: ({ world, npc }) =>
+        Boolean(world.flags?.baron_purged) || (npc.flags?.cecilia_quest_stage ?? 0) < 1 || !churchAudience(world, npc),
+      text: ({ npc }) => {
+        const stage = npc?.flags?.cecilia_quest_stage ?? 1
+        const nameMap = { 1: '毒沼菌窟', 2: '机关暗殿', 3: '沉沦灵堂' }
+        return `你携着深入通关「${nameMap[stage] || '城外遗迹'}」带回的成批珍稀物资返回圣辉大教堂，{name}见你平安归来且收获远超外围采掘，眼眶顿时泛起温热湿意。`
+      },
+      outcomes: {
+        turnin_relief: {
+          effects: ({ npc }) => {
+            const stage = npc?.flags?.cecilia_quest_stage ?? 1
+            // 深入通关对应完整遗迹带回更多核心物资，较外围筹措额外 +10 孤儿院资金
+            const fundsMap = { 1: 45, 2: 55, 3: 65 }
+            return [{
+              target: 'cecilia',
+              add: { orphanage_funds: fundsMap[stage] || 45, affection: 6 },
+              npcFlags: {
+                cecilia_quest_stage: 0,
+                ceciliaQuestAcceptMin: null,
+                ceciliaAppealDays: 0,
+                ceciliaAidCount: (npc.flags?.ceciliaAidCount ?? 0) + 1
+              }
+            }]
+          },
+          text: ({ npc }) => {
+            const stage = npc?.flags?.cecilia_quest_stage ?? 1
+            const fundsMap = { 1: 45, 2: 55, 3: 65 }
+            return `你把从遗迹深处带回的丰厚药材、圣器与粮款悉数交由{name}入库清点；修道院燃眉之急迎刃而解，还留出了可观的过冬结余（孤儿院资金 +${fundsMap[stage] || 45}，好感度 +6）。`
+          }
         }
       }
     },
@@ -3713,20 +3988,21 @@
       retryOnCancel: true,
       when: canTakeWeeklyRuin,
       resolveWhen: canTakeWeeklyRuin,
-      text: ({ npc }) => {
-        const target = nextWeeklyBiome(npc)
+      expireWhen: ctx => !canTakeWeeklyRuin(ctx),
+      text: ({ world, npc }) => {
+        const target = nextWeeklyBiome(npc, world)
         const descMap = {
-          mire: '毒沼菌窟（mire）：修道院急需毒沼阴蛇胆与荧光菌茸配制退热解毒药膏',
-          vault: '机关暗殿（vault）：寻回古代地宫石室遗落的旧教区白银圣器与祈祷手抄本',
-          lair: '魔兽巢穴（lair）：猎取巢穴魔兽髓脂与洁净角骨作寒季熬药灯油补给',
-          crypt: '沉沦灵堂（crypt）：安抚灵堂游荡亡灵并取回受祝福的教会圣匣'
+          mire: '毒沼菌窟：修道院急需毒沼阴蛇胆与荧光菌茸配制退热解毒药膏',
+          vault: '机关暗殿：寻回古代地宫石室遗落的旧教区白银圣器与祈祷手抄本',
+          lair: '魔兽巢穴：猎取巢穴魔兽髓脂与洁净角骨作寒季熬药灯油补给',
+          crypt: '沉沦灵堂：安抚灵堂游荡亡灵并取回受祝福的教会圣匣'
         }
         return `{name}整理完本周药房与祈祷名录，温和询问你这周是否有空承接一趟教会遗迹委托（${descMap[target]}；仅赠教堂特产与好感，不给金币与功绩）。`
       },
       outcomes: {
         accept_weekly: {
           effects: ({ world, npc }) => ({
-            npcFlags: { ceciliaWeeklyBiome: nextWeeklyBiome(npc), ceciliaWeeklyAcceptMin: world.timeMin }
+            npcFlags: { ceciliaWeeklyBiome: nextWeeklyBiome(npc, world), ceciliaWeeklyAcceptMin: world.timeMin }
           }),
           text: '你接下了本周圣辉大教堂遗迹委托；{name}取出一枚小巧木牌交给你作凭证，嘱咐你在城外通关一座对应生态的遗迹后再回来交付。'
         }
@@ -3741,6 +4017,7 @@
       allowCancel: false,
       when: ({ world, npc }) => churchAudience(world, npc) && getChurchWeeklyRuin(world)?.ready === true,
       resolveWhen: ({ world, npc }) => churchAudience(world, npc) && getChurchWeeklyRuin(world)?.ready === true,
+      expireWhen: ({ world, npc }) => !churchAudience(world, npc) || getChurchWeeklyRuin(world)?.ready !== true,
       text: '你带着刚从对应遗迹采获的奇物回到圣辉大教堂，{name}快步迎上前来查验，脸上浮起由衷的欣慰。',
       outcomes: {
         turnin: {
@@ -3962,8 +4239,7 @@
       mode: 'result',
       scope: 'world',
       when: ({ world }) =>
-        Boolean(world.flags?.arrived_oakhaven) &&
-        Boolean(world.flags?.ed_joined) &&
+        isEdDarklineActive(world) &&
         !world.flags?.grand_tier_2 &&
         !world.flags?.ed_showdown_done &&
         (world.npcs?.ed?.values?.patience ?? 100) <= 75,
@@ -4007,7 +4283,7 @@
       scope: 'world',
       afterNodes: true,
       when: ({ world }) => {
-        if (!world.flags?.arrived_oakhaven || !world.flags?.ed_joined || world.flags?.ed_showdown_done) return false;
+        if (!isEdDarklineActive(world) || world.flags?.ed_showdown_done) return false;
         const gulan = world.npcs?.gulan;
         const ed = world.npcs?.ed;
         if (!gulan || !ed) return false;
@@ -4046,7 +4322,7 @@
       scope: 'world',
       afterNodes: true,
       when: ({ world }) => {
-        if (!world.flags?.arrived_oakhaven || !world.flags?.ed_joined || world.flags?.ed_showdown_done) return false;
+        if (!isEdDarklineActive(world) || world.flags?.ed_showdown_done) return false;
         const gulan = world.npcs?.gulan;
         const ed = world.npcs?.ed;
         if (!gulan || !ed) return false;
@@ -4089,7 +4365,7 @@
       scope: 'world',
       afterNodes: true,
       when: ({ world }) => {
-        if (!world.flags?.arrived_oakhaven || !world.flags?.ed_joined || world.flags?.ed_showdown_done) return false;
+        if (!isEdDarklineActive(world) || world.flags?.ed_showdown_done) return false;
         const gulan = world.npcs?.gulan;
         const ed = world.npcs?.ed;
         if (!gulan || !ed) return false;
@@ -4133,7 +4409,7 @@
       scope: 'world',
       afterNodes: true,
       when: ({ world }) => {
-        if (!world.flags?.arrived_oakhaven || !world.flags?.ed_joined || world.flags?.ed_showdown_done) return false;
+        if (!isEdDarklineActive(world) || world.flags?.ed_showdown_done) return false;
         const gulan = world.npcs?.gulan;
         const ed = world.npcs?.ed;
         if (!gulan || !ed) return false;
@@ -4177,7 +4453,7 @@
       scope: 'world',
       afterNodes: true,
       when: ({ world }) => {
-        if (!world.flags?.arrived_oakhaven || !world.flags?.ed_joined || world.flags?.ed_showdown_done) return false;
+        if (!isEdDarklineActive(world) || world.flags?.ed_showdown_done) return false;
         const gulan = world.npcs?.gulan;
         const ed = world.npcs?.ed;
         if (!gulan || !ed) return false;
@@ -4219,27 +4495,32 @@
       id: 'ed_wagon_rescue',
       mode: 'result',
       scope: 'world',
+      // 双条件单次触发：第 2 天 08:00 起，或已完成 2 轮正楼 AI 回复（即玩家第 3 次发言进入第 3 楼时入队）
       when: ({ world }) =>
         !world.flags?.arrived_oakhaven &&
         !world.flags?.ed_joined &&
+        !world.flags?.ed_declined &&
         !world.flags?.ed_wagon_found &&
-        (world.timeMin ?? 0) >= DAY(3, 8) &&
-        world.playerLocation === 'wilds',
+        ((world.timeMin ?? 0) >= DAY(2, 8) || (world.bg?.clockState?.totalReplies ?? 0) >= 2) &&
+        (world.playerLocation === 'wilds' || world.playerLocation === 'wilds_camp'),
       effects: {
         worldFlags: { ed_wagon_found: true }
       },
-      text: '旅行途中，伊丝娜敏锐地捕捉到了风中飘来的血腥味，招呼众人赶往事发地点。前方荒道旁横着一辆崩碎的马车，地面躺着车夫与商人装扮的一男一女三具尸体。那对男女在临死前用身体与马车残骸筑起缝隙，护着中间一名陷入昏迷的瘦弱男童。古兰静立一旁并未动手。'
+      text: '旅行途中，伊丝娜敏锐地捕捉到了风中飘来的血腥味，招呼众人赶往事发地点。前方荒道旁横着一辆崩碎的马车，地面躺着车夫与商人装扮的一男一女三具尸体。那对男女在临死前用身体与马车残骸筑起缝隙，护着中间一名陷入昏迷的瘦弱男童。古兰静立一旁并未动手。请承接本轮上下文自然切入这一变故（如在行进、休整或交谈间由风中血腥味或远处异动引出，勿生硬跳切场景）；若小队救出并决定收留同行，请在 <status_bar> 中申报 <milestone flag="ed_joined" />；若救下后拒绝收留或仅交由镇上他人照料，申报 <milestone flag="ed_declined" />。'
     },
     {
       id: 'ed_wake_camp',
       mode: 'result',
       scope: 'world',
-      when: ({ world }) =>
-        Boolean(world.flags?.ed_joined) &&
-        !world.flags?.arrived_oakhaven &&
-        !world.flags?.ed_awake &&
-        (world.timeMin ?? 0) >= DAY(3, 20) &&
-        world.playerLocation === 'wilds',
+      when: ({ world }) => {
+        if (!world.flags?.ed_joined || world.flags?.arrived_oakhaven || world.flags?.ed_awake) return false;
+        if (world.playerLocation !== 'wilds' && world.playerLocation !== 'wilds_camp') return false;
+        // 兼容旧存档缺少 edJoinedAtMin 时按第 3 天 08:00 兜底；正常按获救当晚 20:00（若晚间获救则至少间隔 60 分钟）
+        const joinedMin = Number.isSafeInteger(world.flags?.edJoinedAtMin) ? world.flags.edJoinedAtMin : DAY(3, 8);
+        const joinedDay = Math.floor(joinedMin / 1440) + 1;
+        const wakeMin = Math.max(DAY(joinedDay, 20), joinedMin + 60);
+        return (world.timeMin ?? 0) >= wakeMin;
+      },
       effects: [
         { target: 'world', worldFlags: { ed_awake: true } },
         { target: 'ed', npcFlags: { ed_awake: true } }
@@ -4273,6 +4554,8 @@
         const baseDay = world.flags?.ed_custody_day ?? arrivedDayOf(world)
         // 4 = 抵镇托孤后满 4 自然日且 08:00 后返家奔丧
         return Boolean(world.flags?.arrived_oakhaven) &&
+          Boolean(world.flags?.ed_joined) &&
+          !world.flags?.ed_declined &&
           Boolean(world.flags?.ed_custody_active) &&
           !world.flags?.ed_funeral_done &&
           (world.timeMin ?? 0) >= DAY(baseDay + 4, 8) &&
@@ -4282,7 +4565,13 @@
         { target: 'world', worldFlags: { ed_funeral_done: true, ed_custody_active: false, ed_funeral_day: dayAt(world) } },
         { target: 'ed', move: 'town', forceMove: true, npcFlags: { ed_home_visiting: true } }
       ],
-      text: '清晨，珠宝铺送来口信，父母的葬礼与账目盘点已准备就绪，爱德向小队众人礼貌道别后赶回家中参加丧礼，暂且离开旅店。'
+      text: ({ world }) => {
+        const local = (world.timeMin ?? 0) % 1440
+        const timeWord = local < 600 ? '清晨' : local < 1020 ? '午后' : '傍晚'
+        return world.playerLocation === 'inn'
+          ? `${timeWord}时分，银月珠宝铺派人送来口信，父母的葬礼与账目盘点已准备就绪；爱德向旅店里的众人礼貌道别后赶回家中参加丧礼，暂且离开旅店。`
+          : `${timeWord}时分，银月珠宝铺派人往旅店送来口信称父母葬礼与账目盘点已准备就绪；爱德已留话向众人道别并先行赶回家中参加丧礼，暂离旅店。`
+      }
     },
     {
       id: 'ed_uncle_betrayal_return',
@@ -4290,7 +4579,9 @@
       scope: 'world',
       when: ({ world }) => {
         const funeralDay = world.flags?.ed_funeral_day ?? (arrivedDayOf(world) + 4)
-        return Boolean(world.flags?.ed_funeral_done) &&
+        return Boolean(world.flags?.ed_joined) &&
+          !world.flags?.ed_declined &&
+          Boolean(world.flags?.ed_funeral_done) &&
           !world.flags?.ed_permanently_joined &&
           (world.timeMin ?? 0) >= DAY(funeralDay + 1, 8) &&
           world.playerLocation === 'inn'
@@ -4299,7 +4590,15 @@
         { target: 'world', worldFlags: { ed_permanently_joined: true, alice_hostage: true, ed_joined_perm_day: dayAt(world) } },
         { target: 'ed', move: 'inn', forceMove: true, npcFlags: { ed_home_visiting: false, ed_expelled_by_uncle: true } }
       ],
-      text: '次日清晨，小队正在旅店一楼共进早饭，客栈木门被轻轻推开，离开一天的爱德再度出现。男孩眼中没有孩童应有的雀跃，反而透着不安与一种少见的决绝，小声提出想随小队学习冒险。在妮丝敏锐的开导与追问下，爱德终于忍不住红了眼眶放声哭泣，吐露了实情：舅舅席德在安葬父母后迅速接管了整座珠宝铺，借口生计将姐姐爱丽丝强行留在店里当柜员看管，却将自己以‘出门学艺’为由直接扫地出门。他抹着眼泪恳求小队接纳自己，并带着颤音担忧舅舅会对被扣下的姐姐图谋不轨。众人一阵讨论，同意了他的请求。'
+      text: ({ world }) => {
+        const local = (world.timeMin ?? 0) % 1440
+        const sceneLead = local >= 360 && local < 600
+          ? '清晨，小队正在旅店一楼共进早饭，客栈木门被轻轻推开，离开一天的爱德再度出现。'
+          : local >= 600 && local < 1020
+            ? '午后，小队正在旅店大堂歇脚整理行囊，客栈木门被轻轻推开，离开一天的爱德再度出现。'
+            : '夜色沉落，小队正围在旅店大堂炉火旁休整，客栈木门被轻轻推开，离开一天的爱德再度出现。'
+        return sceneLead + '男孩眼中没有孩童应有的雀跃，反而透着不安与一种少见的决绝，小声提出想随小队学习冒险。在妮丝敏锐的开导与追问下，爱德终于忍不住红了眼眶放声哭泣，吐露了实情：舅舅席德在安葬父母后迅速接管了整座珠宝铺，借口生计将姐姐爱丽丝强行留在店里当柜员看管，却将自己以‘出门学艺’为由直接扫地出门。他抹着眼泪恳求小队接纳自己，并带着颤音担忧舅舅会对被扣下的姐姐图谋不轨。众人商议过后，答应留他在队里历练照应。'
+      }
     },
     {
       id: 'ed_guide_town',
@@ -4327,9 +4626,9 @@
         const permDay = world.flags?.ed_joined_perm_day ?? (arrivedDayOf(world) + 5)
         return Boolean(world.flags?.ed_guide_town_done) &&
           !world.flags?.ed_watch_store_done &&
-          (world.timeMin ?? 0) >= DAY(permDay + 5, 13) &&
+          (world.timeMin ?? 0) >= DAY(permDay + 5, 8) &&
           world.playerLocation === 'town' &&
-          phase?.id === 'afternoon'
+          isDaytime(phase)
       },
       effects: [
         { target: 'world', worldFlags: { ed_watch_store_done: true } }
@@ -4339,28 +4638,81 @@
     {
       id: 'ed_investigate_truth',
       mode: 'interaction',
+      repeatable: true,
       scope: 'world',
       when: ({ world, phase }) => {
         const permDay = world.flags?.ed_joined_perm_day ?? (arrivedDayOf(world) + 5)
         return Boolean(world.flags?.ed_watch_store_done) &&
+          !world.flags?.alice_rescued &&
           !world.flags?.alice_truth_revealed &&
           (world.timeMin ?? 0) >= DAY(permDay + 7, 10) &&
           world.playerLocation === 'town' &&
           ['morning', 'afternoon'].includes(phase?.id)
       },
-      text: '街角茶棚的长凳旁，爱德双手紧紧绞着衣角，低着头停下了脚步。男孩眼圈泛红，仰起清瘦的小脸，声音带着难掩的急切与恳求：“{{user}}哥哥，这几天我一闭上眼就是姐姐在橱窗后面的样子……姐姐从小最护着我，铺子也是爹娘留下的，就算舅舅抢了账本，姐姐也绝不可能甘心留下来替他算账。我想不明白姐姐为什么不走，我想求求大家帮帮我，进店去见见姐姐，从姐姐口中得知真相！只要知道姐姐到底在怕什么、舅舅到底背着我跟姐姐说了什么，我们才能帮到她……”穿过马车道，银月珠宝铺门扉半掩，铜铃轻晃。柜台后的爱丽丝一身墨绿细呢长裙，双手交叠于身前，神态端庄娴静，眼底却带着商贾门面惯有的戒备与疏离。内堂账房帘子垂着，守在侧门边的伙计正低头擦拭长凳。前堂恰逢客流间隙，为执行爱德的请托、探明受困内情提供了近身契机。',
+      expireWhen: ({ world, phase }) =>
+        Boolean(world.flags?.alice_rescued || world.flags?.alice_truth_revealed) ||
+        world.playerLocation !== 'town' ||
+        !['morning', 'afternoon'].includes(phase?.id),
+      resolveWhen: ({ world, phase }) =>
+        !world.flags?.alice_rescued &&
+        !world.flags?.alice_truth_revealed &&
+        world.playerLocation === 'town' &&
+        ['morning', 'afternoon'].includes(phase?.id),
+      text: '街角茶棚的长凳旁，爱德双手紧紧绞着衣角，低着头停下了脚步。男孩眼圈泛红，仰起清瘦的小脸，声音带着难掩的急切与恳求：“{{user}}哥哥，这几天我一闭上眼就是姐姐在橱窗后面的样子……姐姐从小最护着我，铺子也是爹娘留下的，就算舅舅抢了账本，姐姐也绝不可能甘心留下来替他算账。我想求求大家帮帮我，进店见见姐姐，弄清舅舅到底拿什么威胁她，把姐姐救出来……”穿过马车道，银月珠宝铺门扉半掩，铜铃轻晃。柜台后的爱丽丝一身墨绿细呢长裙，神态端庄娴静，眼底却藏着疲惫与戒备；内堂账房帘后隐约传出席德算账的声响。前堂恰逢客流间隙，正是带爱德入店核实内情、当场破局解围的良机。',
       outcomes: {
         probe_direct_mention: {
-          text: '冷不防听到爱德的名字，爱丽丝眼底的端庄防备刹那间碎裂。在透过橱窗望见对街喷泉旁安然挥手的弟弟时，年轻女子手指死死扣紧柜沿，极力压低的声音终于颤抖着吐露了实情：父母下葬后，席德谎称爱德已被送往远郊工坊打工顶债，并以断绝爱德口粮与安危相要挟，逼迫她交出地契。获知弟弟实则被救下、一直在旅店安好的真相后，爱丽丝迅速决断，借理货之机将父母生前真实的收支账目底单悄然推过展布。',
-          effects: ({ world }) => [
-            { target: 'world', worldFlags: { alice_truth_revealed: true, alice_evidence_secured: true, alice_truth_day: dayAt(world) }, itemsAdd: [{ id: 'alice_ledger', count: 1 }] }
-          ]
+          when: ({ world, phase }) => world.playerLocation === 'town' && ['morning', 'afternoon'].includes(phase?.id),
+          text: '冷不防听到爱德的名字，爱丽丝眼底的戒备刹那碎裂。望见对街门廊下安然招手的弟弟时，她声音发颤地吐露实情：席德一直谎称爱德被押往远郊工坊抵债，拿幼弟安危逼她交出地契。真相既明，你带爱德直接入堂与席德当众对质，爱丽丝迅速取出父母生前的真实收支底单核验破绽。面对铁证与小队压阵，席德在街坊客商指责下无从辩驳，交出账印狼狈离去。爱丽丝重掌铺面后紧抱幼弟致谢，郑重奉上 40 枚混铸金币作酬；爱德却望向同伴摇头立誓，愿继续随队历练成为能护人的冒险者，爱丽丝欣慰应允。',
+          effects: ({ world }) => {
+            const nextGold = (Number.isSafeInteger(world.playerState?.gold) ? world.playerState.gold : 0) + 40
+            return [
+              {
+                target: 'world',
+                worldFlags: {
+                  alice_truth_revealed: true,
+                  alice_evidence_secured: true,
+                  alice_truth_day: dayAt(world),
+                  alice_rescued: true,
+                  sid_expelled: true,
+                  ed_aspiration_adventurer: true,
+                  ...(world.flags?.inn_arrears && nextGold >= 5 ? { inn_arrears: false } : {})
+                },
+                goldDelta: 40,
+                itemsRemove: [{ id: 'alice_ledger', all: true }]
+              },
+              {
+                target: 'ed',
+                npcFlags: { ed_adventurer_role: true }
+              }
+            ]
+          }
         },
         probe_inquire_debt: {
-          text: '听到来者探问账目与债务详情，爱丽丝原本警惕的神色在察觉对方并无恶意后渐渐泛起凄苦。她借着整理饰品盒的动作遮掩，极力压低声音道出了内幕：席德拿出的借据纯系伪造，更以扣押在外当苦工的爱德性命相逼，逼她留在柜台撑门面兼祧完婚。当得知爱德根本未曾沦为人质、就在对街等候的事实后，年轻女子眼眶通红，咬牙下定决意，将藏有席德私账破绽与后堂钥匙的信封迅速塞入托盘底部。',
-          effects: ({ world }) => [
-            { target: 'world', worldFlags: { alice_truth_revealed: true, alice_evidence_secured: true, alice_truth_day: dayAt(world) }, itemsAdd: [{ id: 'alice_ledger', count: 1 }] }
-          ]
+          when: ({ world, phase }) => world.playerLocation === 'town' && ['morning', 'afternoon'].includes(phase?.id),
+          text: '借查问铺面借据与账册切入，爱丽丝察觉你并无恶意后低声道出内幕：席德手中借据系伪造，更谎称扣押着爱德以此逼迫她留在店里听从摆布。得知爱德早已获救就在门外后，爱丽丝当机立断从柜下取出真实底账与后堂钥匙，配合你当众核验戳穿席德伪造债契的勾当。席德自知触犯商会律令，面对小队阵势只能交出账印灰溜溜滚出铺面。风波平息后，爱丽丝奉上 40 枚混铸金币酬谢小队保全家业；爱德谢过姐姐挽留，立誓随小队继续历练独当一面，爱丽丝含笑将幼弟托付给众人。',
+          effects: ({ world }) => {
+            const nextGold = (Number.isSafeInteger(world.playerState?.gold) ? world.playerState.gold : 0) + 40
+            return [
+              {
+                target: 'world',
+                worldFlags: {
+                  alice_truth_revealed: true,
+                  alice_evidence_secured: true,
+                  alice_truth_day: dayAt(world),
+                  alice_rescued: true,
+                  sid_expelled: true,
+                  ed_aspiration_adventurer: true,
+                  ...(world.flags?.inn_arrears && nextGold >= 5 ? { inn_arrears: false } : {})
+                },
+                goldDelta: 40,
+                itemsRemove: [{ id: 'alice_ledger', all: true }]
+              },
+              {
+                target: 'ed',
+                npcFlags: { ed_adventurer_role: true }
+              }
+            ]
+          }
         }
       }
     },
@@ -4628,15 +4980,30 @@
     })
   })
 
+  function isEventUndelivered(world, defId) {
+    const entry = (world.bg?.queue || []).find(e => e.definitionId === defId && e.status === 'pending')
+    if (!entry) return false
+    const inPrepared = Object.values(world.bg?.generations || {}).some(
+      g => g && g.status === 'prepared' && Array.isArray(g.ids) && g.ids.includes(entry.id)
+    )
+    return !inPrepared
+  }
+
   EVENTS.push({
     id: 'mystery_orb_merchant',
     mode: 'interaction',
+    repeatable: true,
     scope: 'world',
     when: ({ world }) =>
       Boolean(world.flags?.arrived_oakhaven) &&
       !world.flags?.crystal_orb_unlocked &&
       !world.flags?.orb_merchant_done &&
+      !(world.flags?.ed_joined && !world.flags?.ed_custody_active) &&
+      !isEventUndelivered(world, 'ed_arrive_oakhaven') &&
       world.playerLocation === 'town',
+    expireWhen: ({ world }) =>
+      Boolean(world.flags?.crystal_orb_unlocked || world.flags?.orb_merchant_done) ||
+      world.playerLocation !== 'town',
     text:
       '【强制落单事件：神秘人】此时{{user}}独自一人在奥克赫斯镇上闲逛（本事件强制玩家落单，周围没有其他在场角色，同伴均暂不在身旁、不得插话）。' +
       '一名神秘人迎面走来，看到{{user}}时笑着说他身上有熟悉又讨厌的气息，随后向他兜售一枚仅售 1 金币的水晶球。' +
@@ -4655,6 +5022,348 @@
       }
     }
   })
+
+  EVENTS.push({
+    id: 'balak_grudge_warning',
+    mode: 'result',
+    scope: 'world',
+    priority: 4,
+    when: ({ world, phase }) =>
+      Boolean(world.flags?.arrived_oakhaven) &&
+      !world.flags?.baron_purged &&
+      !world.flags?.balak_grudge_warned &&
+      !world.ruinState?.current &&
+      !isEileenFugitive(world) &&
+      (world.tags?.player || []).includes('tag_balak_grudge') &&
+      (world.playerLocation === 'casino' || (world.playerLocation === 'town' && ['night', 'deep_night'].includes(phase.id))),
+    effects: {
+      worldFlags: { balak_grudge_warned: true }
+    },
+    text: '刚走到商业街地下赌场门廊附近，高大魁梧的掌柜巴拉克便带着沉默的副手戈尔与鲁克迎面拦在石阶前。巴拉克摘下金丝单片眼镜慢条斯理地用丝绢擦拭，嘴角惯常的商贾假笑已然收起，只冷冷开口道：“先前二楼账房进了手脚很干净的老鼠，鄙人拿不出报官的凭证，但账房认得气味。”戈尔与鲁克分立门侧冷眼盯防，巴拉克扣好怀表冷声警告账房已记下这笔暗账、休想再在场子里讨到半分优待，随后抬手示意打手让开过道，目光阴冷地目送你们。'
+  })
+
+  EVENTS.push({
+    id: 'squad_gold_acclaim',
+    mode: 'result',
+    scope: 'world',
+    priority: 3,
+    when: ({ world, phase }) =>
+      Boolean(world.flags?.arrived_oakhaven) &&
+      !world.flags?.squad_gold_acclaim_done &&
+      !world.flags?.inn_arrears &&
+      !world.ruinState?.current &&
+      !isEileenFugitive(world) &&
+      ['morning', 'afternoon', 'night'].includes(phase.id) &&
+      (world.playerState?.guild_merit ?? 0) >= 120 &&
+      world.playerLocation === 'inn',
+    effects: ({ world }) => ({
+      worldFlags: world.flags?.player_barony_granted
+        ? { squad_gold_acclaim_done: true }
+        : { squad_gold_acclaim_done: true, inn_free_pass_today: true }
+    }),
+    text: ({ world }) => world.flags?.player_barony_granted
+      ? '小队在冒险者公会换挂鎏金队牌、跻身奥克赫斯黄金劲旅的消息很快传遍街巷。回到断剑与麦酒旅店时，大堂里不少老佣兵举杯致意；旅店掌柜亲自端来几大杯陈酿麦酒恭敬道贺：“男爵大人领着的队伍连黄金牌子都挂上了，这几杯店里珍藏的陈麦酒算小的敬诸位！”'
+      : '小队在冒险者公会换挂鎏金队牌、跻身奥克赫斯黄金劲旅的消息很快传遍街巷。回到断剑与麦酒旅店时，大堂里不少老佣兵举杯朝你们致意；向来精打细算的旅店掌柜破天荒亲自端来几大杯陈酿麦酒，笑着拍板免去小队今晚的宿费：“城里能挂上黄金牌子的队伍屈指可数，今晚的房钱算店里请诸位沾沾光！”（今晚旅店宿费已免）'
+  })
+
+  EVENTS.push({
+    id: 'gulan_master_acknowledgement',
+    mode: 'result',
+    scope: 'npc',
+    targets: ['gulan'],
+    priority: 4,
+    when: ({ world, npc, phase }) =>
+      Boolean(world.flags?.arrived_oakhaven) &&
+      !world.ruinState?.current &&
+      !isEileenFugitive(world) &&
+      npc.alive !== false &&
+      npc.monitored === true &&
+      (!npc.activity || npc.activity.kind === 'ordinary') &&
+      (npc.stage ?? 0) < 3 &&
+      !npc.flags?.captured_orc &&
+      !npc.flags?.captured_manor &&
+      !npc.flags?.gulan_departed &&
+      !npc.flags?.gulan_master_ack_done &&
+      (world.playerState?.tier ?? 2) >= 4 &&
+      ['morning', 'afternoon', 'night'].includes(phase.id) &&
+      (world.playerLocation === 'inn' || (world.playerLocation === 'training_grounds' && ['morning', 'afternoon'].includes(phase.id))) &&
+      world.playerLocation === npc.location,
+    effects: {
+      add: { affection: 3 },
+      npcFlags: { gulan_master_ack_done: true }
+    },
+    text: ({ world }) => world.playerLocation === 'training_grounds'
+      ? '演武场收剑之际，{name}手里的精钢重剑稳稳停在半寸外，没有再像从前那样挑拣你的破绽。她静静打量你周身沉凝的气机，琥珀竖瞳里的审视渐渐化作沉静欣慰，利落归剑入鞘：“已踏入四阶宗师之境了。往后不必再叫我护着——背脊可以交给你。”（好感 +3）'
+      : '旅店休整间隙，正在擦拭重剑的{name}抬眸打量你周身已然内敛沉凝的四阶气机，擦剑的动作微微一顿。她没有再像往日那样叮嘱攻防细节，只将阔刃重剑利落归鞘，琥珀竖瞳里浮现难得的欣慰：“你的气机已经稳在宗师境了。往后出阵不必再叫我替你留退路——背脊可以交给你。”（好感 +3）'
+  })
+
+  EVENTS.push({
+    id: 'aurora_new_chapter',
+    mode: 'result',
+    scope: 'npc',
+    targets: ['aurora'],
+    priority: 4,
+    when: ({ world, npc, phase }) =>
+      Boolean(world.flags?.arrived_oakhaven) &&
+      !world.ruinState?.current &&
+      !isEileenFugitive(world) &&
+      npc.alive !== false &&
+      npc.monitored === true &&
+      (!npc.activity || npc.activity.kind === 'ordinary') &&
+      (npc.stage ?? 0) < 3 &&
+      Boolean(npc.flags?.aurora_left_manor) &&
+      !npc.flags?.aurora_purged_with_baron &&
+      !npc.flags?.aurora_new_chapter_done &&
+      ((npc.values.affection ?? 0) < 90 || Boolean(npc.flags?.aurora_shared_debt_vow_done)) &&
+      !world.bg?.queue?.some(e => e.status === 'pending' && e.definitionId === 'aurora_shared_debt_vow') &&
+      ['morning', 'afternoon', 'night'].includes(phase.id) &&
+      ['inn', 'church'].includes(world.playerLocation) &&
+      world.playerLocation === npc.location,
+    effects: {
+      add: { affection: 3 },
+      tagsRemove: ['trait_timid_yield'],
+      npcFlags: { aurora_new_chapter_done: true }
+    },
+    text: '脱离领主山庄的契约束缚后，{name}把先前当差时用过的旧记账折页叠好收进包底，重新理平身上的白蓝牧师长袍。她轻推了一下金丝圆框眼镜，没有像往常那样先低头致歉，而是温和却坚定地望向你：“总算不用再回那座山庄看人脸色了……以后再遇到为难的事，我不会再瞒着大家一个人硬扛了。”（好感 +3，移除【畏权退让】）'
+  })
+
+  // 单轮防拥堵守卫：仅在当前回合队列尚无任何待交付剧情或互动事件时，才放行一条温情群像小事，始终礼让主线先行
+  const noPendingQueueEvent = world =>
+    !world.bg?.queue?.some(e => e.kind === 'event' && e.status === 'pending')
+
+  function groupCompanionReady(world, id, loc) {
+    const npc = world?.npcs?.[id]
+    if (!npc || npc.alive === false || npc.monitored !== true || (npc.stage ?? 0) >= 3) return false
+    if (loc && npc.location !== loc) return false
+    if (npc.activity && npc.activity.kind !== 'ordinary') return false
+    const f = npc.flags || {}
+    const st = npc.stage ?? 0
+    const purged = Boolean(world?.flags?.baron_purged)
+    if (f.captured_orc || f.captured_manor || f.eileen_captured || f.gulan_departed) return false
+    if (f.eileen_returned_capital || f.nise_fled_casino || f.aurora_purged_with_baron || f.isna_captured_ed) return false
+    if (id === 'gulan' && st >= 2 && !f.gulan_pure_bond_done && !world?.flags?.ed_revealed) return false
+    if (id === 'isna' && (f.isna_camp_distress || (st === 2 && !f.isnaMudSealCleared))) return false
+    if (id === 'nise' && st >= 1 && !f.casino_debt_frozen && !f.nise_gamble_immune) return false
+    if (id === 'aurora' && f.manor_service_active && !f.aurora_left_manor && !purged && st >= 1) return false
+    if (id === 'ed' && (f.ed_home_visiting || world?.flags?.ed_revealed)) return false
+    return true
+  }
+
+  EVENTS.push({
+    id: 'squad_inn_hearth_evening',
+    mode: 'result',
+    scope: 'world',
+    priority: 2,
+    when: ({ world, phase }) =>
+      Boolean(world.flags?.arrived_oakhaven) &&
+      !world.flags?.squad_hearth_evening_done &&
+      !world.flags?.inn_arrears &&
+      !world.flags?.ed_revealed &&
+      !world.ruinState?.current &&
+      !isEileenFugitive(world) &&
+      noPendingQueueEvent(world) &&
+      dayAt(world) >= arrivedDayOf(world) + 3 &&
+      phase.id === 'night' &&
+      world.playerLocation === 'inn' &&
+      ['gulan', 'isna', 'nise', 'aurora'].every(id => groupCompanionReady(world, id, 'inn')),
+    effects: [
+      { target: 'world', worldFlags: { squad_hearth_evening_done: true } },
+      { target: 'gulan', add: { affection: 1 } },
+      { target: 'isna', add: { affection: 1 } },
+      { target: 'nise', add: { affection: 1 } },
+      { target: 'aurora', add: { affection: 1 } }
+    ],
+    text: '入夜的断剑与麦酒大堂炉火正旺，难得齐聚长桌的小队围坐分食热汤。奥萝拉细心替众人添满陶碗，伊丝娜半眯金竖瞳伸手去顺妮丝盘边的烤肉，惹得妮丝抱紧羊皮笔记红着脸反唇相讥，转头却又把自己那份风干肉条拨了一半过去；坐在侧位擦剑的古兰听着两个年轻姑娘拌嘴，冷峻眉眼悄然放缓，淡声提醒众人趁热动勺。旅途奔波的风尘在这一桌热气里化作了安稳的家人烟火气。（古兰、伊丝娜、妮丝、奥萝拉好感各 +1）'
+  })
+
+  EVENTS.push({
+    id: 'gulan_aurora_morning_tea',
+    mode: 'result',
+    scope: 'world',
+    priority: 2,
+    when: ({ world, phase }) =>
+      Boolean(world.flags?.arrived_oakhaven) &&
+      !world.flags?.gulan_aurora_tea_done &&
+      !world.flags?.inn_arrears &&
+      !world.ruinState?.current &&
+      !isEileenFugitive(world) &&
+      noPendingQueueEvent(world) &&
+      dayAt(world) >= arrivedDayOf(world) + 4 &&
+      phase.id === 'morning' &&
+      world.playerLocation === 'inn' &&
+      groupCompanionReady(world, 'gulan', 'inn') &&
+      groupCompanionReady(world, 'aurora', 'inn'),
+    effects: [
+      { target: 'world', worldFlags: { gulan_aurora_tea_done: true } },
+      { target: 'gulan', add: { affection: 1 } },
+      { target: 'aurora', add: { affection: 1 } }
+    ],
+    text: '清晨大堂酒客尚稀，早起的古兰正在窗边用磨刀石打理阔刃重剑，奥萝拉已端来两盏温热麦茶，顺手替她把桌角碎铁屑擦拭干净。古兰收起拭剑粗皮布接过茶盏，目光掠过奥萝拉手边记满全队开销的小皮册，难得主动开口叮嘱：“分餐时别总把自己的份量往后排，后勤牧师倒下了，前卫的剑也撑不久。”奥萝拉微怔，随即轻推圆框眼镜，眼底泛起暖意浅笑应下。（古兰、奥萝拉好感各 +1）'
+  })
+
+  EVENTS.push({
+    id: 'nise_ed_inn_homework',
+    mode: 'result',
+    scope: 'world',
+    priority: 2,
+    when: ({ world, phase }) =>
+      Boolean(world.flags?.arrived_oakhaven && world.flags?.ed_permanently_joined) &&
+      !world.flags?.ed_revealed &&
+      !world.flags?.nise_ed_homework_done &&
+      !world.ruinState?.current &&
+      !isEileenFugitive(world) &&
+      noPendingQueueEvent(world) &&
+      ['morning', 'afternoon', 'night'].includes(phase.id) &&
+      world.playerLocation === 'inn' &&
+      groupCompanionReady(world, 'nise', 'inn') &&
+      groupCompanionReady(world, 'ed', 'inn'),
+    effects: [
+      { target: 'world', worldFlags: { nise_ed_homework_done: true } },
+      { target: 'nise', add: { affection: 1 } }
+    ],
+    text: '旅店大堂长桌旁，跑腿归来的爱德正对着一串零散铜板挠头算账，一旁的妮丝实在看不下去，微扬下巴哼了一声把木凳挪过去：“连借位心算都绕不明白，出去采买被人少找两个铜子都不知道！”她嘴上嫌弃个不停，手里却抽出鹅毛墨水笔在废羊皮纸角一笔一画列好进位算式，耐着性子教八岁的少年核对账目；爱德乖巧点头连声道谢，哄得小法师耳尖微红、满意地翘起了嘴角。（妮丝好感 +1）'
+  })
+
+  EVENTS.push({
+    id: 'isna_aurora_herbs_quiet',
+    mode: 'result',
+    scope: 'world',
+    priority: 2,
+    when: ({ world, phase }) =>
+      Boolean(world.flags?.arrived_oakhaven) &&
+      !world.flags?.isna_aurora_herbs_done &&
+      Boolean(world.npcs?.isna?.flags?.isnaMudSealCleared) &&
+      !world.ruinState?.current &&
+      !isEileenFugitive(world) &&
+      noPendingQueueEvent(world) &&
+      phase.id === 'night' &&
+      world.playerLocation === 'inn' &&
+      groupCompanionReady(world, 'isna', 'inn') &&
+      groupCompanionReady(world, 'aurora', 'inn'),
+    effects: [
+      { target: 'world', worldFlags: { isna_aurora_herbs_done: true } },
+      { target: 'isna', add: { affection: 2 } },
+      { target: 'aurora', add: { affection: 2 } }
+    ],
+    text: '夜深露重，刚除掉血契不久的伊丝娜独自靠在旅店楼梯口出神，赤红猫耳听到窗外夜风仍有些紧绷。奥萝拉轻步走来，将一盏兑了蜂蜜的温热甘菊安神药茶放到她手边，一句多余的旧伤追问也没有，只温声笑道：“今晚风凉，喝完早些歇着，门闩我已经替你检查过了。”伊丝娜捧着温热的陶杯愣了半息，收起平日促狭的坏笑，耳廓微垂低声道了句谢。（伊丝娜、奥萝拉好感各 +2）'
+  })
+
+  EVENTS.push({
+    id: 'nise_isna_alley_banter',
+    mode: 'result',
+    scope: 'world',
+    priority: 2,
+    when: ({ world, phase }) =>
+      Boolean(world.flags?.arrived_oakhaven) &&
+      !world.flags?.nise_isna_banter_done &&
+      Boolean(world.npcs?.nise?.flags?.casino_debt_frozen || world.npcs?.nise?.flags?.nise_gamble_immune) &&
+      !world.ruinState?.current &&
+      !isEileenFugitive(world) &&
+      noPendingQueueEvent(world) &&
+      ['morning', 'afternoon'].includes(phase.id) &&
+      world.playerLocation === 'town' &&
+      groupCompanionReady(world, 'nise', 'town') &&
+      groupCompanionReady(world, 'isna', 'town'),
+    effects: [
+      { target: 'world', worldFlags: { nise_isna_banter_done: true } },
+      { target: 'nise', add: { affection: 2 } },
+      { target: 'isna', add: { affection: 2 } }
+    ],
+    text: '白昼的繁华商业街上，外出逛摊的妮丝与伊丝娜恰好在杂货摊前碰了头。伊丝娜抱臂倚在石柱旁，笑眯眯地点破摊主秤杆上的小手脚，顺口打趣身边的小法师如今总算不光信纸面算术了；妮丝脸颊微热地回呛两句“本小姐早看出来了”，转身却自掏零钱买下一包椒盐风干肉干，不由分说塞进伊丝娜的大风衣口袋里，两人一路拌着嘴并肩走过街角。（妮丝、伊丝娜好感各 +2）'
+  })
+
+  EVENTS.push({
+    id: 'gulan_nise_sword_and_staff',
+    mode: 'result',
+    scope: 'world',
+    priority: 2,
+    when: ({ world, phase }) =>
+      Boolean(world.flags?.arrived_oakhaven) &&
+      !world.flags?.gulan_nise_drill_done &&
+      !world.ruinState?.current &&
+      !isEileenFugitive(world) &&
+      noPendingQueueEvent(world) &&
+      dayAt(world) >= arrivedDayOf(world) + 6 &&
+      ['morning', 'afternoon'].includes(phase.id) &&
+      ['training_grounds', 'inn'].includes(world.playerLocation) &&
+      groupCompanionReady(world, 'gulan', world.playerLocation) &&
+      groupCompanionReady(world, 'nise', world.playerLocation),
+    effects: [
+      { target: 'world', worldFlags: { gulan_nise_drill_done: true } },
+      { target: 'gulan', add: { affection: 2 } },
+      { target: 'nise', add: { affection: 2 } }
+    ],
+    text: ({ world }) => world.playerLocation === 'training_grounds'
+      ? '露天演武场上，古兰难得把妮丝叫到场边，持未出鞘的双手重剑演示前卫侧移让出射界的半步空当，要求她在剑脊横摆的刹那同步衔接短杖风刃节拍。妮丝收起平日顶嘴的小脾气，认真默算步点配合走位，几轮下来呼吸微喘却配合得严丝合缝；古兰略微颔首给出一句“尚可”，妮丝立刻眼睛发亮地在羊皮笔记上飞快记下站位心得。（古兰、妮丝好感各 +2）'
+      : '趁着白昼休整空当，古兰将妮丝叫到旅店后院马厩旁的空地上，不激发实弹火球以免惊扰车马，只持重剑演示前卫横架掩护与后排短杖咏唱换气的衔接步点。妮丝难得没有嫌枯燥顶嘴，握着红晶短法杖一遍遍校准侧移距离，直到踏准古兰收剑让位的节拍；听见养母淡声夸了一句“步子稳多了”，少女系着白发带的双马尾都跟着轻快晃了晃。（古兰、妮丝好感各 +2）'
+  })
+
+  EVENTS.push({
+    id: 'gulan_eileen_post_purge_respect',
+    mode: 'result',
+    scope: 'world',
+    priority: 2,
+    when: ({ world, phase }) =>
+      Boolean(world.flags?.arrived_oakhaven && world.flags?.baron_purged) &&
+      !world.flags?.gulan_eileen_respect_done &&
+      !world.ruinState?.current &&
+      noPendingQueueEvent(world) &&
+      ['morning', 'afternoon'].includes(phase.id) &&
+      world.playerLocation === 'manor' &&
+      groupCompanionReady(world, 'eileen', 'manor') &&
+      groupCompanionReady(world, 'gulan') &&
+      ['manor', 'inn', 'town', 'training_grounds'].includes(world.npcs.gulan.location),
+    effects: ({ world }) => [
+      { target: 'world', worldFlags: { gulan_eileen_respect_done: true } },
+      { target: 'gulan', move: world.playerLocation, forceMove: true, add: { affection: 2 } },
+      { target: 'eileen', add: { affection: 2 } }
+    ],
+    text: '平叛善后间隙，古兰与你在领主山庄前庭同正在核封卷宗的艾琳照面。这位素来眼高于顶的兰开斯特名门千金放下手中公文，郑重起身向背负重剑的半龙女宗师行了一记平辈武勋礼：“此番边陲涉险，本使方知王都校场之外何为真正定鼎战局的宗师气度——兰开斯特欠阁下一份敬意。”古兰神色沉静地按剑颔首回礼，赞许她在荒野绝境中亦未失剑士骨气，一冷一傲两道身影间自此多出几分强者相惜的默契。（古兰、艾琳好感各 +2）'
+  })
+
+  EVENTS.push({
+    id: 'alice_shop_girls_tea',
+    mode: 'result',
+    scope: 'world',
+    priority: 2,
+    when: ({ world, phase }) =>
+      Boolean(world.flags?.arrived_oakhaven && world.flags?.alice_rescued) &&
+      !world.flags?.ed_revealed &&
+      !world.flags?.alice_girls_tea_done &&
+      !world.ruinState?.current &&
+      !isEileenFugitive(world) &&
+      noPendingQueueEvent(world) &&
+      ['morning', 'afternoon'].includes(phase.id) &&
+      world.playerLocation === 'town' &&
+      (groupCompanionReady(world, 'nise', 'town') || groupCompanionReady(world, 'aurora', 'town')),
+    effects: ({ world }) => {
+      const niseHere = groupCompanionReady(world, 'nise', 'town')
+      const auroraHere = groupCompanionReady(world, 'aurora', 'town')
+      const list = [{ target: 'world', worldFlags: { alice_girls_tea_done: true } }]
+      if (niseHere) list.push({ target: 'nise', add: { affection: 2 } })
+      if (auroraHere) list.push({ target: 'aurora', add: { affection: 2 } })
+      return list
+    },
+    text: ({ world }) => {
+      const niseHere = groupCompanionReady(world, 'nise', 'town')
+      const auroraHere = groupCompanionReady(world, 'aurora', 'town')
+      if (niseHere && auroraHere) {
+        return '路过商业街重整开张的银月珠宝铺时，恰好碰见同在街区采买闲逛的妮丝与奥萝拉。年轻女东家爱丽丝一眼认出众人，笑盈盈将你们迎进清静后堂奉上热花茶，还取出麂皮软布与家传银制微雕刀，细心替奥萝拉拧紧金丝圆框眼镜架的微松铰链，又帮妮丝擦亮短法杖顶端的红晶石镶爪，温言感谢大家平日对幼弟爱德的照拂。（妮丝、奥萝拉好感各 +2）'
+      }
+      if (niseHere) {
+        return '路过商业街重整开张的银月珠宝铺时，恰好碰见在街面闲逛的妮丝。年轻女东家爱丽丝笑盈盈将你们迎进清静后堂奉上热花茶与点心，取出麂皮软布与银制微雕工具，免费替妮丝检查加固了短法杖顶端的红晶石镶爪，温言感谢她平日教爱德识字算账；妮丝被夸得脸颊微红，端着茶盏摆出可靠前辈架子连声说小事一桩。（妮丝好感 +2）'
+      }
+      return '路过商业街重整开张的银月珠宝铺时，恰好碰见在街区采买的奥萝拉。年轻女东家爱丽丝热情将你们迎进清静后堂奉上热花茶，取出麂皮软布与细巧工具，细心替奥萝拉擦亮并调紧了金丝圆框眼镜架的铰链，又将擦拭一新的粗铜晨曦圣徽交还她掌心，温声感谢小队对幼弟爱德的收留照看。（奥萝拉好感 +2）'
+    }
+  })
+
+  // 统一保护：所有允许取消重弹的互动在玩家主动 cancel 后，同一游戏日内不再原地重弹
+  for (const ev of EVENTS) {
+    if (ev.retryOnCancel === true && typeof ev.when === 'function') {
+      const rawWhen = ev.when
+      ev.when = ctx => notCancelledToday(ctx.world, ev.id, ev.scope === 'world' ? null : ctx.npc?.id) && rawWhen(ctx)
+    }
+  }
 
   function makeNpc(cfg) {
     const hasStage = cfg.hasStage !== false
@@ -4788,8 +5497,9 @@
     SCHEMA_VERSION, DAY, WEEKDAYS, weekdayOf, isWeekendDay, weekdayLabel,
     PHASES, LOCATIONS, TOWN_LOCATIONS, STAGES, AFFECTION_TIERS, ITEM_CATALOG,
     ACTIONS, NODES, EVENTS, ROSTER, buildInitialWorld,
-    isEileenFugitive, hasEileenSignal, eileenEscortOpen, churchAudience, canTakeWeeklyRuin, getChurchWeeklyRuin,
+    isEileenFugitive, hasEileenSignal, eileenEscortOpen, availableGulan, churchAudience, canTakeWeeklyRuin, getChurchWeeklyRuin, ceciliaReliefRuinCleared, notCancelledToday,
     WORK_LIMITS, WORK_TERMS, workStart, paidWorkSettledToday, workCooldownWait, recentGuildStarts, completedWorkFlags,
+    SELL_TIERS, SELL_LIMITS, sellPriceOf, EARN_TIERS, EARN_LIMITS, isEdDarklineActive,
     DRAGON_TRUE_FORM_SPEC, buildDragonRevealText
   })
 

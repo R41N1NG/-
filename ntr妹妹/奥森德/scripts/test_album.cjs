@@ -75,20 +75,24 @@ test('a selected image removed by reply rollback falls back to an owned portrait
  sb._ctxObj.chat[2].mes='<status_bar><time elapsed="0"/></status_bar>';await sb.OKH_APP.onMessage(2);assert.equal(sb.OKH_APP_ALBUM.portrait(sb.OKH_APP.world(),'gulan',sb.OKH_APP.W.presentation().portraits).id,'base');
  const before=JSON.stringify(sb.OKH_APP.W.presentation());sb.replaceVariables=()=>false;await assert.rejects(sb.OKH_APP.setDefaultPortrait('gulan','base'));assert.equal(JSON.stringify(sb.OKH_APP.W.presentation()),before);
 });
-test('mystery_orb_merchant triggers on first town visit, forces player alone, auto-resolves within 2 turns and unlocks orb system',async()=>{
+test('mystery_orb_merchant staggers after ed_arrive_oakhaven, forces player alone, auto-resolves within 2 turns and unlocks orb system',async()=>{
  const sb=sandbox();sb._ctxObj.chat=[{is_user:false,mes:'<status_bar><time elapsed="0"/></status_bar>'}];await sb.OKH_APP.init();await sb.OKH_APP.onMessage(0);
- sb._ctxObj.chat.push({is_user:true,mes:'救下爱德并进镇逛逛'},{is_user:false,mes:'<status_bar><time elapsed="10"/><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="town"/></status_bar>'});
+ sb._ctxObj.chat.push({is_user:true,mes:'救下爱德并进镇交接'},{is_user:false,mes:'<status_bar><time elapsed="10"/><prologue_step flag="ed_joined"/><prologue_step flag="arrived_oakhaven"/><move to="town"/></status_bar>'});
  await sb.OKH_APP.onMessage(2);
- let w=sb.OKH_APP.world();const goldBefore=w.playerState.gold;
  const orbKey=JSON.stringify(['event','mystery_orb_merchant',null]);
+ assert.equal(sb.OKH_APP.world().bg.eventStates[orbKey],undefined,'Does not collide on the same turn as pending ed_arrive_oakhaven');
+ await sb.OKH_APP.beforeGeneration();
+ sb._ctxObj.chat.push({is_user:true,mes:'交接完爱德后在镇上逛逛'},{is_user:false,mes:'<status_bar><time elapsed="10"/></status_bar>'});
+ await sb.OKH_APP.onMessage(4);
+ let w=sb.OKH_APP.world();const goldBefore=w.playerState.gold;
  assert.equal(w.bg.eventStates[orbKey]?.status,'pending');
  assert(sb.OKH_APP_ADAPTER.buildLedger(w).includes('同地点：无（当前强制落单，神秘人正在搭话）'));
  assert(!sb.OKH_APP.HUD.buildHudHtml(w).includes('data-okh-tab="album"'));
  sb._ctxObj.chat.push({is_user:true,mes:'这是什么？'},{is_user:false,mes:'<status_bar><time elapsed="5"/></status_bar>'});
- await sb.OKH_APP.onMessage(4);w=sb.OKH_APP.world();
+ await sb.OKH_APP.onMessage(6);w=sb.OKH_APP.world();
  assert.equal(w.bg.eventStates[orbKey]?.status,'pending');assert.equal(w.flags.orb_merchant_turns,1);
  sb._ctxObj.chat.push({is_user:true,mes:'真的有用吗？'},{is_user:false,mes:'<status_bar><time elapsed="5"/></status_bar>'});
- await sb.OKH_APP.onMessage(6);w=sb.OKH_APP.world();
+ await sb.OKH_APP.onMessage(8);w=sb.OKH_APP.world();
  assert.equal(w.bg.eventStates[orbKey]?.status,'resolved');
  assert.equal(w.flags.crystal_orb_unlocked,true);
  assert.equal(w.playerState.gold,goldBefore-1);

@@ -81,10 +81,11 @@ test('high-risk work requires 24 hours and a qualified companion', () => {
 
 test('arrival and fallback time cannot provide work hours', async () => {
   const { world, advance, DAY, sandbox } = fixture('wilds', false);
-  const arrives = '<prologue_step flag="arrived_oakhaven"/><move to="town"/>';
+  const arrives = '<milestone flag="ed_joined"/><milestone flag="arrived_oakhaven"/><move to="town"/>';
   const reached = advance(world, DAY(4, 14), arrives + work('guild_normal'));
   assert.equal(reached.flags.arrived_oakhaven, true);
-  assert.equal(reached.playerState.gold, 30);
+  // 初始 30 金 + 抵镇托孤交接 10 金 = 40 金；不得把抵镇耗时计入 guild_normal 工钱
+  assert.equal(reached.playerState.gold, 40);
   const app = sandbox.OKH_APP;
   await app.init();
   const save = app.world();
@@ -99,9 +100,11 @@ test('arrival and fallback time cannot provide work hours', async () => {
   await app.save(save, { debug: true });
   await app.step(0, { text: '<status_bar></status_bar>', msgId: 'seed' });
   sandbox._ctxObj.chat = [{ is_user: true, mes: '完成送药' }, { is_user: false, mes: '<status_bar><time elapsed="0"/><event_resolve id="ed_intercept_job_4" outcome="accept_direct"/></status_bar>' }];
-  await assert.rejects(app.onMessage(1), /条件不满足该事件选项/);
-  assert.equal(app.world().playerState.gold, 30);
-  assert.equal(app.world().timeMin, DAY(4, 8));
+  const res = await app.onMessage(1);
+  assert.equal(res.advanced, true, 'Lenient onMessage commits fallback clock instead of crashing the whole floor');
+  assert.equal(app.world().playerState.gold, 30, 'Fallback clock minutes must NOT satisfy urgent work duration');
+  assert.equal(app.world().timeMin, DAY(4, 9));
+  assert(res.diagnostics.some(msg => msg.includes('容错跳过')), 'Diagnostic records skipped invalid resolution');
 });
 
 test('Ed urgent work needs its own full window and uses the shared paid-day slot', () => {
@@ -115,4 +118,21 @@ test('Ed urgent work needs its own full window and uses the shared paid-day slot
   const done = advance(ready, DAY(4, 9), event);
   assert.equal(done.playerState.gold, 38);
   assert.equal(advance(done, DAY(4, 15), work('odd')).playerState.gold, 38);
+});
+
+test('multi-turn roleplay accumulates real non-fallback work hours across floors', () => {
+  const { world, advance, DAY } = fixture('town');
+  let state = world;
+  // 15 short 30-min turns = 450 min (< 480 min) -> still too early for 8h guild_normal
+  for (let i = 1; i <= 15; i++) {
+    state = advance(state, DAY(4, 6) + i * 30, '', 'rp-' + i);
+  }
+  assert.equal(state.flags.workCreditMin, 450);
+  const early = advance(state, DAY(4, 6) + 470, work('guild_normal'), 'rp-early');
+  assert.equal(early.playerState.gold, 30, '470 accumulated min is still < 480 min');
+  // One more 30-min turn reaches 480 min -> final turn with short elapsed settles guild_normal cleanly
+  const settled = advance(state, DAY(4, 6) + 480, work('guild_normal'), 'rp-done');
+  assert.equal(settled.playerState.gold, 58, 'Multi-turn 480 min settles +28g guild_normal');
+  assert.equal(settled.playerState.guild_merit, 10, 'Multi-turn guild_normal awards +10 merit');
+  assert.equal(settled.flags.workCreditMin, 0, 'Completed work resets workCreditMin to 0');
 });

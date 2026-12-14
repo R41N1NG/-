@@ -1,8 +1,8 @@
 /**
  * @module okh_app_hook
- * @updated 2026-11-28 12:08
+ * @updated 2026-12-15 01:12
  * @status active
- * @reason 调用时绑定聊天、生成失败清理、递增取消版本、回滚窗口校验与原子替换回复
+ * @reason 剧情同步校准 applySyncCalibration 新增按需清除伤病/负面状态（clear_conditions）与公会功绩同步（merit_sync），零新增 LLM 标签
  */
 (function (root) {
   'use strict';
@@ -13,8 +13,84 @@
   if (!u || !CFG || !W || !A || !P || !GPT || !WB || !ALBUM || !ECHO) throw Error('hook 依赖缺失');
   const RHYTHM = { everyMessages: 3, minutesPerTick: 60, useAITime: true };
   let options = {}, work = Promise.resolve(), activeGeneration = null, seq = 0, last = null;
-  const controllers = new Map(), listeners = [];
+  const controllers = new Map(), listeners = [], queuedCapsules = new Map();
   function configure(next = {}) { options = { ...options, ...next }; controllers.clear(); }
+  function _notifyCapsules() {
+    try { root.OKH_APP_HUD?.syncCapsuleBar?.(); } catch (_) {}
+  }
+  function listCapsules(session) {
+    try {
+      const sid = (session || W.session()).id;
+      return (queuedCapsules.get(sid) || []).map(c => ({ ...c }));
+    } catch (_) { return []; }
+  }
+  function queueCapsule(capsule, session) {
+    if (!capsule || typeof capsule !== 'object') return false;
+    let sid;
+    try { sid = (session || W.session()).id; } catch (_) { return false; }
+    const list = (queuedCapsules.get(sid) || []).filter(item =>
+      capsule.type === 'event_resolve'
+        ? !(item.type === 'event_resolve' && item.eventId === capsule.eventId)
+        : !(item.type === 'bond' && item.npc === capsule.npc && item.kind === capsule.kind)
+    );
+    list.push({ ...capsule });
+    queuedCapsules.set(sid, list.slice(-4));
+    _notifyCapsules();
+    return true;
+  }
+  function removeCapsule(index, session) {
+    try {
+      const sid = (session || W.session()).id;
+      const list = queuedCapsules.get(sid) || [];
+      if (!Number.isInteger(index) || index < 0 || index >= list.length) return false;
+      list.splice(index, 1);
+      if (list.length) queuedCapsules.set(sid, list); else queuedCapsules.delete(sid);
+      _notifyCapsules();
+      return true;
+    } catch (_) { return false; }
+  }
+  function clearCapsules(session) {
+    try { queuedCapsules.delete((session || W.session()).id); } catch (_) {}
+    _notifyCapsules();
+  }
+  function takeCapsules(s, world) {
+    const raw = queuedCapsules.get(s.id) || [];
+    queuedCapsules.delete(s.id);
+    _notifyCapsules();
+    return raw.filter(c => {
+      if (c.type === 'event_resolve') {
+        const key = JSON.stringify(['event', c.eventId, c.npcId ?? null]);
+        return world.bg?.eventStates?.[key]?.status === 'pending';
+      }
+      if (c.type === 'bond') {
+        const npc = world.npcs?.[c.npc];
+        return Boolean(npc && npc.monitored === true && npc.alive !== false);
+      }
+      return false;
+    });
+  }
+  function mergeCapsules(front, world, capsules) {
+    if (!Array.isArray(capsules) || !capsules.length) return;
+    const defs = CFG.EVENTS || [];
+    for (const c of capsules) {
+      if (c.type === 'event_resolve') {
+        const key = JSON.stringify(['event', c.eventId, c.npcId ?? null]);
+        if (world.bg?.eventStates?.[key]?.status !== 'pending') continue;
+        const def = defs.find(e => e.id === c.eventId);
+        const list = (front.resolveEvents ||= []);
+        const idx = list.findIndex(item => item && item.eventId === c.eventId);
+        const validExisting = idx >= 0 && def &&
+          (u.own(def.outcomes || {}, list[idx].outcome) || (list[idx].outcome === 'cancel' && def.allowCancel === true));
+        if (!validExisting) {
+          const entry = { eventId: c.eventId, npcId: c.npcId ?? null, outcome: c.outcome };
+          if (idx >= 0) list[idx] = entry; else list.push(entry);
+        }
+      } else if (c.type === 'bond') {
+        const list = (front.bonds ||= []);
+        if (!list.some(b => b && b.npc === c.npc && b.kind === c.kind)) list.push({ npc: c.npc, kind: c.kind });
+      }
+    }
+  }
   function serial(fn) { const result = work.then(fn); work = result.catch(() => {}); return result; }
   function serialSession(fn, requested) {
     let s;
@@ -101,20 +177,22 @@
   function clockPlan(world, parsed, explicitMinutes, countMessage, initial) {
     u.check(Number.isSafeInteger(RHYTHM.everyMessages) && RHYTHM.everyMessages > 0 &&
       Number.isSafeInteger(RHYTHM.minutesPerTick) && RHYTHM.minutesPerTick > 0, '时间保底参数非法');
-    const old = world.bg.clockState || { count: 0, creditedMin: 0 };
+    const old = world.bg.clockState || { count: 0, creditedMin: 0, totalReplies: 0 };
     let count = old.count, creditedMin = old.creditedMin;
+    // 兼容旧存档无 totalReplies 字段时按 0 兜底
+    let totalReplies = Number.isSafeInteger(old.totalReplies) && old.totalReplies >= 0 ? old.totalReplies : 0;
     let elapsed = explicitMinutes ?? (RHYTHM.useAITime ? parsed.elapsed : null) ?? 0;
     u.check(u.minute(elapsed), '推进分钟必须为非负整数');
     if (initial) elapsed = 0;
     const workUntilMin = world.timeMin + elapsed;
     if (countMessage && !initial) {
-      count++; creditedMin += elapsed;
+      count++; creditedMin += elapsed; totalReplies++;
       if (count >= RHYTHM.everyMessages) {
         elapsed += Math.max(0, RHYTHM.minutesPerTick - creditedMin);
         count = 0; creditedMin = 0;
       }
     }
-    return { toMin: world.timeMin + elapsed, workUntilMin, clockState: { count, creditedMin } };
+    return { toMin: world.timeMin + elapsed, workUntilMin, clockState: { count, creditedMin, totalReplies } };
   }
   async function restoreRecord(s, id) {
     const envelope = W.readEnvelope(s), record = envelope.history.find(h => h.id === id);
@@ -133,11 +211,12 @@
       };
     }
     try {
-      const parsed = P.parseStatusBar(text);
+      const tolerant = Boolean(opts.allowFallback);
+      const parsed = P.parseStatusBar(text, { tolerant });
       const plan = clockPlan(world, parsed, minutes, opts.countMessage === true, opts.initial === true);
       const front = P.buildFront(text, plan.toMin, world,
-        { token: id, config: CFG.buildConfig(), locations: CFG.LOCATIONS, canMove: CFG.canMove });
-      const diagnostics = [...parsed.diagnostics, ...front.diagnostics];
+        { token: id, config: CFG.buildConfig(), locations: CFG.LOCATIONS, canMove: CFG.canMove, tolerant });
+      const diagnostics = [...new Set([...parsed.diagnostics, ...front.diagnostics])];
       if (opts.frontOverride) {
         if (!u.own(opts.frontOverride, 'interactingIds')) front.interactingIds = world.interactingIds || [];
         Object.assign(front, u.clone(opts.frontOverride));
@@ -148,7 +227,13 @@
       front.workUntilMin = plan.workUntilMin;
       front.timeCheck = timeCheck;
       front.clearLocalDigest = true;
-      const during = new Set([...(world.interactingIds || []), ...P.parseInteract(text).filter(n => u.own(world.npcs, n))]);
+      if (tolerant) front.lenientResolve = true;
+      mergeCapsules(front, world, opts.capsules);
+      const during = new Set([
+        ...(world.interactingIds || []),
+        ...(front.interactingIds || []).filter(n => u.own(world.npcs, n)),
+        ...P.parseInteract(text, { tolerant }).filter(n => u.own(world.npcs, n))
+      ]);
       return {
         command: { id, revision, toMin: plan.toMin, interactingIds: [...during], front, chatIndex: opts.chatIndex ?? null },
         diagnostics,
@@ -163,7 +248,8 @@
       };
       const plan = clockPlan(world, parsed, minutes, opts.countMessage === true, opts.initial === true);
       const timeCheck = P.compareEnd(parsed, plan.toMin);
-      const front = { interactingIds: [], clockState: plan.clockState, timeCheck, clearLocalDigest: true };
+      const front = { interactingIds: [], clockState: plan.clockState, timeCheck, clearLocalDigest: true, lenientResolve: true };
+      mergeCapsules(front, world, opts.capsules);
       return {
         command: { id, revision, toMin: plan.toMin, interactingIds: [...(world.interactingIds || [])], front, chatIndex: opts.chatIndex ?? null },
         diagnostics: parsed.diagnostics,
@@ -211,7 +297,27 @@
       if (!Array.isArray(deliveredIds)) deliveredIds = [orbKey];
       else if (!deliveredIds.includes(orbKey)) deliveredIds = [...deliveredIds, orbKey];
     }
-    const result = await controller(s).finishReply(command, generationId, replacement, deliveredIds);
+    let result;
+    try {
+      result = await controller(s).finishReply(command, generationId, replacement, deliveredIds);
+    } catch (advanceError) {
+      if (!opts.allowFallback) throw advanceError;
+      diagnostics.push('状态结算异常，已剥离冲突标签并按基础时钟安全提交：' + advanceError.message);
+      const safeCommand = {
+        ...command,
+        front: {
+          interactingIds: [...(world.interactingIds || [])],
+          clockState: command.front?.clockState,
+          timeCheck: command.front?.timeCheck,
+          clearLocalDigest: true,
+          lenientResolve: true
+        }
+      };
+      result = await controller(s).finishReply(safeCommand, generationId, replacement, deliveredIds);
+    }
+    if (Array.isArray(result.report?.diagnostics) && result.report.diagnostics.length) {
+      diagnostics.push(...result.report.diagnostics);
+    }
     const published = await publish(s);
     last = { advanced: true, from: world.timeMin, to: result.state.timeMin, front: command.front,
       actions: result.report.actions, released: result.report.released,
@@ -273,7 +379,26 @@
       const echo = echoReply(chat, i, state);
       built.command.echoReplay = echo.command;
       echoNeedsRetry = i === through && echo.retry;
-      const result = GPT.advance(state, built.command, CFG.buildConfig());
+      let result;
+      try {
+        result = GPT.advance(state, built.command, CFG.buildConfig());
+      } catch (advanceError) {
+        built.diagnostics.push('回放状态结算异常，已按基础时钟降级提交：' + advanceError.message);
+        const safeCmd = {
+          ...built.command,
+          front: {
+            interactingIds: [...(state.interactingIds || [])],
+            clockState: built.command.front?.clockState,
+            timeCheck: built.command.front?.timeCheck,
+            clearLocalDigest: true,
+            lenientResolve: true
+          }
+        };
+        result = GPT.advance(state, safeCmd, CFG.buildConfig());
+      }
+      if (Array.isArray(result.report?.diagnostics) && result.report.diagnostics.length) {
+        built.diagnostics.push(...result.report.diagnostics);
+      }
       adventure = result.report.adventure ?? null;
       const record = { id, revision, chatIndex: i, before: state };
       const proof = built.revealDeliveryId && revealProofs.get(id);
@@ -373,9 +498,16 @@
       const fallbackEntries = await WB.sync(s, promptWorld);
       const id = opts.generationId || 'gen:' + s.id + ':' + Date.now() + ':' + (++seq);
       const { batch, prepared } = await preparePromptBatch(s, id, preparationWorld);
-      const generation = { id, session: s, ...resolveTargetWindow(chat, opts.replaceIndex), prepared };
+      const capsules = takeCapsules(s, promptWorld);
+      const generation = { id, session: s, ...resolveTargetWindow(chat, opts.replaceIndex), prepared, capsules };
       activeGeneration = generation;
       try {
+        const capsulePrompt = capsules.length
+          ? '【玩家已点选操作】\n' + capsules.map(c => c.type === 'event_resolve'
+              ? '- 待决选项：id="' + c.eventId + '"' + (c.npcId ? ' npc="' + c.npcId + '"' : '') + ' outcome="' + c.outcome + '"（' + (c.text || c.outcome) + '），请据此展开并在本轮 <status_bar> 申报对应 <event_resolve />。'
+              : '- 日常互动：npc="' + c.npc + '" kind="' + c.kind + '"（' + (c.text || c.kind) + '），请据此展开并在本轮 <status_bar> 申报对应 <bond />。'
+            ).join('\n')
+          : '';
         const reveal = WB.pendingReveal(promptWorld, batch.ids);
         const confirmReveal = reveal ? '【揭晓回执】在 <content> 正文中明确写出爱德（或艾德）显露真身或他的古龙身份。' +
           '正文已写出这次揭晓时，在本轮 <status_bar> 中附上 <reveal_delivered id="' + reveal.definitionId + '" />。' : '';
@@ -404,7 +536,7 @@
           ? '【近期已完成的整备与行动】\n' + digest.map(item => '- ' + item).join('\n') +
             '\n以上为玩家发话前已由后台结算的既成事实，仅需在当前场景与人物状态上自然承接（一两句带过时间或余韵即可），不得逐条复述流水账，不得补写主角未说出的台词，也不得重复扣费或重复推进时间。'
           : '';
-        const text = [A.buildLedger(promptWorld), digestPrompt, resultPrompt, ...fallbackEntries.map(entry => entry.content), batch.text, confirmReveal, echoInjection]
+        const text = [A.buildLedger(promptWorld), capsulePrompt, digestPrompt, resultPrompt, ...fallbackEntries.map(entry => entry.content), batch.text, confirmReveal, echoInjection]
           .filter(Boolean).join('\n\n');
         await inject(text, s);
         return { ...batch, generationId: id, text };
@@ -433,6 +565,7 @@
       const result = await runStep(undefined, { session: s, msgId: replyId(s, target),
         revision: revisionFor(chat, target), text: chat[target].mes || '', chatIndex: target,
         countMessage: true, initial: target === 0, allowFallback: true,
+        capsules: generation?.capsules,
         generationId: generation?.prepared ? generation.id : undefined });
 
       if (generation) {
@@ -554,9 +687,266 @@
       return state
     }, session)
   }
+  const CALIB_FEMALE_IDS = new Set(['gulan', 'isna', 'nise', 'aurora', 'eileen', 'cecilia']);
+  function applySyncCalibration(spec, session) {
+    u.check(spec && typeof spec === 'object' && typeof spec.kind === 'string', '同步校准参数无效');
+    return applyLocal(draft => {
+      const cfg = CFG.buildConfig();
+      const effectsMod = root.OKHBackgroundModules.effects({ utils: u });
+      if (spec.kind === 'encounter') {
+        const npcId = String(spec.npc || '').trim();
+        const npc = draft.npcs?.[npcId];
+        u.check(CALIB_FEMALE_IDS.has(npcId) && (npcId !== 'cecilia' || Boolean(draft.flags?.arrived_oakhaven)) &&
+          npc?.monitored === true && npc.alive !== false, '当前角色不可补录亲密记录');
+        const penetrative = spec.penetrative !== false;
+        const internal = Boolean(spec.internal && penetrative);
+        const rawPos = String(spec.position || '').trim().replace(/[<>\u0000-\u001f\u007f]/gu, '').slice(0, 24);
+        const rawVol = spec.volumeMl !== undefined && spec.volumeMl !== '' ? Number(spec.volumeMl) : NaN;
+        const volumeMl = internal && Number.isFinite(rawVol) && rawVol > 0 && rawVol <= 999 ? Number(rawVol.toFixed(1)) : undefined;
+        const parts = penetrative ? ['chest', 'hips'] : ['hands'];
+        draft.playerState ||= {};
+        const records = (draft.playerState.dossierRecords ||= []);
+        records.push({
+          type: 'encounter',
+          npc: npcId,
+          parts,
+          ...(rawPos ? { position: rawPos } : {}),
+          penetrative,
+          ...(internal ? { internal: true } : {}),
+          ...(volumeMl !== undefined ? { volumeMl } : {}),
+          at: draft.timeMin,
+          location: draft.playerLocation,
+          byPlayer: true
+        });
+        if (npcId === 'nise') {
+          const day = Math.floor((draft.timeMin ?? 0) / 1440) + 1;
+          npc.flags ||= {};
+          npc.flags.lastInteractDay = Math.max(npc.flags.lastInteractDay ?? 1, day);
+        }
+        const label = `${npc.name}${penetrative ? '（已破处' + (rawPos ? '·' + rawPos : '') + '）' : '（轻度亲密）'}`;
+        return { message: `已补录与${label}的亲密档案记录`, digest: `【剧情校准】玩家已与${label}发生亲密关系并登记档案` };
+      }
+      if (spec.kind === 'location') {
+        const to = String(spec.to || '').trim();
+        u.check(CFG.canMove(draft, to, null), '当前阶段无法同步至该地点');
+        draft.playerLocation = to;
+        const moved = [];
+        if (spec.bringParty === true) {
+          for (const id of ['gulan', 'isna', 'nise', 'aurora', 'eileen', 'ed']) {
+            const npc = draft.npcs?.[id];
+            if (!npc || npc.monitored !== true || npc.alive === false || (npc.stage ?? 0) >= 3) continue;
+            const f = npc.flags || {};
+            if (f.captured_orc || f.captured_manor || f.eileen_captured || f.gulan_departed || f.nise_fled_casino || f.eileen_returned_capital || f.aurora_purged_with_baron) continue;
+            if (id === 'aurora' && f.manor_service_active && !f.aurora_left_manor && !draft.flags?.baron_purged && to !== 'manor') continue;
+            if (CFG.canMove(draft, to, npc)) {
+              npc.location = to;
+              moved.push(npc.name);
+            }
+          }
+        }
+        CFG.syncWorld(draft, {});
+        const locLabel = CFG.LOCATIONS[to] || to;
+        return {
+          message: `当前位置已同步至「${locLabel}」${moved.length ? `（同行同步：${moved.join('、')}）` : ''}`,
+          digest: `【剧情校准】当前所在地点已对齐为「${locLabel}」`
+        };
+      }
+      if (spec.kind === 'clear_casino') {
+        const nise = draft.npcs?.nise;
+        const exposed = Boolean(nise && nise.alive !== false && (nise.stage ?? 0) < 3 &&
+          (nise.flags?.nise_debt_known || (nise.stage ?? 0) >= 1) &&
+          ((nise.values?.gamble_debt ?? 0) > 0 || nise.flags?.nise_casino_busy_today) &&
+          !nise.flags?.casino_debt_frozen);
+        u.check(exposed, '当前不存在待核销的妮丝赌场债务危机');
+        const prevLoc = draft.playerLocation;
+        if (!['town', 'casino', 'inn'].includes(draft.playerLocation)) draft.playerLocation = 'inn';
+        const changes = CFG.resolveEconomy(draft, [{ op: 'clear_casino', npc: 'nise' }], { world: draft, phase: u.phaseAt(draft.timeMin, cfg) });
+        draft.playerLocation = prevLoc;
+        effectsMod.apply(draft, null, changes, { blockedIds: new Set() }, cfg);
+        CFG.syncWorld(draft, {});
+        return { message: '已核销妮丝赌场债务危机，赌债归零并停止赌场排班', digest: '【剧情校准】妮丝的赌场债务危机已在剧情中妥善了结' };
+      }
+      if (spec.kind === 'clear_aurora_manor') {
+        const aurora = draft.npcs?.aurora;
+        const active = Boolean(aurora && aurora.alive !== false && (aurora.stage ?? 0) < 3 &&
+          aurora.flags?.aurora_debt_disclosed && aurora.flags?.manor_service_active && !aurora.flags?.aurora_left_manor);
+        u.check(active, '当前不存在待解除的奥萝拉山庄任职状态');
+        effectsMod.apply(draft, null, [{
+          target: 'aurora',
+          ...(aurora.location === 'manor' ? { move: 'inn' } : {}),
+          npcFlags: { manor_service_active: false, aurora_left_manor: true },
+          tagsRemove: ['tag_aurora_manor_hush', 'tag_aurora_night_service', 'tag_aurora_resign_determined']
+        }], { blockedIds: new Set() }, cfg);
+        CFG.syncWorld(draft, {});
+        return { message: '已解除奥萝拉领主山庄任职状态并归队旅店', digest: '【剧情校准】奥萝拉已解除山庄女仆契约返回小队' };
+      }
+      if (spec.kind === 'clear_isna_crisis') {
+        const isna = draft.npcs?.isna;
+        const f = isna?.flags || {};
+        const exposed = Boolean(isna && isna.alive !== false && (isna.stage ?? 0) < 3 &&
+          (f.captured_orc || f.isna_camp_distress || ((isna.stage ?? 0) === 2 && f.isnaMudTruthKnown && !f.isnaMudSealCleared)));
+        u.check(exposed, '当前不存在待核销的伊丝娜受困或血契危机');
+        effectsMod.apply(draft, null, [{
+          target: 'isna',
+          ...(isna.location === 'wilds_camp' ? { move: 'inn', forceMove: true } : {}),
+          npcFlags: {
+            captured_orc: false,
+            isna_camp_distress: null,
+            isnaMudOutTonight: false,
+            ...((isna.stage ?? 0) >= 2 ? { isnaMudSealCleared: true } : {})
+          },
+          tagsRemove: ['orc_blood_seal', 'orc_spy_conflict']
+        }], { blockedIds: new Set() }, cfg);
+        CFG.syncWorld(draft, {});
+        return { message: '已核销伊丝娜受困/血契危机并同步归队', digest: '【剧情校准】伊丝娜的受困与血契危机已在剧情中解决' };
+      }
+      if (spec.kind === 'clear_cecilia_crisis') {
+        const cec = draft.npcs?.cecilia;
+        const f = cec?.flags || {};
+        const exposed = Boolean(cec && cec.alive !== false && (cec.stage ?? 0) < 3 && !draft.flags?.baron_purged &&
+          ((cec.values?.orphanage_funds ?? 50) <= 15 || (f.cecilia_quest_stage ?? 0) > 0 ||
+            f.cecilia_manor_go_stage1 || f.cecilia_manor_go_stage2 || f.cecilia_manor_go_stage3));
+        u.check(exposed, '当前不存在待核销的塞西莉亚孤儿院危机');
+        const curFunds = cec.values?.orphanage_funds ?? 0;
+        const boost = Math.max(0, 35 - curFunds);
+        effectsMod.apply(draft, null, [{
+          target: 'cecilia',
+          ...(boost > 0 ? { add: { orphanage_funds: boost } } : {}),
+          npcFlags: {
+            cecilia_funding_stabilized: true,
+            cecilia_quest_stage: 0,
+            ceciliaAppealDays: 0,
+            cecilia_manor_go_stage1: false,
+            cecilia_manor_go_stage2: false,
+            cecilia_manor_go_stage3: false
+          }
+        }], { blockedIds: new Set() }, cfg);
+        CFG.syncWorld(draft, {});
+        return { message: '已稳住塞西莉亚孤儿院生计，不再每晚扣空资金', digest: '【剧情校准】晨曦修道院孤儿院生计已在剧情中获得稳妥保障' };
+      }
+      if (spec.kind === 'ed_decline_join') {
+        u.check(Boolean(draft.flags?.ed_joined) && !draft.flags?.ed_revealed && !draft.flags?.ed_showdown_done,
+          '当前状态无需调整爱德入队状态');
+        effectsMod.apply(draft, null, [
+          {
+            target: 'world',
+            worldFlags: {
+              ed_declined: true,
+              ed_joined: false,
+              ed_custody_active: false,
+              ed_permanently_joined: false
+            }
+          },
+          {
+            target: 'ed',
+            monitored: false,
+            ...(draft.flags?.arrived_oakhaven ? { move: 'town', forceMove: true } : {}),
+            npcFlags: { ed_custody_active: false, ed_home_visiting: false }
+          }
+        ], { blockedIds: new Set() }, cfg);
+        const edDailyIds = new Set(['ed_arrive_oakhaven', 'ed_funeral_home', 'ed_uncle_betrayal_return', 'ed_guide_town', 'ed_watch_store', 'ed_investigate_truth']);
+        for (const st of Object.values(draft.bg?.eventStates || {})) {
+          if (st?.status === 'pending' && edDailyIds.has(st.definitionId)) st.status = 'cancelled';
+        }
+        for (const q of draft.bg?.queue || []) {
+          if (q?.status === 'pending' && edDailyIds.has(q.definitionId)) q.status = 'superseded';
+        }
+        CFG.syncWorld(draft, {});
+        return { message: '已将爱德移出随队列表，不再触发旅店告别与跟队日常', digest: '【剧情校准】爱德未收留入队，已移出小队随行名册' };
+      }
+      if (spec.kind === 'gold_sync') {
+        const raw = Number(spec.delta);
+        const delta = Number.isFinite(raw) ? Math.trunc(raw) : NaN;
+        // 2000 = 单次资金校准上限，足够覆盖多楼长线收益补账并防止误输极端天文数字
+        u.check(Number.isSafeInteger(delta) && delta !== 0 && Math.abs(delta) <= 2000, '请输入 -2000 至 +2000 之间的非零整数金币变动');
+        const curGold = Number.isSafeInteger(draft.playerState?.gold) ? draft.playerState.gold : 0;
+        const nextGold = Math.max(0, curGold + delta);
+        const actualDelta = nextGold - curGold;
+        if (actualDelta === 0) return { noChange: true, message: '当前持有金币已为 0，无需继续扣减' };
+        effectsMod.apply(draft, null, [{
+          target: 'world',
+          goldDelta: actualDelta,
+          ...(nextGold >= 5 && draft.flags?.inn_arrears ? { worldFlags: { inn_arrears: false } } : {})
+        }], { blockedIds: new Set() }, cfg);
+        CFG.syncWorld(draft, {});
+        const sign = actualDelta > 0 ? '+' : '';
+        return {
+          message: `账本资金已同步调整 ${sign}${actualDelta} 金（当前共 ${nextGold} 金）`,
+          digest: `【剧情校准】账本资金已同步调整 ${sign}${actualDelta} 金（当前持有 ${nextGold} 金）`
+        };
+      }
+      if (spec.kind === 'merit_sync') {
+        u.check(Boolean(draft.flags?.arrived_oakhaven), '尚未抵达奥克赫斯，暂未开启公会功绩台账');
+        const raw = Number(spec.delta);
+        const delta = Number.isFinite(raw) ? Math.trunc(raw) : NaN;
+        // 200 = 单次公会功绩校准上限（最高秘银门槛为 200 点），兼顾长线补账与防误输入
+        u.check(Number.isSafeInteger(delta) && delta !== 0 && Math.abs(delta) <= 200, '请输入 -200 至 +200 之间的非零整数功绩变动');
+        draft.playerState ||= {};
+        const curMerit = Number.isSafeInteger(draft.playerState.guild_merit) ? draft.playerState.guild_merit : 0;
+        const nextMerit = Math.max(0, curMerit + delta);
+        const actualDelta = nextMerit - curMerit;
+        if (actualDelta === 0) return { noChange: true, message: '当前公会功绩已为 0，无需继续扣减' };
+        draft.playerState.guild_merit = nextMerit;
+        root.OKH_APP_ADVENTURE?.syncRanks?.(draft);
+        CFG.syncWorld(draft, {});
+        const sign = actualDelta > 0 ? '+' : '';
+        return {
+          message: `公会功绩已同步调整 ${sign}${actualDelta} 点（当前共 ${nextMerit} 点）`,
+          digest: `【剧情校准】公会功绩已同步调整 ${sign}${actualDelta} 点（当前共 ${nextMerit} 点）`
+        };
+      }
+      if (spec.kind === 'clear_conditions') {
+        const condTags = ['debuff_heavy_wound', 'debuff_light_wound', 'debuff_bleeding', 'debuff_poisoned', 'debuff_paralyzed', 'debuff_starving', 'debuff_exhausted', 'status_sleep_light', 'status_sleep_deep'];
+        const actorIds = ['player', ...Object.keys(draft.npcs || {}).filter(id => draft.npcs[id]?.monitored === true && draft.npcs[id]?.alive !== false)];
+        const clearedNames = [];
+        for (const id of actorIds) {
+          const curTags = Array.isArray(draft.tags?.[id]) ? draft.tags[id] : [];
+          const hits = condTags.filter(t => curTags.includes(t));
+          if (!hits.length) continue;
+          cfg.applyTags?.(draft, id, [], hits);
+          if (draft.playerState?.conditionTimers?.[id]) {
+            delete draft.playerState.conditionTimers[id].recoveryNights;
+            delete draft.playerState.conditionTimers[id].bleedingPhases;
+            delete draft.playerState.conditionTimers[id].hungerSince;
+          }
+          clearedNames.push(id === 'player' ? '主角' : (draft.npcs[id]?.name || id));
+        }
+        const hadShortage = Boolean(draft.flags?.supply_shortage);
+        if (hadShortage) draft.flags.supply_shortage = false;
+        u.check(clearedNames.length > 0 || hadShortage, '当前小队没有待清除的伤病或负面状态');
+        root.OKH_APP_ADVENTURE?.syncRanks?.(draft);
+        CFG.syncWorld(draft, {});
+        const detail = clearedNames.length ? clearedNames.join('、') : '补给告罄状态';
+        return {
+          message: `已清除伤病与负面状态（${detail}）`,
+          digest: `【剧情校准】已在剧情中完成疗伤休整，清除了当前伤病与负面状态（${detail}）`
+        };
+      }
+      if (spec.kind === 'dismiss_pending') {
+        const eventId = String(spec.eventId || '').trim();
+        let dismissed = false;
+        for (const st of Object.values(draft.bg?.eventStates || {})) {
+          if (st?.status === 'pending' && st.definitionId === eventId) {
+            st.status = 'cancelled';
+            dismissed = true;
+          }
+        }
+        for (const q of draft.bg?.queue || []) {
+          if (q?.status === 'pending' && q.definitionId === eventId) {
+            q.status = 'superseded';
+            dismissed = true;
+          }
+        }
+        if (!dismissed) return { noChange: true, message: '该待决事项已不在挂起队列中' };
+        return { message: '已收起该项旧待决事项，后续不再重复弹出', digest: `【剧情校准】旧待决事项（${eventId}）已在剧情中处理收起` };
+      }
+      throw Error('未知的同步校准类型：' + spec.kind);
+    }, { recordDigest: true });
+  }
   function restore(id) { return serialSession(async s => { await restoreRecord(s, id); await publish(s); }); }
   root.OKH_APP_HOOK = Object.freeze({ RHYTHM, configure, attach, detach, step, onMessage,
-    beforeGeneration, cancelGeneration, syncHistory, refreshWorldbook, restore, applyLocal, chooseOpeningClass, fingerprint, revisionFor,
+    beforeGeneration, cancelGeneration, syncHistory, refreshWorldbook, restore, applyLocal, chooseOpeningClass,
+    queueCapsule, listCapsules, removeCapsule, clearCapsules, applySyncCalibration, fingerprint, revisionFor,
     applyFront: (front, opts = {}) => step(opts.minutes ?? 0, { ...opts, frontOverride: front }),
     parseElapsed: text => P.parseStatusBar(text).elapsed, lastReport: () => last, publish });
 })(globalThis);

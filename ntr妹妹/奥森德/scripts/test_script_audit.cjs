@@ -144,11 +144,13 @@ test('inactive NPC interactions expire while explicitly allowed inactive interac
   else{w=sb.OKHBackground.advance(w,{id:'resolve',revision:'r',toMin:w.timeMin,front:{resolveEvents:[{eventId:'availability',npcId:'isna',outcome:'accept'}]}},cfg).state;assert.equal(w.bg.eventStates[key].status,'resolved')}
  }
 });
-for(const method of ['onMessage','syncHistory'])test('an invalid latest-message edit through '+method+' preserves the authoritative state and history',async()=>{
- const {sb,app,store}=await harness();sb._ctxObj.chat=[{is_user:false,mes:'开场'}];await app.onMessage(0);
+for(const method of ['onMessage','syncHistory'])test('an invalid event_resolve edit through '+method+' soft-skips the bad tag and keeps state consistent',async()=>{
+ const {sb,app}=await harness();sb._ctxObj.chat=[{is_user:false,mes:'开场'}];await app.onMessage(0);
  sb._ctxObj.chat.push({is_user:true,mes:'行动'},{is_user:false,mes:'<status_bar><time elapsed="10"/></status_bar>'});await app.onMessage(2);
- const key=app.W.session().key,before=store.get(key);sb._ctxObj.chat[2].mes='<status_bar><event_resolve id="missing" outcome="accept"/></status_bar>';
- await assert.rejects(method==='onMessage'?app.onMessage(2):app.syncHistory());assert.equal(store.get(key),before);
+ sb._ctxObj.chat[2].mes='<status_bar><time elapsed="15"/><event_resolve id="missing" outcome="accept"/></status_bar>';
+ await (method==='onMessage'?app.onMessage(2):app.syncHistory());
+ assert.equal(app.world().timeMin,1080+15);
+ assert(sb.OKH_APP_HOOK.lastReport().diagnostics.some(msg=>msg.includes('容错跳过')));
 });
 async function completedReply(){
  const h=await harness(),{sb,app}=h;sb._ctxObj.chat=[{is_user:false,mes:'开场'}];await app.onMessage(0);await pending(app);await app.beforeGeneration();
@@ -171,12 +173,14 @@ test('an unchanged regenerated reply releases its preparation instead of leaving
  await app.beforeGeneration({replaceIndex:2});const result=await app.onMessage(2);
  assert.equal(result.duplicate,true);assert.equal(app.world().timeMin,time);assert.equal(prepared(app.world()).length,0);
 });
-test('a failed multi-reply replay is atomic and can resume after the invalid later receipt is corrected',async()=>{
- const {sb,app,store}=await harness({maxHistory:3});sb._ctxObj.chat=[{is_user:false,mes:'开场'}];await app.onMessage(0);
+test('multi-reply replay soft-skips an invalid later event_resolve and commits cleanly upon correction',async()=>{
+ const {sb,app}=await harness({maxHistory:3});sb._ctxObj.chat=[{is_user:false,mes:'开场'}];await app.onMessage(0);
  for(let i=1;i<=3;i++){sb._ctxObj.chat.push({is_user:true,mes:'行动'+i},{is_user:false,mes:'<status_bar><time elapsed="10"/></status_bar>'});await app.onMessage(i*2)}
- const key=app.W.session().key,before=store.get(key);sb._ctxObj.chat[2].mes='<status_bar><time elapsed="20"/><move to="wilds_camp"/></status_bar>';
+ sb._ctxObj.chat[2].mes='<status_bar><time elapsed="20"/><move to="wilds_camp"/></status_bar>';
  sb._ctxObj.chat[4].mes='<status_bar><event_resolve id="missing" outcome="accept"/></status_bar>';
- await assert.rejects(app.syncHistory());assert.equal(store.get(key),before);
+ await app.syncHistory();
+ assert.equal(app.world().playerLocation,'wilds_camp');
+ assert(sb.OKH_APP_HOOK.lastReport().diagnostics.some(msg=>msg.includes('容错跳过')));
  sb._ctxObj.chat[4].mes='<status_bar><time elapsed="5"/></status_bar>';await app.syncHistory();
  assert.equal(app.world().timeMin,1080+20+5+35);assert.equal(app.world().playerLocation,'wilds_camp');assert.equal(app.W.readEnvelope().history.length,3);
 });
