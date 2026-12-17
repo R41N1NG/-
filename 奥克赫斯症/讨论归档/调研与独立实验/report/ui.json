@@ -1,0 +1,38 @@
+{
+  "scope": "control stubs only, no layout engine or TT",
+  "flow": "fill, clear, edit, save, decline, undo, reset, restore, focus, cancel",
+  "probe": [
+    {
+      "n": 1,
+      "ms": 0,
+      "kind": "start",
+      "hasMVU": false
+    },
+    {
+      "n": 2,
+      "ms": 1,
+      "kind": "CHAT_COMPLETION_PROMPT_READY",
+      "dry": false,
+      "observed": true,
+      "chars": 36,
+      "snow": 1,
+      "ward": 0
+    },
+    {
+      "n": 3,
+      "ms": 1,
+      "kind": "MESSAGE_SENT",
+      "floor": 6
+    },
+    {
+      "n": 4,
+      "ms": 1,
+      "kind": "GENERATE_AFTER_COMBINE_PROMPTS",
+      "dry": false,
+      "observed": true,
+      "chars": 13,
+      "snow": 0,
+      "ward": 1
+    }
+  ]
+}

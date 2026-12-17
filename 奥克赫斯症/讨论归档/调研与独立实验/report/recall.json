@@ -1,0 +1,10 @@
+{
+  "facts": 503,
+  "archiveBytes": 57599,
+  "retrievalP95ms": 0.047005999999996106,
+  "oldPromise": true,
+  "otherWorldFiltered": true,
+  "privateFiltered": true,
+  "reversal": true,
+  "detachedBookmark": true
+}

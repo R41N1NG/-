@@ -1,0 +1,133 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奥克赫斯症 · 窗边的空椅子</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2e9;color:#243c37;font:16px/1.7 system-ui,"Microsoft Yahei",sans-serif}main{max-width:960px;margin:5vh auto;padding:0 22px}header,footer,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+header{border-bottom:1px solid #c6d0c7;padding-bottom:14px}small,summary,.tag{font:600 13px/1.6 system-ui;color:#506d63;letter-spacing:.06em}h1,h2,article p{font-family:"Songti SC",SimSun,serif}h1{font-size:clamp(26px,4vw,38px);margin:6px 0 20px}h2{font-size:20px;margin:0 0 10px}article{background:#19483f;color:#fcf7e9;position:relative;border-radius:15px;padding:26px 30px;overflow:hidden;margin:22px 0}article small{color:#f7d9a4}article p{font-size:20px;max-width:70%;margin-bottom:4px}svg{position:absolute;bottom:-3px;right:0;width:200px;height:165px}section,details{padding:20px;border:1px solid #d9dbd0;border-radius:14px;background:#fffefa;min-width:0}details{margin:16px 0}summary{cursor:pointer}button,textarea,select{font:inherit;color:inherit;max-width:100%}button,select{border:1px solid #c1cfc5;border-radius:8px;background:#fafaf5;cursor:pointer;padding:8px 14px}button:hover{background:#e9efe8}.primary,.primary:hover{background:#246456;color:white}textarea{width:100%;background:#f9f8f2;border:1px solid #d8ddd5;border-radius:8px;padding:10px;resize:vertical;margin:14px 0 8px;display:block}button:disabled{opacity:.45;cursor:default}.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}footer,.sub{font-size:14px;color:#53675e}output,pre{white-space:pre-wrap;overflow-wrap:anywhere}#message{display:block;margin-top:12px;color:#964927}#note{border-left:3px solid #b58a4d;padding-left:12px}#help{padding:8px 0}pre{font-size:14px}
+@media(max-width:650px){main{margin:16px auto;padding:0 12px}.grid{grid-template-columns:1fr}article{padding:18px}article p{max-width:100%;font-size:18px}svg{opacity:.12}section{padding:15px}button,select{padding:8px 10px}article p{position:relative}footer{padding-bottom:20px}}
+</style>
+<main><header><b>奥克赫斯症　／　旅途手记</b><small>作者实验 · 离线样本 02</small></header>
+<article><svg aria-hidden="true" viewBox="0 0 200 165" fill="none" stroke="#cfddc8" stroke-width="2"><circle cx="137" cy="50" r="30" fill="#f8d5a1" stroke="none"/><path d="M27 3H179V112H27zM104 3V112M27 63H179M17 117H190M12 156H191" opacity=".55"/><path d="M64 154L60 80Q60 73 66 73H99Q104 73 104 80L107 154M61 119H122L132 131H63M130 131V154" stroke-width="4" fill="#19483f" stroke-linejoin="round"/><path d="M70 82H96M70 90H96M71 98H96"/></svg>
+<small>圣白桦临床医学中心　·　第七特护病房</small><h1>窗边的空椅子</h1><p id="scene" aria-live="polite"></p></article>
+<div class="grid"><section><div class="row"><h2>你想怎么回应？</h2><button id="fill">借一句开头</button></div>
+<label for="draft" class="sub">随意写，也可以留空。借用的文字只填进草稿。</label>
+<textarea id="draft" rows="3" placeholder="我去借了两把椅子，请古兰也坐下来。"></textarea>
+<div class="row"><button id="clear">清空草稿</button><button id="undo">撤回上一楼</button></div>
+<details open><summary>作者标注 · 模拟这一楼写完后的事实</summary>
+<p class="sub">离线版没有接模型。请按实际情节标注，正式界面不展示这些选项。</p>
+<div class="row"><select aria-label="这次发生了什么" id="evidence"><option value="">只聊了别的事</option><option>经历中</option><option>陪伴</option><option>婉拒</option><option>另约</option><option>错过</option></select><button class="primary" id="commit">记下一楼</button></div></details>
+<output id="message" aria-live="polite"></output></section>
+<section><span class="tag">最近的牵挂</span><p id="note"></p><hr style="border:0;border-top:1px solid #d9dbd0">
+<h2>上一楼的草稿</h2><p id="last" style="overflow-wrap:anywhere"></p><div class="row"><button id="save">暂存本局</button><button id="restore">读回</button><button id="reset">重新试演</button></div>
+<p class="sub">暂存只在本页内存中保留，刷新即清除。</p></section></div>
+<details><summary>作者检查 · 下一轮会给模型什么</summary><pre id="audit"></pre><div class="row"><label><input id="focus" type="checkbox">玩家正在谈另一件重要的事</label><button id="cancel">模拟取消生成</button></div></details>
+<footer>这是一段引导实验，页面不联网，也不会自动发送消息。<span>第二幕　／　故事讲到哪里了</span></footer></main>
+<script>/* Independent reference lab. All scene observations are fixtures supplied by a tester.
+   No API calls, implicit word matching, model-authored routes, timers, or forced choices. */
+(function(root){
+'use strict';
+const clone=structuredClone, fmt=x=>JSON.stringify(x), key='OAK_LAB_01';
+const fresh=()=>({act:1,world:'雪地',affection:85,energy:2,chair:'未开始',talk:'未提',logs:[],facts:[],flags:{}})
+const eventRules=[
+ ['54a','挑裙',f=>f.free&&f.together&&f.plan&&f.unaware&&!f.chosen&&!f.declined,'奥罗拉在挑见你时穿的衣服，妮丝还在认真帮忙。'],
+ ['54b','书市',f=>f.bought&&f.dateMissed&&!f.wore&&f.weekend&&f.market,'奥罗拉自己穿着那条裙子逛了旧书市，想问妮丝店名。'],
+ ['79','公开',f=>f.dating&&f.agreed&&f.tellNow,'两人商量过向妮丝说明恋情。'],
+ ['60','托话',f=>f.wants&&f.telling,'她想让那边的自己知道她从前解过什么题。'],
+ ['61','转述',f=>f.delivered,'这边的妮丝真的听过试卷的事，她有自己的疑问。']
+]
+function side(s,{rest=false,urgent=false,focus=false}={}){
+ if(rest||urgent||focus)return {reason:'当前场景优先'}
+ let f=s.flags
+ for(let [id,label,match,text] of eventRules){
+  if(id==='61'?s.act<4||s.world!=='雪地':s.world!=='病房')continue
+  if(id==='60'&&s.act!==3)continue
+  if(id==='54a'&&!(s.energy>=2))continue
+  if(f['done'+id]||!match(f))continue
+  if(id==='79'&&f.wore&&f.chosen)text+='她认得那天一起挑的裙子。'
+  return {id,label,text}
+ }
+ return {reason:'没有合适的新前情'}
+}
+const labels={未开始:'讨论前，妮丝把旁边的空椅子往外拉了一点。',经历中:'妮丝说，她想让哥哥作为家属陪自己参加讨论。',陪伴:'那天讨论时，你坐在妮丝身边。',婉拒:'这次没能一起坐。妮丝打算自己先把问题写下来。',错过:'这次讨论已经结束。',另约:'你们另外约了时间，原来的座位不再保留。'}
+function view(s,mode={}){
+ const west=s.world==='雪地',chair=s.act===2,ongoing=chair&&['未开始','经历中'].includes(s.chair)
+ const optional=ongoing&&!s.flags.paused&&!mode.focus&&!mode.refusal&&!mode.urgent&&!mode.rest
+ const led=west?(s.act===1?'霜叶谷刚下过雪，妮丝的留影术还剩三秒。':'妮丝刚出现严重的魔力异常。你已经能想起那间病房。'):chair?labels[s.chair]:'妮丝今天在整理以前做过的试卷。'
+ const mem=s.logs.filter(x=>x.world===s.world&&x.public).slice(-2).map(x=>x.text)
+ const extra=ongoing||mode.refusal?{reason:'优先接当前对话'}:side(s,mode)
+ const line=(chair&&s.flags.paused)||mode.focus||mode.refusal||mode.rest||mode.urgent?'接住此刻的行动。':led
+ return {line,mem,optional,extra,draft:optional?'我把椅子拉到她身边，问她想先谈哪件事。':'',
+ prompt:[line,...mem,extra.text||''].filter(Boolean).join('\n')}
+}
+function acceptPatch(s,patch={}){
+ const r=clone(s),errors=[]
+ for(let [k,v] of Object.entries(patch)){
+  if(k==='energy'&&Number.isInteger(v)&&v>=0&&v<=3&&r.world==='病房')r.energy=v
+  else if(k==='bondDelta'&&Number.isInteger(v)&&[-1,0,1].includes(v))r.affection=Math.min(100,Math.max(0,r.affection+v))
+  else errors.push(k)
+ }
+ return {value:r,errors}
+}
+function reduce(parent,obs={},patch={}){
+ const {value:s,errors}=acceptPatch(parent,patch)
+ const ev=obs.scene
+ if(s.act===2&&obs.pause)s.flags.paused=true
+ if(s.act===2&&ev&&Object.hasOwn(labels,ev))delete s.flags.paused
+ if(s.act===2&&['未开始','经历中'].includes(s.chair)&&Object.hasOwn(labels,ev)&&ev!=='未开始')s.chair=ev
+ if(s.act===3&&obs.request)s.talk='已托话'
+ if(s.act===3&&s.talk==='已托话'&&obs.promise)s.talk='已答应'
+ if(s.act>=4&&s.world==='雪地'&&obs.deliver){s.talk='已转述';s.flags.delivered=true}
+ if(s.act===1&&obs.cut&&obs.familyNow){s.act=2;s.world='病房'}
+ else if(s.act===2&&obs.modernLife)s.act=3
+ else if(s.act===3&&obs.severe&&obs.wish&&obs.cut){s.act=4;s.world='雪地'}
+ if(obs.memory&&typeof obs.memory==='string')s.logs.push({world:parent.world,text:obs.memory.slice(0,80),public:obs.public===true})
+ s.logs=s.logs.slice(-12)
+ return {s,errors}
+}
+class Lab{
+ constructor(id='样本'){this.id=id;this.rows=[{s:fresh(),source:'初始',swipe:0}];this.epoch=0;this.live=null}
+ get state(){return clone(this.rows.at(-1).s)}
+ stop(){this.epoch++;this.live=null}
+ begin(mode={},regen=false){
+  this.stop()
+  if(mode.dry||mode.quiet)return null
+  let at=this.rows.length-Number(regen&&this.rows.length>1)
+  let from=this.rows[at-1],v=view(from.s,mode)
+  const tx={owner:this,epoch:this.epoch,at,from,prompt:v.prompt,regen}
+  this.live=tx;return tx
+ }
+ finish(tx,obs,patch,source='fixture',swipe=0){
+  if(!tx||this.live!==tx||tx.owner!==this||tx.epoch!==this.epoch||tx.from!==this.rows[tx.at-1])return false
+  const result=reduce(tx.from.s,obs,patch)
+  this.rows.splice(tx.at,Infinity,{s:result.s,source,swipe,errors:result.errors})
+  this.stop();return true
+ }
+ play(obs,patch,mode){return this.finish(this.begin(mode),obs,patch)}
+ back(){this.stop();if(this.rows.length>1)this.rows.pop()}
+ edit(i){this.stop();if(!Number.isInteger(i)||i<1||i>=this.rows.length)return false;this.rows.splice(i);return true}
+ fork(id){let b=new Lab(id);b.rows=clone(this.rows);return b}
+ export(){return fmt({key,id:this.id,rows:this.rows})}
+ static load(str,id){const o=JSON.parse(str);if(o.key!==key||id!==o.id||!o.rows?.length)throw Error('存档不匹配');let b=new Lab(id);b.rows=o.rows;return b}
+}
+root.OakLab={Lab,view,side,fresh,acceptPatch,reduce}
+})(typeof module!=='undefined'?module.exports:globalThis);
+</script><script>
+const {Lab,view}=OakLab,$=id=>document.getElementById(id);let a,slot
+function say(t){$('message').textContent=t}
+function draw(msg=''){
+ const s=a.state,v=view(s,{focus:$('focus').checked}),r=a.rows.at(-1)
+ $('scene').textContent=s.flags.paused?'话题暂时转开了。这场讨论还没有新的记录。':view(s).line;$('fill').disabled=!v.optional||!!$('draft').value;$('undo').disabled=a.rows.length<=2
+ $('note').textContent=s.chair==='经历中'?'妮丝想有家人陪她听这次讨论。':'暂时没有需要回看的事。'
+ $('last').textContent=a.rows.length===2?'还没有记录。':r.source||'（没有输入文字）'
+ $('audit').textContent='样本楼号 '+(a.rows.length-2)+'　／　'+s.chair+'\n\n'+v.prompt;$('restore').disabled=!slot;say(msg)
+}
+function fresh(){a=new Lab();a.play({cut:true,familyNow:true});$('draft').value='';$('evidence').value='';$('focus').checked=false;draw()}
+$('fill').onclick=()=>{$('draft').value=view(a.state).draft;draw('开头已填入，可以改写或清空。');$('draft').focus()}
+$('draft').oninput=()=>draw();$('focus').onchange=()=>draw()
+$('clear').onclick=()=>{$('draft').value='';draw()}
+$('commit').onclick=()=>{let ev=$('evidence').value;if(ev&&!['未开始','经历中'].includes(a.state.chair)){say('这次讨论已有结果。修改旧结果可撤回对应楼层，也可选择只聊别的事。');return}
+ a.finish(a.begin({focus:$('focus').checked,refusal:ev==='婉拒'}),{scene:ev,pause:!ev},{},$('draft').value);$('draft').value='';$('evidence').value='';draw('本楼已记录。')}
+$('undo').onclick=()=>{a.back();draw('已按上一楼恢复。')}
+$('reset').onclick=fresh;$('save').onclick=()=>{slot=a.export();draw('已暂存当前记录。')}
+$('restore').onclick=()=>{a.stop();a=Lab.load(slot,a.id);$('draft').value='';$('focus').checked=false;$('evidence').value='';draw('已读回暂存记录。')}
+$('cancel').onclick=()=>{a.begin();a.stop();draw('已取消，草稿和记录都没有变化。')};fresh()
+</script></html>

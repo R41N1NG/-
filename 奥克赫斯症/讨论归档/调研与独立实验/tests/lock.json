@@ -1,0 +1,187 @@
+{
+  "src/ii": {
+    "url": "https://raw.githubusercontent.com/N0VI028/JS-Slash-Runner/95e70517470d1349888a48990783f4fa09f4fd12/src/function/inject.ts",
+    "hash": "9a988fbd25c086beaf995005b60f1a123f6afc9a2da7b1237ea7185cbfc0d500"
+  },
+  "src/v": {
+    "url": "https://raw.githubusercontent.com/N0VI028/JS-Slash-Runner/95e70517470d1349888a48990783f4fa09f4fd12/src/function/variables.ts",
+    "hash": "4bb8008e68a6ff7c9e21a6e5e4fc7d08157593c82f562c855e4e3d416fd3c2a4"
+  },
+  "src/clean": {
+    "url": "https://raw.githubusercontent.com/MagicalAstrogy/MagVarUpdate/d8c59bf2d5981d4a0f0d5185b5b5f4cf10bcc4d6/src/function/cleanup/cleanup_variables.ts",
+    "hash": "c8f3f06a31c4847a0cb863d7c1c48eb4ac1d5dfb10302999fbc0818df4648fcc"
+  },
+  "src/z": {
+    "url": "https://raw.githubusercontent.com/StageDog/tavern_resource/4a9997f3a97f90fb3741cc99e6ed7b21245ff401/util/mvu_zod.ts",
+    "hash": "fbf796b744c13c2596a6d4856dbcf40319bef05704d6d7653a2f1e411141c696"
+  },
+  "src/utils": {
+    "url": "https://raw.githubusercontent.com/R41N1NG/-/9ec347fd65112d1ab321c061cbd457f601d51015/ntr妹妹/奥森德/src/core/okh_utils.js",
+    "hash": "61a6f6c721f2c0158553ad1f51b956e228d684baed66c0565b72c830ff814e31"
+  },
+  "src/front": {
+    "url": "https://raw.githubusercontent.com/R41N1NG/-/9ec347fd65112d1ab321c061cbd457f601d51015/ntr妹妹/奥森德/src/app/okh_app_parse.js",
+    "hash": "2ec45a7cbdd31c0da67f863d40f4cce721983350f6b69f62649e7f7b89f17c44"
+  },
+  "src/st": {
+    "url": "https://raw.githubusercontent.com/SillyTavern/SillyTavern/210c84f12f8e44d4df1fda517a4f4135da458093/public/script.js",
+    "hash": "955c603d0bad84bac5a716f0818d85c2543e44d4c43878e0d63ef1e55ca91855"
+  },
+  "src/ev": {
+    "url": "https://raw.githubusercontent.com/R41N1NG/-/9ec347fd65112d1ab321c061cbd457f601d51015/奥克赫斯症/设定_09_群像事件索引与使用原则.md",
+    "hash": "ee3ed980f7627d2bde3b503a52ccbf493ea5f5acceb63d2ef70e55b9ecbc73f3"
+  },
+  "src/g1": {
+    "url": "https://raw.githubusercontent.com/R41N1NG/-/9ec347fd65112d1ab321c061cbd457f601d51015/奥克赫斯症/群像事件/01_相处与两界回声.md",
+    "hash": "17667c5807c6a1fa98c20b41a17a18cf1536bb35a27240e73649e0f1395b3599"
+  },
+  "src/g2": {
+    "url": "https://raw.githubusercontent.com/R41N1NG/-/9ec347fd65112d1ab321c061cbd457f601d51015/奥克赫斯症/群像事件/02_私话与恋情公开.md",
+    "hash": "85729a729eb944712a5aba862b2d7904ee18103a66dacea8f176be940c0fef25"
+  },
+  "src/g3": {
+    "url": "https://raw.githubusercontent.com/R41N1NG/-/9ec347fd65112d1ab321c061cbd457f601d51015/奥克赫斯症/群像事件/03_恋爱以后的生活.md",
+    "hash": "8a28a2902cf339aa748e3bb564597a22772fbb36ec00f9b784965a0749a8cb5e"
+  },
+  "src/g4": {
+    "url": "https://raw.githubusercontent.com/R41N1NG/-/9ec347fd65112d1ab321c061cbd457f601d51015/奥克赫斯症/群像事件/04_朋友与街坊.md",
+    "hash": "fd1de65ef30debac3698728005715fd401ce9889aa7c2dfccf64973d3c8bd7f8"
+  },
+  "src/g5": {
+    "url": "https://raw.githubusercontent.com/R41N1NG/-/9ec347fd65112d1ab321c061cbd457f601d51015/奥克赫斯症/群像事件/05_偏心与失和.md",
+    "hash": "6b4d68f675e67ab247263694f970846a4fc3dd7f830b0d6d7b4902edb19da96b"
+  },
+  "src/g6": {
+    "url": "https://raw.githubusercontent.com/R41N1NG/-/9ec347fd65112d1ab321c061cbd457f601d51015/奥克赫斯症/群像事件/06_争吵与第二天.md",
+    "hash": "6bb7b505af936df87cb0032b1e2d0bbf2717767fa974f5ff6407c9e490252b3e"
+  },
+  "vendor/classic/checks.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/classic/checks.ts",
+    "hash": "69b22321bc8e86f2175750051ab1f69d411b750c2b43d34a8995a6cdd957d981"
+  },
+  "vendor/classic/coerce.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/classic/coerce.ts",
+    "hash": "9cf6429965d7d55dc4e50999af50cbad5b57b5f3372bba13038133aba62ba600"
+  },
+  "vendor/classic/compat.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/classic/compat.ts",
+    "hash": "1333987ab926fb40f4708758fc674c50be1f05540b62fd1de5cb8ccda574e532"
+  },
+  "vendor/classic/errors.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/classic/errors.ts",
+    "hash": "be648af028447d6b84b4365d72303400190b812e65d70407921637ec18752a0a"
+  },
+  "vendor/classic/external.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/classic/external.ts",
+    "hash": "bb9e67ae9a4cf314b05a17f0e9817680259dac9017dbb6948cd45fc2f4859f86"
+  },
+  "vendor/classic/from-json-schema.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/classic/from-json-schema.ts",
+    "hash": "04907934e2ae504a06060e92f67d753d015303faafc3ccc9e838ee6b2acfaf04"
+  },
+  "vendor/classic/index.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/classic/index.ts",
+    "hash": "8f199f0404574864bd10cac8311858f39d50d418609a0ef089dfd444d4977840"
+  },
+  "vendor/classic/iso.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/classic/iso.ts",
+    "hash": "e3215f0650c1256d63299dec334fbbcb0b92517286618f1c24223b5294fd5fb4"
+  },
+  "vendor/classic/parse.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/classic/parse.ts",
+    "hash": "1e1091d983650fa84811402ab28229d3d72469a31bc2ae0aab697255653f22b5"
+  },
+  "vendor/classic/schemas.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/classic/schemas.ts",
+    "hash": "bcdda87d184ab189c74993bfa300af4604ecbb049626420272233a749341ce48"
+  },
+  "vendor/core/api.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/api.ts",
+    "hash": "676709befaaaa6cd85739dcf7ba233d85f4a16012fb65efecbb53f8ae7b67a5b"
+  },
+  "vendor/core/checks.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/checks.ts",
+    "hash": "e5dd4c62f0672a609e5d68d2147329c509f5384b4090ced612e049bc0cfce427"
+  },
+  "vendor/core/config.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/config.ts",
+    "hash": "3c3ec0c03ee7387685f7a5e0155d9d55f251ffe4cfb5f4447bcbd380aed3d847"
+  },
+  "vendor/core/core.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/core.ts",
+    "hash": "cd7ea3d935d02e3e4057c13870807b189618cf120608569ba253a605dc96c6ee"
+  },
+  "vendor/core/doc.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/doc.ts",
+    "hash": "496e63b612809bf031a1964bb2e74c1af4c1a4ba1f8e5cd6f164818ea135205a"
+  },
+  "vendor/core/errors.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/errors.ts",
+    "hash": "77ae18dda4bcf14d2dbe9c82ef5db3d2ec59fd7c60c3e331dbcb3c15658b3017"
+  },
+  "vendor/core/index.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/index.ts",
+    "hash": "f9698820ee8371215e8d015cfa060230c62e65428397dce83f78e6538976301c"
+  },
+  "vendor/core/json-schema-generator.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/json-schema-generator.ts",
+    "hash": "341b5ed63c4022c14ac68e586094963468703b46be3da5e3f14dd485a763880d"
+  },
+  "vendor/core/json-schema-processors.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/json-schema-processors.ts",
+    "hash": "63ac0be9d3a6ff37a28a4ff7d294ddc4818727cf3434cc35de90d4bf733c6637"
+  },
+  "vendor/core/json-schema.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/json-schema.ts",
+    "hash": "42b03730793dc873cce370997da2b1347b00d27effab1793173d7fe7bf422f0c"
+  },
+  "vendor/core/parse.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/parse.ts",
+    "hash": "47bc4d3fe021b827bca5d89deab5f8937cecba6ee1b690f2cb24f7cbc3daecf9"
+  },
+  "vendor/core/regexes.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/regexes.ts",
+    "hash": "47ddb6cf93b4c672e8693a1496d075e75355849609e99cab34bea8f0fb45ec49"
+  },
+  "vendor/core/registries.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/registries.ts",
+    "hash": "b2aa63eccee9d645a97d668a6ec076c36dc2feb0cb200a34e99681eb6bb036ff"
+  },
+  "vendor/core/schemas.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/schemas.ts",
+    "hash": "934bc0ff4312a3e86645ea5dccfdb59aa316345035e8394f72d938d98dd6728a"
+  },
+  "vendor/core/standard-schema.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/standard-schema.ts",
+    "hash": "7f9ce0873e08c80de2f2a9f6d4968c2c6b2b1541058ca849a8ddd6e66edabaeb"
+  },
+  "vendor/core/to-json-schema.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/to-json-schema.ts",
+    "hash": "de47cdaf40f487194cbeaef4950369eaec31657a22d92ea0fdf5bc84629509fb"
+  },
+  "vendor/core/util.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/util.ts",
+    "hash": "f87ed4b568ea38ce1557f965521e999e239c2c82dc6cc9de32da5b3eb802ba4d"
+  },
+  "vendor/core/versions.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/versions.ts",
+    "hash": "847580315b9909d204bdf5feb4dad7f220c226b77c4fad11857b7751bcdb6bdc"
+  },
+  "vendor/core/zsf.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/core/zsf.ts",
+    "hash": "975e61b52c8de9fad0a0086952b9ee8a1abbacfa4489659529c53e80dd78094e"
+  },
+  "vendor/locales/en.ts": {
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/1fb56a5c18c27102dbc92260a4007c7732a0ccca/packages/zod/src/locales/en.ts",
+    "hash": "eec1e82d86be6f317fff4a7e5146ecae0257b44bb9a587280fbeb575e6ce2276"
+  },
+  "vendor/locales/index.ts": {
+    "url": "inline",
+    "hash": "d426ec4a143e94cfdb1edc3c7ad8498a8333e52f1a0bab2adec22a01aab54f9a",
+    "value": "export { default as en } from './en.js';\n"
+  },
+  "vendor/lodash.cjs": {
+    "url": "https://raw.githubusercontent.com/lodash/lodash/f299b52f39486275a9e6483b60a410e06520c538/lodash.js",
+    "hash": "4c04561befdf653aef017a42ac5addf68ea943cdfca6bdee5ce04e04e8139f54"
+  }
+}

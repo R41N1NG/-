@@ -1,0 +1,63 @@
+{
+  "injection": {
+    "stop": true,
+    "end": true,
+    "manual": true,
+    "pagehide": true,
+    "sameIdCollision": true,
+    "uniqueManualCleanup": true,
+    "retainedPageCallbacksInMock": 7
+  },
+  "tail": {
+    "latestRead": 0,
+    "latestWrite": 1,
+    "explicitSwipeValues": [
+      {
+        "i": 0
+      },
+      {
+        "i": 3
+      }
+    ],
+    "saveRequests": 2
+  },
+  "cleanup": {
+    "removedAtLeastOneSwipe": 98,
+    "manualSnapshotRetained": true,
+    "otherFieldRetained": true
+  },
+  "schema": {
+    "invalidRejected": 2,
+    "looseKeyAccepted": true,
+    "directUnderscoreBlocked": true,
+    "wholeRootChangedUnderscore": true,
+    "displayDeltaRemoved": true
+  },
+  "syntheticOldParser": {
+    "plain": 15,
+    "content": 15,
+    "plan": 15,
+    "escaped": 15,
+    "wide": 15,
+    "multi": 15,
+    "missing": null
+  },
+  "questionFalsePositive": "ed_showdown_good",
+  "order": {
+    "4299": "await eventSource.emit(event_types.GENERATION_STARTED, type, { automatic_trigger, force_name2, quiet_prompt, quietToLoud, skipWIAN",
+    "4321": "await eventSource.emit(event_types.GENERATION_AFTER_COMMANDS, type, { automatic_trigger, force_name2, quiet_prompt, quietToLoud, s",
+    "4401": "textareaText = String($('#send_textarea').val());",
+    "4453": "await sendMessageAsUser(textareaText, messageBias);",
+    "4635": "const { worldInfoString, worldInfoBefore, worldInfoAfter, worldInfoExamples, worldInfoDepth, outletEntries } = await getWorldInfoP",
+    "5917": "await eventSource.emit(event_types.MESSAGE_SENT, chat_id);"
+  },
+  "bridge": {
+    "beforeUser": "none",
+    "open": "base+optional",
+    "refused": "base",
+    "unknown": "base",
+    "staleBlocked": true,
+    "branchMismatchBlocked": true,
+    "stopped": true
+  }
+}
