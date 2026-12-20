@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-20",
+  "usage": "作者检索。各角色独立编号，共用场景只计一次。",
+  "characters": [
+    {
+      "character": "妮丝",
+      "manifest": "妮丝/立绘清单.json",
+      "count": 48
+    },
+    {
+      "character": "伊丝娜",
+      "manifest": "伊丝娜/立绘清单.json",
+      "count": 29
+    },
+    {
+      "character": "奥罗拉",
+      "manifest": "奥罗拉/立绘清单.json",
+      "count": 25
+    },
+    {
+      "character": "古兰",
+      "manifest": "古兰/立绘清单.json",
+      "count": 32
+    }
+  ],
+  "scenes": [
+    {
+      "id": "CG01",
+      "world": "现代",
+      "role": "双人彩蛋",
+      "name": "古兰教授的第一堂游泳课",
+      "description": "古兰坐在小黄鸭泳圈里打水，奥罗拉扶住圈沿，用另一只手示范节奏。",
+      "path": "双人/现代/CG01_古兰教授的第一堂游泳课.png",
+      "source": "古兰教授的第一堂游泳课.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "73ef3acb27b04a877459c32dc63768076270bf51bc05e322c97817ed66e70e52",
+      "characters": [
+        "古兰",
+        "奥罗拉"
+      ],
+      "references": [
+        "古兰/M14",
+        "奥罗拉/M12"
+      ]
+    }
+  ]
+}
