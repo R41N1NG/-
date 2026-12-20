@@ -1,0 +1,215 @@
+{
+  "character": "妮丝",
+  "outfit": "西幻白裙常服",
+  "description": "失神为特殊近景，按情境从 19A 至 19C 中选取。21 星星眼采用初版。PNG 尺寸 368×460，WebP 尺寸 176×220。",
+  "expressions": [
+    {
+      "id": "01",
+      "name": "平静",
+      "group": "通用",
+      "key": "neutral",
+      "png": "PNG/01_平静.png",
+      "webp": "WebP/neutral.webp"
+    },
+    {
+      "id": "02",
+      "name": "微笑",
+      "group": "通用",
+      "key": "smile",
+      "png": "PNG/02_微笑.png",
+      "webp": "WebP/smile.webp"
+    },
+    {
+      "id": "03",
+      "name": "开心",
+      "group": "通用",
+      "key": "laugh",
+      "png": "PNG/03_开心.png",
+      "webp": "WebP/laugh.webp"
+    },
+    {
+      "id": "04",
+      "name": "得意",
+      "group": "通用",
+      "key": "proud",
+      "png": "PNG/04_得意.png",
+      "webp": "WebP/proud.webp"
+    },
+    {
+      "id": "05",
+      "name": "坏笑",
+      "group": "通用",
+      "key": "smirk",
+      "png": "PNG/05_坏笑.png",
+      "webp": "WebP/smirk.webp"
+    },
+    {
+      "id": "06",
+      "name": "害羞",
+      "group": "通用",
+      "key": "embarrassed",
+      "png": "PNG/06_害羞.png",
+      "webp": "WebP/embarrassed.webp"
+    },
+    {
+      "id": "07",
+      "name": "认真",
+      "group": "通用",
+      "key": "focus",
+      "png": "PNG/07_认真.png",
+      "webp": "WebP/focus.webp"
+    },
+    {
+      "id": "08",
+      "name": "困惑",
+      "group": "通用",
+      "key": "confused",
+      "png": "PNG/08_困惑.png",
+      "webp": "WebP/confused.webp"
+    },
+    {
+      "id": "09",
+      "name": "惊讶",
+      "group": "通用",
+      "key": "surprise",
+      "png": "PNG/09_惊讶.png",
+      "webp": "WebP/surprise.webp"
+    },
+    {
+      "id": "10",
+      "name": "不满",
+      "group": "通用",
+      "key": "displeasure",
+      "png": "PNG/10_不满.png",
+      "webp": "WebP/displeasure.webp"
+    },
+    {
+      "id": "11",
+      "name": "愤怒",
+      "group": "通用",
+      "key": "anger",
+      "png": "PNG/11_愤怒.png",
+      "webp": "WebP/anger.webp"
+    },
+    {
+      "id": "12",
+      "name": "难过",
+      "group": "通用",
+      "key": "sad",
+      "png": "PNG/12_难过.png",
+      "webp": "WebP/sad.webp"
+    },
+    {
+      "id": "13",
+      "name": "忍泪",
+      "group": "通用",
+      "key": "holding_tears",
+      "png": "PNG/13_忍泪.png",
+      "webp": "WebP/holding_tears.webp"
+    },
+    {
+      "id": "14",
+      "name": "哭泣",
+      "group": "通用",
+      "key": "cry",
+      "png": "PNG/14_哭泣.png",
+      "webp": "WebP/cry.webp"
+    },
+    {
+      "id": "15",
+      "name": "闭眼",
+      "group": "通用",
+      "key": "closed_eyes",
+      "png": "PNG/15_闭眼.png",
+      "webp": "WebP/closed_eyes.webp"
+    },
+    {
+      "id": "16",
+      "name": "疲惫",
+      "group": "通用",
+      "key": "tired",
+      "png": "PNG/16_疲惫.png",
+      "webp": "WebP/tired.webp"
+    },
+    {
+      "id": "17",
+      "name": "惊恐",
+      "group": "通用",
+      "key": "fear",
+      "png": "PNG/17_惊恐.png",
+      "webp": "WebP/fear.webp"
+    },
+    {
+      "id": "18",
+      "name": "嫌弃",
+      "group": "通用",
+      "key": "disgust",
+      "png": "PNG/18_嫌弃.png",
+      "webp": "WebP/disgust.webp"
+    },
+    {
+      "id": "19A",
+      "name": "失神·咬牙忍耐",
+      "group": "特殊",
+      "key": "dazed_a",
+      "png": "PNG/19A_咬牙忍耐.png",
+      "webp": "WebP/dazed_a.webp"
+    },
+    {
+      "id": "19B",
+      "name": "失神·吐舌流涎",
+      "group": "特殊",
+      "key": "dazed_b",
+      "png": "PNG/19B_吐舌流涎.png",
+      "webp": "WebP/dazed_b.webp"
+    },
+    {
+      "id": "19C",
+      "name": "失神·O型嘴",
+      "group": "特殊",
+      "key": "dazed_c",
+      "png": "PNG/19C_O型嘴.png",
+      "webp": "WebP/dazed_c.webp"
+    },
+    {
+      "id": "20",
+      "name": "鼓脸赌气",
+      "group": "妮丝专属",
+      "key": "pout",
+      "png": "PNG/20_鼓脸赌气.png",
+      "webp": "WebP/pout.webp"
+    },
+    {
+      "id": "21",
+      "name": "星星眼",
+      "group": "妮丝专属",
+      "key": "starry_eyes",
+      "png": "PNG/21_星星眼.png",
+      "webp": "WebP/starry_eyes.webp"
+    },
+    {
+      "id": "22",
+      "name": "吐舌做鬼脸",
+      "group": "妮丝专属",
+      "key": "teasing",
+      "png": "PNG/22_吐舌做鬼脸.png",
+      "webp": "WebP/teasing.webp"
+    },
+    {
+      "id": "23",
+      "name": "实验失败",
+      "group": "妮丝专属",
+      "key": "experiment_failed",
+      "png": "PNG/23_实验失败.png",
+      "webp": "WebP/experiment_failed.webp"
+    },
+    {
+      "id": "24",
+      "name": "委屈撒娇",
+      "group": "妮丝专属",
+      "key": "pleading",
+      "png": "PNG/24_委屈撒娇.png",
+      "webp": "WebP/pleading.webp"
+    }
+  ]
+}

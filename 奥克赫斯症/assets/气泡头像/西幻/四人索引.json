@@ -1,0 +1,894 @@
+{
+  "world": "西幻",
+  "total": 107,
+  "characters": [
+    {
+      "name": "妮丝",
+      "count": 26,
+      "index": "妮丝/表情索引.json",
+      "preview": "妮丝/总览.jpg",
+      "expressions": [
+        {
+          "id": "01",
+          "name": "平静",
+          "group": "通用",
+          "key": "neutral",
+          "png": "妮丝/PNG/01_平静.png",
+          "webp": "妮丝/WebP/neutral.webp"
+        },
+        {
+          "id": "02",
+          "name": "微笑",
+          "group": "通用",
+          "key": "smile",
+          "png": "妮丝/PNG/02_微笑.png",
+          "webp": "妮丝/WebP/smile.webp"
+        },
+        {
+          "id": "03",
+          "name": "开心",
+          "group": "通用",
+          "key": "laugh",
+          "png": "妮丝/PNG/03_开心.png",
+          "webp": "妮丝/WebP/laugh.webp"
+        },
+        {
+          "id": "04",
+          "name": "得意",
+          "group": "通用",
+          "key": "proud",
+          "png": "妮丝/PNG/04_得意.png",
+          "webp": "妮丝/WebP/proud.webp"
+        },
+        {
+          "id": "05",
+          "name": "坏笑",
+          "group": "通用",
+          "key": "smirk",
+          "png": "妮丝/PNG/05_坏笑.png",
+          "webp": "妮丝/WebP/smirk.webp"
+        },
+        {
+          "id": "06",
+          "name": "害羞",
+          "group": "通用",
+          "key": "embarrassed",
+          "png": "妮丝/PNG/06_害羞.png",
+          "webp": "妮丝/WebP/embarrassed.webp"
+        },
+        {
+          "id": "07",
+          "name": "认真",
+          "group": "通用",
+          "key": "focus",
+          "png": "妮丝/PNG/07_认真.png",
+          "webp": "妮丝/WebP/focus.webp"
+        },
+        {
+          "id": "08",
+          "name": "困惑",
+          "group": "通用",
+          "key": "confused",
+          "png": "妮丝/PNG/08_困惑.png",
+          "webp": "妮丝/WebP/confused.webp"
+        },
+        {
+          "id": "09",
+          "name": "惊讶",
+          "group": "通用",
+          "key": "surprise",
+          "png": "妮丝/PNG/09_惊讶.png",
+          "webp": "妮丝/WebP/surprise.webp"
+        },
+        {
+          "id": "10",
+          "name": "不满",
+          "group": "通用",
+          "key": "displeasure",
+          "png": "妮丝/PNG/10_不满.png",
+          "webp": "妮丝/WebP/displeasure.webp"
+        },
+        {
+          "id": "11",
+          "name": "愤怒",
+          "group": "通用",
+          "key": "anger",
+          "png": "妮丝/PNG/11_愤怒.png",
+          "webp": "妮丝/WebP/anger.webp"
+        },
+        {
+          "id": "12",
+          "name": "难过",
+          "group": "通用",
+          "key": "sad",
+          "png": "妮丝/PNG/12_难过.png",
+          "webp": "妮丝/WebP/sad.webp"
+        },
+        {
+          "id": "13",
+          "name": "忍泪",
+          "group": "通用",
+          "key": "holding_tears",
+          "png": "妮丝/PNG/13_忍泪.png",
+          "webp": "妮丝/WebP/holding_tears.webp"
+        },
+        {
+          "id": "14",
+          "name": "哭泣",
+          "group": "通用",
+          "key": "cry",
+          "png": "妮丝/PNG/14_哭泣.png",
+          "webp": "妮丝/WebP/cry.webp"
+        },
+        {
+          "id": "15",
+          "name": "闭眼",
+          "group": "通用",
+          "key": "closed_eyes",
+          "png": "妮丝/PNG/15_闭眼.png",
+          "webp": "妮丝/WebP/closed_eyes.webp"
+        },
+        {
+          "id": "16",
+          "name": "疲惫",
+          "group": "通用",
+          "key": "tired",
+          "png": "妮丝/PNG/16_疲惫.png",
+          "webp": "妮丝/WebP/tired.webp"
+        },
+        {
+          "id": "17",
+          "name": "惊恐",
+          "group": "通用",
+          "key": "fear",
+          "png": "妮丝/PNG/17_惊恐.png",
+          "webp": "妮丝/WebP/fear.webp"
+        },
+        {
+          "id": "18",
+          "name": "嫌弃",
+          "group": "通用",
+          "key": "disgust",
+          "png": "妮丝/PNG/18_嫌弃.png",
+          "webp": "妮丝/WebP/disgust.webp"
+        },
+        {
+          "id": "19A",
+          "name": "失神·咬牙忍耐",
+          "group": "特殊",
+          "key": "dazed_a",
+          "png": "妮丝/PNG/19A_咬牙忍耐.png",
+          "webp": "妮丝/WebP/dazed_a.webp"
+        },
+        {
+          "id": "19B",
+          "name": "失神·吐舌流涎",
+          "group": "特殊",
+          "key": "dazed_b",
+          "png": "妮丝/PNG/19B_吐舌流涎.png",
+          "webp": "妮丝/WebP/dazed_b.webp"
+        },
+        {
+          "id": "19C",
+          "name": "失神·O型嘴",
+          "group": "特殊",
+          "key": "dazed_c",
+          "png": "妮丝/PNG/19C_O型嘴.png",
+          "webp": "妮丝/WebP/dazed_c.webp"
+        },
+        {
+          "id": "20",
+          "name": "鼓脸赌气",
+          "group": "妮丝专属",
+          "key": "pout",
+          "png": "妮丝/PNG/20_鼓脸赌气.png",
+          "webp": "妮丝/WebP/pout.webp"
+        },
+        {
+          "id": "21",
+          "name": "星星眼",
+          "group": "妮丝专属",
+          "key": "starry_eyes",
+          "png": "妮丝/PNG/21_星星眼.png",
+          "webp": "妮丝/WebP/starry_eyes.webp"
+        },
+        {
+          "id": "22",
+          "name": "吐舌做鬼脸",
+          "group": "妮丝专属",
+          "key": "teasing",
+          "png": "妮丝/PNG/22_吐舌做鬼脸.png",
+          "webp": "妮丝/WebP/teasing.webp"
+        },
+        {
+          "id": "23",
+          "name": "实验失败",
+          "group": "妮丝专属",
+          "key": "experiment_failed",
+          "png": "妮丝/PNG/23_实验失败.png",
+          "webp": "妮丝/WebP/experiment_failed.webp"
+        },
+        {
+          "id": "24",
+          "name": "委屈撒娇",
+          "group": "妮丝专属",
+          "key": "pleading",
+          "png": "妮丝/PNG/24_委屈撒娇.png",
+          "webp": "妮丝/WebP/pleading.webp"
+        }
+      ]
+    },
+    {
+      "name": "伊丝娜",
+      "count": 27,
+      "index": "伊丝娜/表情索引.json",
+      "preview": "伊丝娜/总览.jpg",
+      "expressions": [
+        {
+          "id": "01",
+          "name": "平静",
+          "group": "通用",
+          "key": "neutral",
+          "png": "伊丝娜/PNG/01_平静.png",
+          "webp": "伊丝娜/WebP/neutral.webp"
+        },
+        {
+          "id": "02",
+          "name": "微笑",
+          "group": "通用",
+          "key": "smile",
+          "png": "伊丝娜/PNG/02_微笑.png",
+          "webp": "伊丝娜/WebP/smile.webp"
+        },
+        {
+          "id": "03",
+          "name": "开心",
+          "group": "通用",
+          "key": "laugh",
+          "png": "伊丝娜/PNG/03_开心.png",
+          "webp": "伊丝娜/WebP/laugh.webp"
+        },
+        {
+          "id": "04",
+          "name": "得意",
+          "group": "通用",
+          "key": "proud",
+          "png": "伊丝娜/PNG/04_得意.png",
+          "webp": "伊丝娜/WebP/proud.webp"
+        },
+        {
+          "id": "05",
+          "name": "坏笑",
+          "group": "通用",
+          "key": "smirk",
+          "png": "伊丝娜/PNG/05_坏笑.png",
+          "webp": "伊丝娜/WebP/smirk.webp"
+        },
+        {
+          "id": "06",
+          "name": "害羞",
+          "group": "通用",
+          "key": "embarrassed",
+          "png": "伊丝娜/PNG/06_害羞.png",
+          "webp": "伊丝娜/WebP/embarrassed.webp"
+        },
+        {
+          "id": "07",
+          "name": "认真",
+          "group": "通用",
+          "key": "focus",
+          "png": "伊丝娜/PNG/07_认真.png",
+          "webp": "伊丝娜/WebP/focus.webp"
+        },
+        {
+          "id": "08",
+          "name": "困惑",
+          "group": "通用",
+          "key": "confused",
+          "png": "伊丝娜/PNG/08_困惑.png",
+          "webp": "伊丝娜/WebP/confused.webp"
+        },
+        {
+          "id": "09",
+          "name": "惊讶",
+          "group": "通用",
+          "key": "surprise",
+          "png": "伊丝娜/PNG/09_惊讶.png",
+          "webp": "伊丝娜/WebP/surprise.webp"
+        },
+        {
+          "id": "10",
+          "name": "不满",
+          "group": "通用",
+          "key": "displeasure",
+          "png": "伊丝娜/PNG/10_不满.png",
+          "webp": "伊丝娜/WebP/displeasure.webp"
+        },
+        {
+          "id": "11",
+          "name": "愤怒",
+          "group": "通用",
+          "key": "anger",
+          "png": "伊丝娜/PNG/11_愤怒.png",
+          "webp": "伊丝娜/WebP/anger.webp"
+        },
+        {
+          "id": "12",
+          "name": "难过",
+          "group": "通用",
+          "key": "sad",
+          "png": "伊丝娜/PNG/12_难过.png",
+          "webp": "伊丝娜/WebP/sad.webp"
+        },
+        {
+          "id": "13",
+          "name": "忍泪",
+          "group": "通用",
+          "key": "holding_tears",
+          "png": "伊丝娜/PNG/13_忍泪.png",
+          "webp": "伊丝娜/WebP/holding_tears.webp"
+        },
+        {
+          "id": "14",
+          "name": "哭泣",
+          "group": "通用",
+          "key": "cry",
+          "png": "伊丝娜/PNG/14_哭泣.png",
+          "webp": "伊丝娜/WebP/cry.webp"
+        },
+        {
+          "id": "15",
+          "name": "闭眼",
+          "group": "通用",
+          "key": "closed_eyes",
+          "png": "伊丝娜/PNG/15_闭眼.png",
+          "webp": "伊丝娜/WebP/closed_eyes.webp"
+        },
+        {
+          "id": "16",
+          "name": "疲惫",
+          "group": "通用",
+          "key": "tired",
+          "png": "伊丝娜/PNG/16_疲惫.png",
+          "webp": "伊丝娜/WebP/tired.webp"
+        },
+        {
+          "id": "17",
+          "name": "惊恐",
+          "group": "通用",
+          "key": "fear",
+          "png": "伊丝娜/PNG/17_惊恐.png",
+          "webp": "伊丝娜/WebP/fear.webp"
+        },
+        {
+          "id": "18",
+          "name": "嫌弃",
+          "group": "通用",
+          "key": "disgust",
+          "png": "伊丝娜/PNG/18_嫌弃.png",
+          "webp": "伊丝娜/WebP/disgust.webp"
+        },
+        {
+          "id": "19A",
+          "name": "失神·咬牙忍耐",
+          "group": "特殊",
+          "key": "dazed_a",
+          "png": "伊丝娜/PNG/19A_咬牙忍耐.png",
+          "webp": "伊丝娜/WebP/dazed_a.webp"
+        },
+        {
+          "id": "19B",
+          "name": "失神·吐舌流涎",
+          "group": "特殊",
+          "key": "dazed_b",
+          "png": "伊丝娜/PNG/19B_吐舌流涎.png",
+          "webp": "伊丝娜/WebP/dazed_b.webp"
+        },
+        {
+          "id": "19C",
+          "name": "失神·O型嘴",
+          "group": "特殊",
+          "key": "dazed_c",
+          "png": "伊丝娜/PNG/19C_O型嘴.png",
+          "webp": "伊丝娜/WebP/dazed_c.webp"
+        },
+        {
+          "id": "20",
+          "name": "循声竖耳",
+          "group": "伊丝娜专属",
+          "key": "listen",
+          "png": "伊丝娜/PNG/20_循声竖耳.png",
+          "webp": "伊丝娜/WebP/listen.webp"
+        },
+        {
+          "id": "21",
+          "name": "会意眨眼",
+          "group": "伊丝娜专属",
+          "key": "wink",
+          "png": "伊丝娜/PNG/21_会意眨眼.png",
+          "webp": "伊丝娜/WebP/wink.webp"
+        },
+        {
+          "id": "22",
+          "name": "反被撩到",
+          "group": "伊丝娜专属",
+          "key": "flustered",
+          "png": "伊丝娜/PNG/22_反被撩到.png",
+          "webp": "伊丝娜/WebP/flustered.webp"
+        },
+        {
+          "id": "23",
+          "name": "怕冷缩肩",
+          "group": "伊丝娜专属",
+          "key": "cold",
+          "png": "伊丝娜/PNG/23_怕冷缩肩.png",
+          "webp": "伊丝娜/WebP/cold.webp"
+        },
+        {
+          "id": "24",
+          "name": "猫舌怕烫",
+          "group": "伊丝娜专属",
+          "key": "burnt_tongue",
+          "png": "伊丝娜/PNG/24_猫舌怕烫.png",
+          "webp": "伊丝娜/WebP/burnt_tongue.webp"
+        },
+        {
+          "id": "25",
+          "name": "卸下心防",
+          "group": "伊丝娜专属",
+          "key": "relieved",
+          "png": "伊丝娜/PNG/25_卸下心防.png",
+          "webp": "伊丝娜/WebP/relieved.webp"
+        }
+      ]
+    },
+    {
+      "name": "奥罗拉",
+      "count": 27,
+      "index": "奥罗拉/表情索引.json",
+      "preview": "奥罗拉/总览.jpg",
+      "expressions": [
+        {
+          "id": "01",
+          "name": "平静",
+          "group": "通用",
+          "key": "neutral",
+          "png": "奥罗拉/PNG/01_平静.png",
+          "webp": "奥罗拉/WebP/neutral.webp"
+        },
+        {
+          "id": "02",
+          "name": "微笑",
+          "group": "通用",
+          "key": "smile",
+          "png": "奥罗拉/PNG/02_微笑.png",
+          "webp": "奥罗拉/WebP/smile.webp"
+        },
+        {
+          "id": "03",
+          "name": "开心",
+          "group": "通用",
+          "key": "laugh",
+          "png": "奥罗拉/PNG/03_开心.png",
+          "webp": "奥罗拉/WebP/laugh.webp"
+        },
+        {
+          "id": "04",
+          "name": "得意",
+          "group": "通用",
+          "key": "proud",
+          "png": "奥罗拉/PNG/04_得意.png",
+          "webp": "奥罗拉/WebP/proud.webp"
+        },
+        {
+          "id": "05",
+          "name": "坏笑",
+          "group": "通用",
+          "key": "smirk",
+          "png": "奥罗拉/PNG/05_坏笑.png",
+          "webp": "奥罗拉/WebP/smirk.webp"
+        },
+        {
+          "id": "06",
+          "name": "害羞",
+          "group": "通用",
+          "key": "embarrassed",
+          "png": "奥罗拉/PNG/06_害羞.png",
+          "webp": "奥罗拉/WebP/embarrassed.webp"
+        },
+        {
+          "id": "07",
+          "name": "认真",
+          "group": "通用",
+          "key": "focus",
+          "png": "奥罗拉/PNG/07_认真.png",
+          "webp": "奥罗拉/WebP/focus.webp"
+        },
+        {
+          "id": "08",
+          "name": "困惑",
+          "group": "通用",
+          "key": "confused",
+          "png": "奥罗拉/PNG/08_困惑.png",
+          "webp": "奥罗拉/WebP/confused.webp"
+        },
+        {
+          "id": "09",
+          "name": "惊讶",
+          "group": "通用",
+          "key": "surprise",
+          "png": "奥罗拉/PNG/09_惊讶.png",
+          "webp": "奥罗拉/WebP/surprise.webp"
+        },
+        {
+          "id": "10",
+          "name": "不满",
+          "group": "通用",
+          "key": "displeasure",
+          "png": "奥罗拉/PNG/10_不满.png",
+          "webp": "奥罗拉/WebP/displeasure.webp"
+        },
+        {
+          "id": "11",
+          "name": "愤怒",
+          "group": "通用",
+          "key": "anger",
+          "png": "奥罗拉/PNG/11_愤怒.png",
+          "webp": "奥罗拉/WebP/anger.webp"
+        },
+        {
+          "id": "12",
+          "name": "难过",
+          "group": "通用",
+          "key": "sad",
+          "png": "奥罗拉/PNG/12_难过.png",
+          "webp": "奥罗拉/WebP/sad.webp"
+        },
+        {
+          "id": "13",
+          "name": "忍泪",
+          "group": "通用",
+          "key": "holding_tears",
+          "png": "奥罗拉/PNG/13_忍泪.png",
+          "webp": "奥罗拉/WebP/holding_tears.webp"
+        },
+        {
+          "id": "14",
+          "name": "哭泣",
+          "group": "通用",
+          "key": "cry",
+          "png": "奥罗拉/PNG/14_哭泣.png",
+          "webp": "奥罗拉/WebP/cry.webp"
+        },
+        {
+          "id": "15",
+          "name": "闭眼",
+          "group": "通用",
+          "key": "closed_eyes",
+          "png": "奥罗拉/PNG/15_闭眼.png",
+          "webp": "奥罗拉/WebP/closed_eyes.webp"
+        },
+        {
+          "id": "16",
+          "name": "疲惫",
+          "group": "通用",
+          "key": "tired",
+          "png": "奥罗拉/PNG/16_疲惫.png",
+          "webp": "奥罗拉/WebP/tired.webp"
+        },
+        {
+          "id": "17",
+          "name": "惊恐",
+          "group": "通用",
+          "key": "fear",
+          "png": "奥罗拉/PNG/17_惊恐.png",
+          "webp": "奥罗拉/WebP/fear.webp"
+        },
+        {
+          "id": "18",
+          "name": "嫌弃",
+          "group": "通用",
+          "key": "disgust",
+          "png": "奥罗拉/PNG/18_嫌弃.png",
+          "webp": "奥罗拉/WebP/disgust.webp"
+        },
+        {
+          "id": "19A",
+          "name": "失神·咬牙忍耐",
+          "group": "特殊",
+          "key": "dazed_a",
+          "png": "奥罗拉/PNG/19A_咬牙忍耐.png",
+          "webp": "奥罗拉/WebP/dazed_a.webp"
+        },
+        {
+          "id": "19B",
+          "name": "失神·吐舌流涎",
+          "group": "特殊",
+          "key": "dazed_b",
+          "png": "奥罗拉/PNG/19B_吐舌流涎.png",
+          "webp": "奥罗拉/WebP/dazed_b.webp"
+        },
+        {
+          "id": "19C",
+          "name": "失神·O型嘴",
+          "group": "特殊",
+          "key": "dazed_c",
+          "png": "奥罗拉/PNG/19C_O型嘴.png",
+          "webp": "奥罗拉/WebP/dazed_c.webp"
+        },
+        {
+          "id": "20",
+          "name": "温声安抚",
+          "group": "奥罗拉专属",
+          "key": "reassure",
+          "png": "奥罗拉/PNG/20_温声安抚.png",
+          "webp": "奥罗拉/WebP/reassure.webp"
+        },
+        {
+          "id": "21",
+          "name": "笑里藏锋",
+          "group": "奥罗拉专属",
+          "key": "quiet_warning",
+          "png": "奥罗拉/PNG/21_笑里藏锋.png",
+          "webp": "奥罗拉/WebP/quiet_warning.webp"
+        },
+        {
+          "id": "22",
+          "name": "牌局藏招",
+          "group": "奥罗拉专属",
+          "key": "poker_face",
+          "png": "奥罗拉/PNG/22_牌局藏招.png",
+          "webp": "奥罗拉/WebP/poker_face.webp"
+        },
+        {
+          "id": "23",
+          "name": "读到心动",
+          "group": "奥罗拉专属",
+          "key": "romance",
+          "png": "奥罗拉/PNG/23_读到心动.png",
+          "webp": "奥罗拉/WebP/romance.webp"
+        },
+        {
+          "id": "24",
+          "name": "穿针专注",
+          "group": "奥罗拉专属",
+          "key": "threading",
+          "png": "奥罗拉/PNG/24_穿针专注.png",
+          "webp": "奥罗拉/WebP/threading.webp"
+        },
+        {
+          "id": "25",
+          "name": "带头胡闹",
+          "group": "奥罗拉专属",
+          "key": "mischief",
+          "png": "奥罗拉/PNG/25_带头胡闹.png",
+          "webp": "奥罗拉/WebP/mischief.webp"
+        }
+      ]
+    },
+    {
+      "name": "古兰",
+      "count": 27,
+      "index": "古兰/表情索引.json",
+      "preview": "古兰/总览.jpg",
+      "expressions": [
+        {
+          "id": "01",
+          "name": "平静",
+          "group": "通用",
+          "key": "neutral",
+          "png": "古兰/PNG/01_平静.png",
+          "webp": "古兰/WebP/neutral.webp"
+        },
+        {
+          "id": "02",
+          "name": "微笑",
+          "group": "通用",
+          "key": "smile",
+          "png": "古兰/PNG/02_微笑.png",
+          "webp": "古兰/WebP/smile.webp"
+        },
+        {
+          "id": "03",
+          "name": "开心",
+          "group": "通用",
+          "key": "laugh",
+          "png": "古兰/PNG/03_开心.png",
+          "webp": "古兰/WebP/laugh.webp"
+        },
+        {
+          "id": "04",
+          "name": "得意",
+          "group": "通用",
+          "key": "proud",
+          "png": "古兰/PNG/04_得意.png",
+          "webp": "古兰/WebP/proud.webp"
+        },
+        {
+          "id": "05",
+          "name": "坏笑",
+          "group": "通用",
+          "key": "smirk",
+          "png": "古兰/PNG/05_坏笑.png",
+          "webp": "古兰/WebP/smirk.webp"
+        },
+        {
+          "id": "06",
+          "name": "害羞",
+          "group": "通用",
+          "key": "embarrassed",
+          "png": "古兰/PNG/06_害羞.png",
+          "webp": "古兰/WebP/embarrassed.webp"
+        },
+        {
+          "id": "07",
+          "name": "认真",
+          "group": "通用",
+          "key": "focus",
+          "png": "古兰/PNG/07_认真.png",
+          "webp": "古兰/WebP/focus.webp"
+        },
+        {
+          "id": "08",
+          "name": "困惑",
+          "group": "通用",
+          "key": "confused",
+          "png": "古兰/PNG/08_困惑.png",
+          "webp": "古兰/WebP/confused.webp"
+        },
+        {
+          "id": "09",
+          "name": "惊讶",
+          "group": "通用",
+          "key": "surprise",
+          "png": "古兰/PNG/09_惊讶.png",
+          "webp": "古兰/WebP/surprise.webp"
+        },
+        {
+          "id": "10",
+          "name": "不满",
+          "group": "通用",
+          "key": "displeasure",
+          "png": "古兰/PNG/10_不满.png",
+          "webp": "古兰/WebP/displeasure.webp"
+        },
+        {
+          "id": "11",
+          "name": "愤怒",
+          "group": "通用",
+          "key": "anger",
+          "png": "古兰/PNG/11_愤怒.png",
+          "webp": "古兰/WebP/anger.webp"
+        },
+        {
+          "id": "12",
+          "name": "难过",
+          "group": "通用",
+          "key": "sad",
+          "png": "古兰/PNG/12_难过.png",
+          "webp": "古兰/WebP/sad.webp"
+        },
+        {
+          "id": "13",
+          "name": "忍泪",
+          "group": "通用",
+          "key": "holding_tears",
+          "png": "古兰/PNG/13_忍泪.png",
+          "webp": "古兰/WebP/holding_tears.webp"
+        },
+        {
+          "id": "14",
+          "name": "哭泣",
+          "group": "通用",
+          "key": "cry",
+          "png": "古兰/PNG/14_哭泣.png",
+          "webp": "古兰/WebP/cry.webp"
+        },
+        {
+          "id": "15",
+          "name": "闭眼",
+          "group": "通用",
+          "key": "closed_eyes",
+          "png": "古兰/PNG/15_闭眼.png",
+          "webp": "古兰/WebP/closed_eyes.webp"
+        },
+        {
+          "id": "16",
+          "name": "疲惫",
+          "group": "通用",
+          "key": "tired",
+          "png": "古兰/PNG/16_疲惫.png",
+          "webp": "古兰/WebP/tired.webp"
+        },
+        {
+          "id": "17",
+          "name": "惊恐",
+          "group": "通用",
+          "key": "fear",
+          "png": "古兰/PNG/17_惊恐.png",
+          "webp": "古兰/WebP/fear.webp"
+        },
+        {
+          "id": "18",
+          "name": "嫌弃",
+          "group": "通用",
+          "key": "disgust",
+          "png": "古兰/PNG/18_嫌弃.png",
+          "webp": "古兰/WebP/disgust.webp"
+        },
+        {
+          "id": "19A",
+          "name": "失神·咬牙忍耐",
+          "group": "特殊",
+          "key": "dazed_a",
+          "png": "古兰/PNG/19A_咬牙忍耐.png",
+          "webp": "古兰/WebP/dazed_a.webp"
+        },
+        {
+          "id": "19B",
+          "name": "失神·吐舌流涎",
+          "group": "特殊",
+          "key": "dazed_b",
+          "png": "古兰/PNG/19B_吐舌流涎.png",
+          "webp": "古兰/WebP/dazed_b.webp"
+        },
+        {
+          "id": "19C",
+          "name": "失神·O型嘴",
+          "group": "特殊",
+          "key": "dazed_c",
+          "png": "古兰/PNG/19C_O型嘴.png",
+          "webp": "古兰/WebP/dazed_c.webp"
+        },
+        {
+          "id": "20",
+          "name": "再练一遍",
+          "group": "古兰专属",
+          "key": "drill_again",
+          "png": "古兰/PNG/20_再练一遍.png",
+          "webp": "古兰/WebP/drill_again.webp"
+        },
+        {
+          "id": "21",
+          "name": "颔首认可",
+          "group": "古兰专属",
+          "key": "approval",
+          "png": "古兰/PNG/21_颔首认可.png",
+          "webp": "古兰/WebP/approval.webp"
+        },
+        {
+          "id": "22",
+          "name": "平安就好",
+          "group": "古兰专属",
+          "key": "safe_return",
+          "png": "古兰/PNG/22_平安就好.png",
+          "webp": "古兰/WebP/safe_return.webp"
+        },
+        {
+          "id": "23",
+          "name": "一本正经",
+          "group": "古兰专属",
+          "key": "deadpan",
+          "png": "古兰/PNG/23_一本正经.png",
+          "webp": "古兰/WebP/deadpan.webp"
+        },
+        {
+          "id": "24",
+          "name": "一眼相中",
+          "group": "古兰专属",
+          "key": "taken_with",
+          "png": "古兰/PNG/24_一眼相中.png",
+          "webp": "古兰/WebP/taken_with.webp"
+        },
+        {
+          "id": "25",
+          "name": "等你夸我",
+          "group": "古兰专属",
+          "key": "await_praise",
+          "png": "古兰/PNG/25_等你夸我.png",
+          "webp": "古兰/WebP/await_praise.webp"
+        }
+      ]
+    }
+  ]
+}
