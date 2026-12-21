@@ -1,0 +1,395 @@
+{
+  "world": "西幻",
+  "total": 24,
+  "preview": "总览.jpg",
+  "bubbleIndex": "../../../气泡头像/西幻/四人索引.json",
+  "characters": [
+    {
+      "name": "妮丝",
+      "outfit": "白裙常服",
+      "sourceArchive": "妮丝_西幻白裙常服_六张立绘.zip",
+      "poses": [
+        {
+          "id": "01",
+          "key": "daily",
+          "name": "日常",
+          "action": "双手垂在裙侧，含笑听着",
+          "png": "妮丝/PNG/01_日常.png",
+          "webp": "妮丝/WebP/daily.webp",
+          "sha256": "d139fcea936c4238de09eef6b5ffdbad652121684588f6286be9e7fae9febad2",
+          "suggestedBubbleKeys": [
+            "neutral",
+            "smile",
+            "confused",
+            "closed_eyes"
+          ]
+        },
+        {
+          "id": "02",
+          "key": "playful",
+          "name": "俏皮",
+          "action": "背手探身，笑着凑近",
+          "png": "妮丝/PNG/02_俏皮.png",
+          "webp": "妮丝/WebP/playful.webp",
+          "sha256": "7221ff8af44e298c992731b6bd3521b3a7408ecae710ef43e70a45a5ace37e79",
+          "suggestedBubbleKeys": [
+            "laugh",
+            "proud",
+            "smirk",
+            "starry_eyes",
+            "teasing"
+          ]
+        },
+        {
+          "id": "03",
+          "key": "shy",
+          "name": "羞涩",
+          "action": "指尖拢住领结，移开视线",
+          "png": "妮丝/PNG/03_羞涩.png",
+          "webp": "妮丝/WebP/shy.webp",
+          "sha256": "e77cf7dda1e138c22b15d8cdc63bba6960f3ff52f317dd50b052baba31ade98f",
+          "suggestedBubbleKeys": [
+            "embarrassed"
+          ]
+        },
+        {
+          "id": "04",
+          "key": "serious",
+          "name": "认真",
+          "action": "竖起食指，仔细讲解",
+          "png": "妮丝/PNG/04_认真.png",
+          "webp": "妮丝/WebP/serious.webp",
+          "sha256": "62d9e5bf75ff076606f9fddf74a352acd3b032e7abd60ba53bd150f2b75566c4",
+          "suggestedBubbleKeys": [
+            "focus",
+            "surprise",
+            "fear"
+          ]
+        },
+        {
+          "id": "05",
+          "key": "displeased",
+          "name": "不满",
+          "action": "一手叉腰，扭头赌气",
+          "png": "妮丝/PNG/05_不满.png",
+          "webp": "妮丝/WebP/displeased.webp",
+          "sha256": "b96c54ac8dcb6d6fcbff29ec4282abfa2f42c158632221ae61ec291523db4482",
+          "suggestedBubbleKeys": [
+            "displeasure",
+            "anger",
+            "disgust",
+            "pout"
+          ]
+        },
+        {
+          "id": "06",
+          "key": "downcast",
+          "name": "低落",
+          "action": "低头轻握另一只手腕",
+          "png": "妮丝/PNG/06_低落.png",
+          "webp": "妮丝/WebP/downcast.webp",
+          "sha256": "0bec0f15c734954995badd1d81ef15587540ba85f3e61d32dcc597191ee4aa90",
+          "suggestedBubbleKeys": [
+            "sad",
+            "holding_tears",
+            "cry",
+            "tired",
+            "experiment_failed",
+            "pleading"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "伊丝娜",
+      "outfit": "斥候常服",
+      "sourceArchive": "伊丝娜_西幻斥候常服_六张立绘.zip",
+      "poses": [
+        {
+          "id": "01",
+          "key": "daily",
+          "name": "日常",
+          "action": "手搭腰带，等你开口",
+          "png": "伊丝娜/PNG/01_日常.png",
+          "webp": "伊丝娜/WebP/daily.webp",
+          "sha256": "ea859637bfa56dd5e0d3d4760b1b6b88b76a3364924688bacb573dafd9abc489",
+          "suggestedBubbleKeys": [
+            "neutral",
+            "smile",
+            "confused",
+            "closed_eyes",
+            "relieved"
+          ]
+        },
+        {
+          "id": "02",
+          "key": "playful",
+          "name": "俏皮",
+          "action": "眨眼勾指，主动邀约",
+          "png": "伊丝娜/PNG/02_俏皮.png",
+          "webp": "伊丝娜/WebP/playful.webp",
+          "sha256": "e0d89cd39b933a3e9cddbfab7c81d6ee22b13aa0ae0ca316e6672252b1b1bd18",
+          "suggestedBubbleKeys": [
+            "laugh",
+            "proud",
+            "smirk",
+            "wink"
+          ]
+        },
+        {
+          "id": "03",
+          "key": "shy",
+          "name": "羞涩",
+          "action": "抬手碰脸，尾巴收近",
+          "png": "伊丝娜/PNG/03_羞涩.png",
+          "webp": "伊丝娜/WebP/shy.webp",
+          "sha256": "6f584185e3dd57cb1d1266fb38026f7b065c3bfd9e26f6b27011ce976f05293b",
+          "suggestedBubbleKeys": [
+            "embarrassed",
+            "flustered",
+            "burnt_tongue"
+          ]
+        },
+        {
+          "id": "04",
+          "key": "serious",
+          "name": "认真",
+          "action": "抬掌示意安静，竖耳听声",
+          "png": "伊丝娜/PNG/04_认真.png",
+          "webp": "伊丝娜/WebP/serious.webp",
+          "sha256": "09aefdf5263226dc75f6a3499e3c96485853890e65aeb2c43e1f9444d4607e35",
+          "suggestedBubbleKeys": [
+            "focus",
+            "surprise",
+            "fear",
+            "listen"
+          ]
+        },
+        {
+          "id": "05",
+          "key": "displeased",
+          "name": "不满",
+          "action": "抱臂斜睨，等你解释",
+          "png": "伊丝娜/PNG/05_不满.png",
+          "webp": "伊丝娜/WebP/displeased.webp",
+          "sha256": "dcf31156aa4edbd37f26d745bcf9cf5ec664d820f2fad8d427d276482d74c2a9",
+          "suggestedBubbleKeys": [
+            "displeasure",
+            "anger",
+            "disgust"
+          ]
+        },
+        {
+          "id": "06",
+          "key": "downcast",
+          "name": "低落",
+          "action": "耳尖垂下，轻握上臂",
+          "png": "伊丝娜/PNG/06_低落.png",
+          "webp": "伊丝娜/WebP/downcast.webp",
+          "sha256": "2608dd86eef8a17bdba287acf8bc45b256268bf4e48662ebec164f49ef9055ef",
+          "suggestedBubbleKeys": [
+            "sad",
+            "holding_tears",
+            "cry",
+            "tired",
+            "cold"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "奥罗拉",
+      "outfit": "牧师常服",
+      "sourceArchive": "奥罗拉_西幻牧师常服_六张立绘.zip",
+      "poses": [
+        {
+          "id": "01",
+          "key": "daily",
+          "name": "日常",
+          "action": "两手轻叠，含笑倾听",
+          "png": "奥罗拉/PNG/01_日常.png",
+          "webp": "奥罗拉/WebP/daily.webp",
+          "sha256": "dcaf932707f4cca9c9561d2978460b20e1bafc939ad6192ac0f30558e83d5714",
+          "suggestedBubbleKeys": [
+            "neutral",
+            "smile",
+            "confused",
+            "closed_eyes",
+            "reassure"
+          ]
+        },
+        {
+          "id": "02",
+          "key": "playful",
+          "name": "俏皮",
+          "action": "食指靠近唇边，示意保密",
+          "png": "奥罗拉/PNG/02_俏皮.png",
+          "webp": "奥罗拉/WebP/playful.webp",
+          "sha256": "fe6bdc2263c3aefa1e4cd4f4d89f03d4a1d82980d34f52a75cf5c4c1ca8e50b3",
+          "suggestedBubbleKeys": [
+            "laugh",
+            "proud",
+            "smirk",
+            "poker_face",
+            "mischief"
+          ]
+        },
+        {
+          "id": "03",
+          "key": "shy",
+          "name": "羞涩",
+          "action": "低头扶镜，藏住笑意",
+          "png": "奥罗拉/PNG/03_羞涩.png",
+          "webp": "奥罗拉/WebP/shy.webp",
+          "sha256": "439438c907c58227f08873e942c6d1209e09e4cc63d24c00fe798d116eccf9e3",
+          "suggestedBubbleKeys": [
+            "embarrassed",
+            "romance"
+          ]
+        },
+        {
+          "id": "04",
+          "key": "serious",
+          "name": "认真",
+          "action": "伸手问诊，留意对方的回答",
+          "png": "奥罗拉/PNG/04_认真.png",
+          "webp": "奥罗拉/WebP/serious.webp",
+          "sha256": "570b7f153b5cd201304545b8d8f664ed6306925dc0f84c604d68b1e9a8a10328",
+          "suggestedBubbleKeys": [
+            "focus",
+            "surprise",
+            "anger",
+            "fear",
+            "threading"
+          ]
+        },
+        {
+          "id": "05",
+          "key": "displeased",
+          "name": "不满",
+          "action": "轻触镜架，笑里藏锋",
+          "png": "奥罗拉/PNG/05_不满.png",
+          "webp": "奥罗拉/WebP/displeased.webp",
+          "sha256": "96a8dd953cf6c24e842c25e6d0e4a7b3b41f829ca6f157e8190c9d9ebb1797ad",
+          "suggestedBubbleKeys": [
+            "displeasure",
+            "disgust",
+            "quiet_warning"
+          ]
+        },
+        {
+          "id": "06",
+          "key": "downcast",
+          "name": "低落",
+          "action": "手抚胸针，垂下眼睛",
+          "png": "奥罗拉/PNG/06_低落.png",
+          "webp": "奥罗拉/WebP/downcast.webp",
+          "sha256": "a3fffe1549ca6f75942d7b3fda9bcfcaf88b4b96cdbe1124886601a1846f7eba",
+          "suggestedBubbleKeys": [
+            "sad",
+            "holding_tears",
+            "cry",
+            "tired"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "古兰",
+      "outfit": "黑金常服",
+      "sourceArchive": "古兰_西幻黑金常服_六张立绘.zip",
+      "poses": [
+        {
+          "id": "01",
+          "key": "daily",
+          "name": "日常",
+          "action": "手搭腰封，静静听着",
+          "png": "古兰/PNG/01_日常.png",
+          "webp": "古兰/WebP/daily.webp",
+          "sha256": "9c992981ea1d9cebd6ee56ffb97861dab3a76215de7545489623fe879d52b1a3",
+          "suggestedBubbleKeys": [
+            "neutral",
+            "confused",
+            "closed_eyes",
+            "approval",
+            "safe_return"
+          ]
+        },
+        {
+          "id": "02",
+          "key": "playful",
+          "name": "俏皮",
+          "action": "摊开手掌，等你兑现承诺",
+          "png": "古兰/PNG/02_俏皮.png",
+          "webp": "古兰/WebP/playful.webp",
+          "sha256": "5088c27589e46998dc8b96ec10b7a4a42a56345e28626e9690f5d5d2e520fd5e",
+          "suggestedBubbleKeys": [
+            "smile",
+            "laugh",
+            "proud",
+            "smirk",
+            "deadpan",
+            "taken_with",
+            "await_praise"
+          ]
+        },
+        {
+          "id": "03",
+          "key": "shy",
+          "name": "羞涩",
+          "action": "低头整理早已扣好的护腕",
+          "png": "古兰/PNG/03_羞涩.png",
+          "webp": "古兰/WebP/shy.webp",
+          "sha256": "5739bdaeede3ddd09cf0557a6a8485705a6ac8c00122949a21afbac067c938d1",
+          "suggestedBubbleKeys": [
+            "embarrassed"
+          ]
+        },
+        {
+          "id": "04",
+          "key": "serious",
+          "name": "认真",
+          "action": "掌心下压，示范如何调整重心",
+          "png": "古兰/PNG/04_认真.png",
+          "webp": "古兰/WebP/serious.webp",
+          "sha256": "e7f3e8c8157ef5fd6bf433f180d4d953c81f99f3f40fd1a4eb06ece73674f74c",
+          "suggestedBubbleKeys": [
+            "focus",
+            "surprise",
+            "fear",
+            "drill_again"
+          ]
+        },
+        {
+          "id": "05",
+          "key": "displeased",
+          "name": "不满",
+          "action": "抱臂站定，等对方自己开口",
+          "png": "古兰/PNG/05_不满.png",
+          "webp": "古兰/WebP/displeased.webp",
+          "sha256": "091b85e2ccee3290195df034db02e1a6f5159c8aaf0aaf5444e702aad183db0d",
+          "suggestedBubbleKeys": [
+            "displeasure",
+            "anger",
+            "disgust"
+          ]
+        },
+        {
+          "id": "06",
+          "key": "downcast",
+          "name": "低落",
+          "action": "握住肩带，话到嘴边又咽下去",
+          "png": "古兰/PNG/06_低落.png",
+          "webp": "古兰/WebP/downcast.webp",
+          "sha256": "febdb3a2bb2ddde4afa1f8de79d11ddc59715951974e242fd32c5a6561db1bec",
+          "suggestedBubbleKeys": [
+            "sad",
+            "holding_tears",
+            "cry",
+            "tired"
+          ]
+        }
+      ]
+    }
+  ]
+}
