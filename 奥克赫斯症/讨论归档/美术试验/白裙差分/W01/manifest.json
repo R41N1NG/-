@@ -1,0 +1,73 @@
+{
+  "character": "妮丝",
+  "world": "西幻",
+  "outfit": "W01 白裙常服",
+  "base": "base.png",
+  "sourceSHA256": "38908ffa8b4e11c63ef4fa9801b6312c6ba487fdd8baa7abb92948bff1351ebb",
+  "canvas": [
+    1024,
+    1536
+  ],
+  "patch": {
+    "x": 476,
+    "y": 110,
+    "width": 132,
+    "height": 146
+  },
+  "expressions": [
+    {
+      "id": "05",
+      "key": "smirk",
+      "name": "坏笑",
+      "layer": "layers/smirk.png",
+      "full": "full/05_坏笑.png",
+      "bubble": "bubbles/smirk.webp",
+      "changedPixels": 700
+    },
+    {
+      "id": "02",
+      "key": "smile",
+      "name": "微笑",
+      "layer": "layers/smile.png",
+      "full": "full/02_微笑.png",
+      "bubble": "bubbles/smile.webp",
+      "changedPixels": 5788
+    },
+    {
+      "id": "06",
+      "key": "embarrassed",
+      "name": "害羞",
+      "layer": "layers/embarrassed.png",
+      "full": "full/06_害羞.png",
+      "bubble": "bubbles/embarrassed.webp",
+      "changedPixels": 10669
+    },
+    {
+      "id": "07",
+      "key": "focus",
+      "name": "认真",
+      "layer": "layers/focus.png",
+      "full": "full/07_认真.png",
+      "bubble": "bubbles/focus.webp",
+      "changedPixels": 10003
+    },
+    {
+      "id": "11",
+      "key": "anger",
+      "name": "愤怒",
+      "layer": "layers/anger.png",
+      "full": "full/11_愤怒.png",
+      "bubble": "bubbles/anger.webp",
+      "changedPixels": 10592
+    },
+    {
+      "id": "14",
+      "key": "cry",
+      "name": "哭泣",
+      "layer": "layers/cry.png",
+      "full": "full/14_哭泣.png",
+      "bubble": "bubbles/cry.webp",
+      "changedPixels": 11438
+    }
+  ]
+}
