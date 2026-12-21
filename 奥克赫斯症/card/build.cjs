@@ -5,7 +5,7 @@ const { createHash } = require('node:crypto');
 const assert = require('node:assert/strict');
 
 const inputs = ['src/scene.json', 'src/opening.txt', 'src/lore.json'];
-const filename = '霜叶谷的初雪_A01.json';
+const filename = '霜叶谷的初雪_A01.1.json';
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = data => JSON.stringify(data, null, 2) + '\n';
 
@@ -43,10 +43,15 @@ function assemble() {
     ids.add(id);
     assert.equal(typeof constant, 'boolean');
     assert(Array.isArray(keys) && keys.length && new Set(keys).size === keys.length, '世界书关键词缺失或重复');
+    for (const key of keys) {
+      assert(plain(key) === key.trim() && !key.startsWith('/'), '世界书只收无首尾空格的字面关键词');
+    }
     return {
-      id, comment: plain(comment), keys: keys.map(plain), content: plain(content),
+      id, comment: plain(comment), keys, content: plain(content),
       enabled: true, constant, selective: false, secondary_keys: [],
-      insertion_order: 100 + index, position: 'before_char', extensions: {}
+      insertion_order: 100 + index, position: 'before_char',
+      // 原版酒馆另有全局递归开关，逐条禁止世界书互相唤起。
+      extensions: { exclude_recursion: true, prevent_recursion: true }
     };
   });
   const identity = {
@@ -54,11 +59,11 @@ function assemble() {
     scenario: scene.scenario, first_mes: opening, mes_example: ''
   };
   const data = {
-    ...identity, character_version: '0.1.0-a01', creator: '',
-    creator_notes: '霜叶谷序章试作。直接用自己的话回应妮丝即可。建议新建独立聊天。',
+    ...identity, character_version: '0.1.0-a01.1', creator: '',
+    creator_notes: '霜叶谷序章试作。直接用自己的话回应妮丝即可。请新建独立聊天，导入并关联内嵌世界书「初雪与留影 A01.1」。',
     system_prompt: '', post_history_instructions: '', alternate_greetings: [],
     tags: ['西幻', '旅行'], extensions: {},
-    character_book: { name: '初雪与留影', recursive_scanning: false, extensions: {}, entries }
+    character_book: { name: '初雪与留影 A01.1', recursive_scanning: false, extensions: {}, entries }
   };
   return { spec: 'chara_card_v2', spec_version: '2.0', ...identity, data };
 }

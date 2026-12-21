@@ -1,8 +1,8 @@
 {
-  "file": "霜叶谷的初雪_A01.json",
-  "version": "0.1.0-a01",
-  "bytes": 6315,
-  "sha256": "9ccac8bf1409447788b8c8828a19c0801ca8e079008cce4860d1d794f5dddc55",
+  "file": "霜叶谷的初雪_A01.1.json",
+  "version": "0.1.0-a01.1",
+  "bytes": 8968,
+  "sha256": "14895157f9151936b69e421e778fa99f032c3cf34f1266faba9007dee56816e4",
   "inputs": [
     "src/scene.json",
     "src/opening.txt",
@@ -10,7 +10,8 @@
   ],
   "loreIds": [
     1,
-    2
+    2,
+    3
   ],
   "scripts": [],
   "regex": [],
