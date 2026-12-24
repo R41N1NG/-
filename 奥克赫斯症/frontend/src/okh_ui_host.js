@@ -1,8 +1,8 @@
 /**
  * @module      okh_ui_host
- * @updated     2026-12-24 21:50
+ * @updated     2026-12-24 23:38
  * @status      active
- * @reason      仅向本卡提供通用双向关系事实格式，退出时清理
+ * @reason      优先从同卡 A03 状态机按 D74 已揭示楼层游标只读获取经校验的有效版本状态，无状态机时平滑回退宿主变量
  * @provides    { createHost }
  */
 OKH.host = (function () {
@@ -226,10 +226,15 @@ OKH.host = (function () {
       layoutTimer = 0;
     }
     /**
-     * 只读读取酒馆助手或聊天元数据中的 MVU 状态快照（未挂载状态脚本时返回 null）
+     * 只读读取截至已揭示楼层游标的经校验状态覆盖层（优先走本卡 __OKH_STATE__ 按楼层/分支读取，回退宿主变量）
+     * @param {number} [maxFloorIdx]
      */
-    function readVars() {
+    function readVars(maxFloorIdx) {
       try {
+        if (hostWin.__OKH_STATE__ && typeof hostWin.__OKH_STATE__.getUiOverlay === 'function') {
+          const overlay = hostWin.__OKH_STATE__.getUiOverlay(maxFloorIdx);
+          if (overlay && typeof overlay === 'object') return overlay;
+        }
         if (hostWin.TavernHelper && typeof hostWin.TavernHelper.getVariables === 'function') {
           const v = hostWin.TavernHelper.getVariables({ type: 'chat' });
           if (v && typeof v === 'object') return v.stat_data || v.okh || v;

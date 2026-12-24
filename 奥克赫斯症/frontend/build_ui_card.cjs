@@ -1,9 +1,9 @@
 /**
  * @module      build_ui_card
- * @updated     2026-12-24 23:08
+ * @updated     2026-12-24 23:38
  * @status      active
- * @reason      升级至 0.4.0-rc1.watch3 并统一向 card/dist 直出最新单文件 PNG 角色卡与校验清单，消除压缩包与回退 PNG 双轨文件歧义
- * @deps        png_card_codec, build_w09, encode_ui_assets.py
+ * @reason      合入 A03 后台状态锚定与版本校验脚本（5 模块单向耦合），升级卡片版本至 0.4.0-a03 并直出单文件 PNG
+ * @deps        png_card_codec, build_w09, build_state_script, encode_ui_assets.py
  * @provides    { buildUiCard, regexScripts, OUT, CARD_BASENAME }
  */
 'use strict';
@@ -15,6 +15,7 @@ const { execFileSync } = require('node:child_process');
 
 const { encodePngCard } = require('../tools/asset_pipeline/png_card_codec.cjs');
 const { compileW09Artifacts } = require('../讨论归档/世界书重构/W09/build_w09.cjs');
+const { compileStateScript } = require('../state/build_state_script.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(__dirname, 'src');
@@ -22,7 +23,7 @@ const OUT = path.join(ROOT, 'dist-tmp', 'v03_ui');
 const PUBLISHED_DIST = path.join(ROOT, 'card', 'dist');
 const PYTHON = 'C:\\WINDOWS\\py.exe';
 const CARD_BASENAME = '霜叶谷的初雪_融合界面测试卡';
-const UI_VERSION = '0.4.0-rc1.watch3';
+const UI_VERSION = '0.4.0-a03';
 
 // 严格按单向依赖拓扑拼接：纯函数推算、场景匹配与台账提取在前，资源与宿主居中，渲染组件随后，装配入口殿后
 const MODULES = [
@@ -113,7 +114,9 @@ function buildUiCard(opts) {
   const bundle = _loadAssets(Boolean(options.skipEncode));
   const baseCss = fs.readFileSync(path.join(SRC, 'okh_ui.css'), 'utf8');
   const script = _scriptContent(baseCss);
+  const stateCompiled = compileStateScript();
   fs.writeFileSync(path.join(OUT, 'okh_ui_script.js'), script, 'utf8');
+  fs.writeFileSync(path.join(OUT, 'okh_state_script.js'), stateCompiled.script, 'utf8');
 
   const uiOpening = fs.readFileSync(path.join(SRC, 'opening_ui.txt'), 'utf8')
     .replace(/^\uFEFF/, '')
@@ -142,18 +145,31 @@ function buildUiCard(opts) {
     world: card.data.character_book.name,
     regex_scripts: regexScripts(bundle),
     tavern_helper: {
-      scripts: [{
-        type: 'script',
-        enabled: true,
-        name: '霜叶谷的初雪·剧场界面与对白气泡',
-        id: _uuidFrom('script-main'),
-        content: script,
-        info: '立绘舞台、场景冷暖光影、对白高亮与手绘怀表面板。仅在本卡生效，换卡自动还原酒馆原貌。',
-        button: { enabled: false, buttons: [] },
-        data: {}
-      }],
+      scripts: [
+        {
+          type: 'script',
+          enabled: true,
+          name: '霜叶谷的初雪·剧场界面与对白气泡',
+          id: _uuidFrom('script-main'),
+          content: script,
+          info: '立绘舞台、场景冷暖光影、对白高亮与手绘怀表面板。仅在本卡生效，换卡自动还原酒馆原貌。',
+          button: { enabled: false, buttons: [] },
+          data: {}
+        },
+        {
+          type: 'script',
+          enabled: true,
+          name: '霜叶谷的初雪·状态锚定与版本校验',
+          id: _uuidFrom('script-state'),
+          content: stateCompiled.script,
+          info: '按聊天、明确楼号与选中分支维护序章状态，隔离系统尾楼与越权写入，换卡自动卸载。',
+          button: { enabled: false, buttons: [] },
+          data: {}
+        }
+      ],
       variables: {}
     },
+    okh_state: { version: stateCompiled.version, modules: stateCompiled.modules },
     okh_ui: { version: UI_VERSION, assets: bundle }
   };
 
@@ -177,10 +193,12 @@ function buildUiCard(opts) {
     jsonBytes: Buffer.byteLength(json, 'utf8'),
     jsonSha256: jsonSha256,
     scriptBytes: Buffer.byteLength(script, 'utf8'),
+    stateScriptBytes: stateCompiled.bytes,
     worldbookName: card.data.character_book.name,
     loreEntries: card.data.character_book.entries.length,
     regexCount: card.data.extensions.regex_scripts.length,
-    modules: MODULES.slice()
+    modules: MODULES.slice(),
+    stateModules: stateCompiled.modules.slice()
   };
   fs.writeFileSync(path.join(PUBLISHED_DIST, 'manifest_v04_ui.json'), JSON.stringify(uiManifest, null, 2) + '\n', 'utf8');
 

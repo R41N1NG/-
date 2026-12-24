@@ -1,9 +1,9 @@
 /**
  * @module      build_preview
- * @updated     2026-12-24 20:32
+ * @updated     2026-12-25 00:06
  * @status      active
- * @reason      在仿酒馆预览样本中增补真机实测同款 <wave_weather> 与 <Memory> 台账，供端到端验证剧场状态栏的多源动态解析与 D74 阅读揭示双游标
- * @deps        dist-tmp/v03_ui/霜叶谷的初雪_融合界面测试卡.json, okh_ui_script.js
+ * @reason      同步挂载 okh_state_script.js 与 okh_ui_script.js 双模块脚本，使离线预览页与酒馆助手真机一致运行 A03 状态机与剧场 UI 联调
+ * @deps        dist-tmp/v03_ui/霜叶谷的初雪_融合界面测试卡.json, okh_state_script.js, okh_ui_script.js
  * @provides    { buildPreview }
  */
 'use strict';
@@ -15,6 +15,7 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'dist-tmp', 'v03_ui');
 const CARD_JSON = path.join(OUT, '霜叶谷的初雪_融合界面测试卡.json');
 const SCRIPT = path.join(OUT, 'okh_ui_script.js');
+const STATE_SCRIPT = path.join(OUT, 'okh_state_script.js');
 
 const SAMPLE_FLOORS = [
   { isUser: true, text: '{{user}}往妮丝那边靠了半步，笑着问她学会回信怎么说。' },
@@ -116,6 +117,7 @@ q{color:var(--SmartThemeQuoteColor)}q::before,q::after{content:''}
 function buildPreview() {
   const card = JSON.parse(fs.readFileSync(CARD_JSON, 'utf8'));
   const script = fs.readFileSync(SCRIPT, 'utf8');
+  const stateScript = fs.existsSync(STATE_SCRIPT) ? fs.readFileSync(STATE_SCRIPT, 'utf8') : '';
   const regexes = card.data.extensions.regex_scripts.filter(function (r) { return !r.disabled; });
   const userName = '瑾岐橘';
 
@@ -144,7 +146,12 @@ function buildPreview() {
       tags: (card.data && card.data.tags) || [],
       extensions: {
         regex_scripts: card.data.extensions.regex_scripts,
-        tavern_helper: { scripts: [{ id: card.data.extensions.tavern_helper.scripts[0].id, name: card.data.extensions.tavern_helper.scripts[0].name, enabled: true }] },
+        tavern_helper: {
+          scripts: card.data.extensions.tavern_helper.scripts.map(function (s) {
+            return { id: s.id, name: s.name, enabled: s.enabled };
+          })
+        },
+        okh_state: card.data.extensions.okh_state,
         okh_ui: card.data.extensions.okh_ui
       }
     }
@@ -183,6 +190,7 @@ function buildPreview() {
     'window.SillyTavern = { getContext: function () { return window.__ST_CTX__; } };\n' +
     // 对齐酒馆助手 JS-Slash-Runner src/panel/script/iframe.ts 的真实注入方式：不做外部 </script 替身转义，直接裸放入 <script type="module"> 检验无截断
     '</script>\n' +
+    (stateScript ? '<script type="module">\n' + stateScript + '\n</script>\n' : '') +
     '<script type="module">\n' + script + '\n</script>\n' +
     '<script>var c=document.getElementById("chat");if(c)c.scrollTop=0;</script>\n' +
     '</body></html>';

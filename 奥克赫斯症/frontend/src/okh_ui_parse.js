@@ -1,8 +1,8 @@
 /**
  * @module      okh_ui_parse
- * @updated     2026-12-24 23:08
+ * @updated     2026-12-25 00:06
  * @status      active
- * @reason      补齐玩家景物/动作起手自然行文、零楼自设姓名、多句引号与真机预设尾部包裹（content/Memory）的原文核对边界，防止真机双向确认被过严句式误拦
+ * @reason      接入 A03 后台留影状态（pending/captured/sealed/failed）与 D74 阅读/已揭示双游标覆盖层分离，保证回看旧楼时现场时空不串入后文状态
  * @provides    { bondSource, DEFAULT_ITEMS, PRICE_GUIDE, parseFloorSnapshot, aggregateTimelineState }
  */
 OKH.parse = (function () {
@@ -503,7 +503,28 @@ OKH.parse = (function () {
     return tablePlot;
   }
 
-  function _buildMergedItems(rawItems, crystalSealed, watchState, moneyText, mvuItems) {
+  function _applyCrystalAuthorityToCard(card, crystalState, mvuCrystalStatus) {
+    if (mvuCrystalStatus === 'failed') {
+      card.state = '试拍未成';
+      card.desc = '本轮延时留影未能成功定格画面，需重新调整导魔回路或另取练习晶片再试。';
+      return;
+    }
+    if (mvuCrystalStatus === 'captured') {
+      card.state = '已显影待封存';
+      card.desc = '晶片表层已捕获倒数显影的魔力光影，需尽快施展封存术式以免画面散逸。';
+      return;
+    }
+    if (crystalState === 'sealed') {
+      if (mvuCrystalStatus === 'sealed' || !card.state || /^(?:完好|调试中|正常)$/.test(card.state)) {
+        card.state = '已封存留影';
+      }
+      if (mvuCrystalStatus === 'sealed' || !card.desc || card.desc === DEFAULT_ITEMS[0].desc) {
+        card.desc = '已成功封存霜叶谷雪地中的延时留影画面，注入微弱魔力即可点亮重看。';
+      }
+    }
+  }
+
+  function _buildMergedItems(rawItems, crystalState, mvuCrystalStatus, watchState, moneyText, mvuItems) {
     if (Array.isArray(mvuItems) && mvuItems.length) {
       return mvuItems.map(function (it) {
         if (typeof it === 'string') return { name: it, kind: '随身', holder: '', state: '', desc: '' };
@@ -520,10 +541,6 @@ OKH.parse = (function () {
     const list = DEFAULT_ITEMS.map(function (base) { return Object.assign({}, base); });
     list[1].state = watchState || '走针平稳';
     list[3].state = moneyText || '12 金 00 银';
-    if (crystalSealed) {
-      list[0].state = '已封存留影';
-      list[0].desc = '已成功封存霜叶谷雪地中的延时留影画面，注入微弱魔力即可点亮重看。';
-    }
 
     for (let i = 0; i < rawItems.length; i++) {
       const cur = rawItems[i];
@@ -565,6 +582,7 @@ OKH.parse = (function () {
         list.push(entry);
       }
     }
+    _applyCrystalAuthorityToCard(list[0], crystalState, mvuCrystalStatus);
     return list;
   }
 
@@ -581,6 +599,7 @@ OKH.parse = (function () {
     const sceneObj = opts.sceneObj || { place: '霜叶谷', period: '初雪', label: '初雪上午', weather: '初雪微风', activity: '', todo: '' };
     const assets = opts.assets;
     const mvu = opts.mvu || {};
+    const mvuRead = opts.mvuRead || (readIdx === revIdx ? mvu : {});
     const moneyText = opts.moneyText || '12 金 00 银';
 
     // 1. 现场时空层（截至 readIdx）
@@ -648,6 +667,15 @@ OKH.parse = (function () {
       }
     }
 
+    const rawCrystalObj = (mvu.crystal && typeof mvu.crystal === 'object') ? mvu.crystal : null;
+    const crystalAtValid = !rawCrystalObj || !Number.isInteger(rawCrystalObj.at) || rawCrystalObj.at < 0 || rawCrystalObj.at <= revIdx;
+    const mvuCrystalStatus = (rawCrystalObj && crystalAtValid && typeof rawCrystalObj.status === 'string') ? rawCrystalObj.status : '';
+    let crystalState = crystalSealed ? 'sealed' : '';
+    if (mvuCrystalStatus === 'sealed' || mvuCrystalStatus === 'captured' || mvuCrystalStatus === 'failed') {
+      crystalState = mvuCrystalStatus;
+    }
+    crystalSealed = crystalState === 'sealed';
+
     const mvuBonds = mvu.bonds || mvu.affection || {};
     const mvuOutfits = mvu.outfits || {};
     const mvuVitals = mvu.vitals || {};
@@ -706,9 +734,14 @@ OKH.parse = (function () {
       };
     }
 
-    // 汇总当前行程与约定事项（自身 + 已登场同伴公开约定）
+    // 汇总当前行程与约定事项（A03 显式变更 + 自身 + 已登场同伴公开约定）
     const selfProf = accProfiles.self || {};
     const mergedTodos = [];
+    if (Array.isArray(mvu.todos)) {
+      mvu.todos.map(_cleanTodoItem).filter(Boolean).forEach(function (t) {
+        if (mergedTodos.indexOf(t) < 0) mergedTodos.push(t);
+      });
+    }
     (selfProf.todos || []).forEach(function (t) { if (mergedTodos.indexOf(t) < 0) mergedTodos.push(t); });
     const revealedChars = Array.isArray(opts.revealedChars) ? opts.revealedChars : ['c1'];
     for (let r = 0; r < revealedChars.length; r++) {
@@ -717,15 +750,15 @@ OKH.parse = (function () {
     }
     if (!mergedTodos.length && sceneObj.todo) mergedTodos.push(sceneObj.todo);
 
-    const items = _buildMergedItems(accItems, crystalSealed, mvu.watchState || watchState, moneyText, mvu.items);
-    const activityText = mvu.activity || readPlot || (readIdx === revIdx ? hostPlot : '') || sceneObj.activity;
+    const items = _buildMergedItems(accItems, crystalState, mvuCrystalStatus, mvu.watchState || watchState, moneyText, mvu.items);
+    const activityText = mvuRead.activity || readPlot || (readIdx === revIdx ? hostPlot : '') || sceneObj.activity;
 
     return {
-      dateText: mvu.dateText || dateText,
+      dateText: mvuRead.dateText || dateText,
       dayIndex: dayIndex,
       climateZone: climateZone,
-      subPlace: subPlace,
-      weatherNow: mvu.weather || weatherNow,
+      subPlace: mvuRead.locationText || subPlace,
+      weatherNow: mvuRead.weather || weatherNow,
       weatherForecast: weatherObj,
       watchState: mvu.watchState || watchState,
       activityText: activityText,

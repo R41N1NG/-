@@ -1,8 +1,8 @@
 /**
  * @module      okh_ui_mount
- * @updated     2026-12-24 23:08
+ * @updated     2026-12-25 00:06
  * @status      active
- * @reason      将本局零楼自设称呼同步传入关系原文核对管道，支持玩家在正文中以自设姓名开口或第三人称行文
+ * @reason      分别按 D74 阅读游标与已揭示游标读取 A03 状态覆盖层，并订阅 okh:state-updated 事件使异步变量对账后怀表即时刷新
  * @deps        OKH.host, OKH.assets, OKH.scene, OKH.parse, OKH.shot, OKH.stage, OKH.watch, OKH.zero
  * @provides    { mount }
  */
@@ -752,7 +752,10 @@ OKH.mount = function mount() {
       : (revDomEntry ? revDomEntry.visitedUpTo : tl.visitedScenes);
     const lastSeenPlacesNow = revHistEntry ? revHistEntry.lastSeenUpTo : null;
 
-    const mvu = Object.assign({}, host.readVars() || {}, stateStatus || {});
+    const mvu = Object.assign({}, host.readVars(maxRevealedNumericId) || {}, stateStatus || {});
+    const mvuRead = (readIdx === maxRevealedNumericId)
+      ? mvu
+      : Object.assign({}, host.readVars(readIdx) || {}, stateStatus || {});
     const effectiveUserName = zeroState.name || mvu.userName || host.userName();
     const moneyText = _formatMvuMoney(mvu) || '12 金 00 银';
     const aggregated = OKH.parse.aggregateTimelineState({
@@ -763,6 +766,7 @@ OKH.mount = function mount() {
       sceneObj: sceneObj,
       assets: assets,
       mvu: mvu,
+      mvuRead: mvuRead,
       memTable: host.readMemoryTable(),
       moneyText: moneyText,
       playerName: effectiveUserName,
@@ -843,7 +847,7 @@ OKH.mount = function mount() {
       userBio: zeroState.about || '',
       userRank: mvu.userRank || '二阶正规冒险者',
       place: sceneObj.place,
-      subPlace: mvu.locationText || aggregated.subPlace || sceneObj.place,
+      subPlace: aggregated.subPlace || sceneObj.place,
       dateText: aggregated.dateText,
       clockText: clockText,
       periodLabel: sceneObj.label,
@@ -1085,6 +1089,11 @@ OKH.mount = function mount() {
         _applyClasses();
         _schedule();
       });
+      _listen(hostWin, 'okh:state-updated', function () {
+        peopleSig = '';
+        statusSig = '';
+        _schedule();
+      });
       _listen(hostDoc, 'focusin', _onFocusIn);
       _listen(hostDoc, 'focusout', _onFocusOut);
       if (typeof MOBILE_MQ.addEventListener === 'function') {
@@ -1217,7 +1226,7 @@ OKH.mount = function mount() {
   }
 
   const api = {
-    version: '0.4.0-rc1.watch3',
+    version: '0.4.0-a03',
     stop: stop,
     setScene: setScene,
     setState: setState,

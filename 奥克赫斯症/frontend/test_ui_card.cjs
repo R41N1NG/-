@@ -1,8 +1,8 @@
 /**
  * @module      test_ui_card
- * @updated     2026-12-24 23:13
+ * @updated     2026-12-25 00:06
  * @status      active
- * @reason      对齐 watch2/watch3 怀表美化样式表与关系原文核验增量后的 9 模块纯代码体积阈值（263KB < 300KB），继续严格拦截静态 Base64 资源混入
+ * @reason      扩充第 15 组 A03 状态机留影状态四态（pending/captured/sealed/failed）与 D74 阅读/已揭示双游标覆盖层隔离校验
  * @deps        build_ui_card, png_card_codec
  * @provides    { runUiCardTests }
  */
@@ -364,7 +364,70 @@ function runUiCardTests() {
   assert.match(aggRewindRead.charStates.c1.vitalState, /略感寒冷/);
   assert.equal(aggRewindRead.charStates.c1.records.length, 3, '已揭示的术式命名与留影实测记录应保留在私人记录抽屉中');
   assert.doesNotMatch(aggRewindRead.todos[0], /〔1〕|（高）/, '玩家可见待办应剥离开发编号与优先级黑话');
-  console.log('14/14 OKH.parse 多源台账提取、无换行粘连防卫与 D74 双游标聚合核验通过');
+  console.log('14/15 OKH.parse 多源台账提取、无换行粘连防卫与 D74 双游标聚合核验通过');
+
+  // 15. A03 后台状态机内嵌脚本与 UI 稀疏投影联合校验（防 0 楼默认文案遮蔽后文场景天象）
+  const thStateScript = card.data.extensions.tavern_helper.scripts[1];
+  assert.ok(thStateScript && thStateScript.enabled === true, '应内嵌启用 A03 状态机助手脚本');
+  assert.match(thStateScript.name, /状态锚定与版本校验/);
+  assert.doesNotMatch(thStateScript.content, /<\/(?:script|style)|<script|<!--|-->/i);
+  new vm.Script(thStateScript.content, { filename: 'okh_state_script.js' });
+  const fakeChat = [{ name: '霜叶谷的初雪', is_user: false, mes: card.data.first_mes, swipes: [card.data.first_mes], swipe_id: 0, variables: [] }];
+  const fakeStateWin = {
+    SillyTavern: {
+      getContext: function () {
+        return { characterId: 0, chatId: 'ui_join_test', chat: fakeChat, characters: [{ name: '霜叶谷的初雪', data: { extensions: { okh_state: true } } }] };
+      }
+    },
+    addEventListener: function () {}
+  };
+  fakeStateWin.parent = fakeStateWin;
+  vm.runInNewContext(thStateScript.content, { window: fakeStateWin, globalThis: fakeStateWin, Date: Date });
+  const overlay0 = fakeStateWin.__OKH_STATE__.getUiOverlay(0);
+  assert.equal(overlay0.silver, 1200);
+  assert.equal(overlay0.weather, undefined, '0 楼未改动的默认天气不应进入 UI 覆盖层遮蔽后续 <wave_weather>');
+  assert.equal(overlay0.bonds, undefined, '0 楼未发生变动的好感不应进入 UI 覆盖层遮蔽 <Memory> 增量');
+  const aggWithOverlay = OKH.parse.aggregateTimelineState({
+    floorSnaps: [snap0, snapUser, snap2],
+    readIdx: 2,
+    revealedIdx: 2,
+    sceneObj: OKH.scene.getScene('s01'),
+    assets: assets,
+    mvu: overlay0,
+    moneyText: '12 金 00 银',
+    revealedChars: ['c1']
+  });
+  assert.equal(aggWithOverlay.weatherNow, '小雪转阴，北风清冽', '挂载 A03 覆盖层后第 2 楼实时天象须正常透出');
+
+  // 验证 A03 crystal 状态在怀表随身行囊与私人记录中的权威映射，以及 D74 回看游标（mvuRead vs mvu）隔离
+  fakeChat.push({ name: '旅人', is_user: true, mes: '快看看拍成没有。' });
+  fakeChat.push({ name: '霜叶谷的初雪', is_user: false, mes: '山风吹晃了晶片。', swipes: ['山风吹晃了晶片。'], swipe_id: 0, variables: [] });
+  fakeStateWin.__OKH_STATE__.applyPatch(2, {
+    silverDelta: -15,
+    dateText: '霜月十二日',
+    locationText: '霜叶谷·老巴特工坊外',
+    weather: '阵雪微寒',
+    crystal: { status: 'failed' },
+    todos: ['去老巴特工坊补购练习冰晶片']
+  }, { token: 'ui-crystal-failed' });
+  const overlay2Fail = fakeStateWin.__OKH_STATE__.getUiOverlay(2);
+  const aggFailed = OKH.parse.aggregateTimelineState({
+    floorSnaps: [snap0, snapUser, snap2],
+    readIdx: 0,
+    revealedIdx: 2,
+    sceneObj: OKH.scene.getScene('s01'),
+    assets: assets,
+    mvu: overlay2Fail,
+    mvuRead: overlay0,
+    moneyText: '11 金 85 银',
+    revealedChars: ['c1']
+  });
+  assert.equal(aggFailed.items[0].state, '试拍未成', 'A03 权威 crystal:failed 须优先驱动随身晶片状态且不被正文封存词误覆写');
+  assert.equal(aggFailed.dateText, '', 'D74 回看第 0 楼时 mvuRead 保持第 0 楼空日期，不串入第 2 楼 A03 日期');
+  assert.equal(aggFailed.subPlace, '', 'D74 回看第 0 楼时 mvuRead 保持第 0 楼子地点，不串入第 2 楼 A03 地点');
+  assert.equal(aggFailed.todos[0], '去老巴特工坊补购练习冰晶片', 'D74 回看第 0 楼时持续约定列表仍保留第 2 楼已揭示更新');
+  fakeStateWin.__OKH_STATE__.stop();
+  console.log('15/15 A03 内嵌状态机脚本挂载、留影状态闭环与 D74 双游标稀疏投影核验通过');
 }
 
 if (require.main === module) {
