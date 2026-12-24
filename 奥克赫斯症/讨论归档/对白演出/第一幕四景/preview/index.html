@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>霜叶谷的初雪 · 四景试演</title><link rel="stylesheet" href="art.css">
+<body><main id="page">
+<section id="stage" aria-label="立绘舞台">
+<div class="back"></div><div class="glaze"></div><div id="flakes"></div><div id="actors"></div>
+<div id="subtitle"><small></small><b></b></div>
+<div class="sky"><button class="brooch" aria-label="打开怀表栏"><img src="wp/charm.png"></button><button id="place" title="切换场景"><strong></strong><small></small></button>
+<button class="round" id="cast" aria-label="单人、双人与跟随对白" title="切换镜头" data-icon="pair"></button><button class="round" id="eye" aria-label="隐藏或显示人物" title="查看背景" data-icon="eye"></button></div>
+<div class="switch"><button data-prev aria-label="上一句" data-icon="left"></button><b class="speaker"></b><button data-next aria-label="下一句" data-icon="right"></button></div>
+</section>
+<section id="paper"><header><div class="switch"><button data-prev aria-label="上一句" data-icon="left"></button><b class="speaker"></b><button data-next aria-label="下一句" data-icon="right"></button></div>
+<button id="full" data-icon="book">全文</button><button class="menu" data-icon="grid">场景</button><button id="larger" title="调整字号" aria-label="调整字号">字号</button><button id="sideBtn" data-icon="watch" title="怀表" aria-label="怀表"></button></header>
+<article id="reader" tabindex="0" aria-label="连续正文"></article>
+<footer><div id="progress"><button id="prev" data-icon="left">上一节</button><input aria-label="阅读进度" type="range" id="range" max="1000" value="0"><span id="pct">0%</span><button id="next">下一节</button></div>
+<form id="draft"><i data-icon="feather"></i><input id="line" autocomplete="off" placeholder="写下你的回应…" aria-label="回应草稿"><button title="预览本地草稿" aria-label="预览本地草稿" data-icon="send"></button></form></footer></section>
+<button id="shade" hidden aria-label="关闭人物栏"></button>
+<aside id="right"><div class="engraving"></div><div class="watchArt"><button id="smallWatch" title="放大怀表" aria-label="放大怀表"></button><p class="hour"></p><div class="address"></div></div>
+<button class="round cross" id="fold" data-icon="close" aria-label="收起怀表栏"></button>
+<nav><button class="on" data-icon="pair">人物</button><button data-icon="land">地点</button><button data-icon="book">篇章</button></nav><div id="list"></div></aside>
+</main>
+<dialog id="gallery"><div class="modalTitle">选择场景<button class="round" data-exit data-icon="close" aria-label="关闭"></button></div><div id="choices"></div></dialog>
+<dialog id="zoom"><button class="round cross" data-exit data-icon="close" aria-label="返回"></button><button id="bigWatch" title="开合表盖" aria-label="开合表盖"></button><p class="hour"></p><div class="address"></div></dialog>
+<dialog id="sample"><div class="modalTitle">回应草稿<button class="round" data-exit data-icon="close" aria-label="返回"></button></div><p></p><small>仅在本页预览，未发送。</small></dialog>
+<div id="hint" role="status"></div>
+<script src="scene.js"></script><script src="stage.js"></script></body></html>
