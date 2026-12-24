@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0a1527"><title>霜叶谷的初雪 · 北境旅行记</title>
+<link rel="stylesheet" href="zero.css"></head>
+<body>
+<main id="zero" data-page="home">
+<div class="painting" aria-hidden="true"></div><div class="shade"></div><div id="snow" aria-hidden="true"></div>
+<div class="frame" aria-hidden="true"></div>
+<button type="button" class="pendant" data-go="guide" aria-label="打开旅途指南" title="旅途指南"><img src="art/watch.png" alt=""></button>
+<button type="button" id="weather" aria-label="飘雪" aria-pressed="true" title="切换飘雪" data-icon="snow"></button>
+<section id="home" class="page" aria-labelledby="title">
+<div class="logo">
+<svg class="mark" viewBox="0 0 320 56" aria-hidden="true"><g stroke-width="1.1">
+<path d="M3 48H105L131 23 139 31 160 8 183 32 191 24 215 48H317M89 48l17-6 10 3 14-5 13 2 17-24-3 13 8-3 11 13 10-7 10 11 7-2 26 5M130 24l-4 12 7-6 4 5m55-9 6 12-6-4M116 38l-5-4-12 10M205 37l5-3 12 11M61 43h34m130 0h34M160 0v4m-17 3 3 6m31-6-3 6"/>
+<path fill="currentColor" stroke="none" d="m105 13 2 8 7 2-7 2-2 8-2-8-7-2 7-2z M216 9l1.5 6 6 1.5-6 1.5-1.5 6-1.5-6-6-1.5 6-1.5zM19 44l4 4-4 4-4-4ZM301 44l4 4-4 4-4-4Z"/></g></svg>
+<h1 id="title">霜叶谷<span>的</span>初雪</h1>
+<div class="fine"><i></i>北境旅行记<i></i></div></div>
+<p class="question">“哥哥，三秒钟，够我跑到你身边吗？”</p>
+<nav aria-label="主菜单">
+<button class="main gold" type="button" data-action="go"><span data-icon="compass">启　程</span></button>
+<button class="main blue" type="button" data-go="records"><span data-icon="bookmark">读取存档</span></button>
+<div class="secondary"><button type="button" data-go="profile" data-icon="pen">我的自设</button><i></i><button type="button" data-go="guide" data-icon="book">旅途指南</button></div>
+<button id="signed" type="button" data-go="profile" hidden></button>
+</nav></section>
+<section class="page sheet" hidden id="profile" aria-labelledby="profileTitle">
+<header><h2 id="profileTitle" data-icon="pen">我的自设</h2><button class="close" data-go="home" aria-label="取消修改" data-icon="close"></button></header>
+<p class="intro">你和妹妹妮丝都是古兰收养的孩子，从小一起长大。如今你已是二阶冒险者，和妮丝一起来到了霜叶谷。</p>
+<form id="form" autocomplete="off">
+<label for="name">你的称呼 <small>选填</small></label>
+<input id="name" maxlength="32" placeholder="留空沿用酒馆称呼" autocomplete="off">
+<label for="about">关于你 <small id="counter">0 / 1400</small></label>
+<textarea id="about" rows="4" maxlength="1400" placeholder="可以写下职业、外貌、习惯，或你们之间的小事。&#10;例如，我是个弓手，习惯把备用弓弦缠在手腕上。"></textarea>
+<p class="note">两项都可以留空。自设保存在本机，不改动酒馆资料。</p>
+<div class="row"><button type="submit" class="plain" value="save">保存自设</button><button type="submit" class="main gold" value="start"><span data-icon="compass">保存并启程</span></button></div>
+</form></section>
+<section class="page sheet" hidden id="guide" aria-labelledby="guideTitle">
+<header><h2 id="guideTitle" data-icon="book">旅途指南</h2><button class="close" data-go="home" aria-label="返回标题" data-icon="close"></button></header>
+<div class="caption"><img src="art/1smile.webp" alt=""><div><b>阿格莉·妮丝</b><small>你的妹妹　·　二阶法师</small></div></div>
+<p>今年，霜叶谷的第一场雪比往常来得早。镇上的人忙着筹备冬日庆典，妮丝却趁着天刚亮，就把你拉到了湖边。</p>
+<p>过去每逢留影，你和妮丝总有一个人得留在晶片后面。妮丝琢磨了一路，终于想出了让晶片晚三秒亮起来的法子。</p>
+<p class="quote">“这次，我们两个都能拍进去了。”</p>
+<details><summary>我是谁？</summary><p>你是妮丝的哥哥。你和妮丝从小就在古兰身边长大，都是她收养的孩子。你如今是二阶冒险者，具体职业由你决定。</p></details>
+<details><summary>怎样开始和续玩？</summary><p>直接启程，也可以先在「我的自设」里写两句。读到妮丝的邀请后，写下你想说的话或想做的事。这里可以把回应存成草稿，从「读取存档」继续。</p></details>
+<details><summary>本机存档与请求用量</summary><p id="mode">离线试演只在当前浏览器保存自设和草稿，不发送消息，也不调用模型。正式游玩时，提前补写日记等私人记录可能产生额外请求和费用。</p><label class="check"><input type="checkbox" id="allow">允许提前补写私人记录</label><p>此处只记录偏好。关闭后，主动翻阅缺页时仍可能需要补写。</p></details>
+<div class="row"><button type="button" class="plain" data-go="profile">我的自设</button><button type="button" class="main gold" data-action="go"><span data-icon="compass">启　程</span></button></div></section>
+<section class="page sheet" hidden id="records" aria-labelledby="rtitle"><header><h2 id="rtitle" data-icon="bookmark">读取存档</h2><button class="close" data-go="home" aria-label="返回标题" data-icon="close"></button></header>
+<div id="slots"></div><p class="note" id="slotnote"></p><div class="row"><button class="plain" data-go="home">返回标题</button><button class="main gold" data-action="go"><span data-icon="compass">新的旅程</span></button></div></section>
+<section class="page sheet" hidden id="story" aria-label="序章">
+<header><h2 data-icon="snow">霜叶谷的初雪</h2><button class="close" id="return" aria-label="返回标题" data-icon="home"></button></header>
+<div class="meta"><span>序章　·　湖畔</span><button id="identity" data-icon="pen" aria-label="查看本局自设"></button></div>
+<article id="lines"></article>
+<form id="response"><label class="draftlabel" for="words">你的回应<small id="saved">本机草稿</small></label><textarea rows="2" id="words" maxlength="2000" placeholder="此刻，你想对妮丝说什么，或做些什么？"></textarea><div class="row"><button class="plain" type="button" data-action="back">返回标题</button><button type="submit" class="main gold"><span data-icon="bookmark">保存草稿</span></button></div></form>
+</section>
+<dialog id="detail"><header><h2 data-icon="pen">本次旅程</h2><button class="close" id="dismiss" aria-label="关闭" data-icon="close"></button></header><h3></h3><p></p></dialog>
+<output id="toast" role="status"></output>
+</main><script src="opening.js"></script><script src="zero.js"></script></body></html>
