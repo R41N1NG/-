@@ -1,8 +1,8 @@
 /**
  * @module      okh_ui_mount
- * @updated     2026-12-24 21:50
+ * @updated     2026-12-24 23:08
  * @status      active
- * @reason      将当前分支有效原文与版本交给好感核验，修复同长度编辑缓存
+ * @reason      将本局零楼自设称呼同步传入关系原文核对管道，支持玩家在正文中以自设姓名开口或第三人称行文
  * @deps        OKH.host, OKH.assets, OKH.scene, OKH.parse, OKH.shot, OKH.stage, OKH.watch, OKH.zero
  * @provides    { mount }
  */
@@ -753,6 +753,7 @@ OKH.mount = function mount() {
     const lastSeenPlacesNow = revHistEntry ? revHistEntry.lastSeenUpTo : null;
 
     const mvu = Object.assign({}, host.readVars() || {}, stateStatus || {});
+    const effectiveUserName = zeroState.name || mvu.userName || host.userName();
     const moneyText = _formatMvuMoney(mvu) || '12 金 00 银';
     const aggregated = OKH.parse.aggregateTimelineState({
       floorSnaps: tl.floorSnaps,
@@ -764,6 +765,7 @@ OKH.mount = function mount() {
       mvu: mvu,
       memTable: host.readMemoryTable(),
       moneyText: moneyText,
+      playerName: effectiveUserName,
       revealedChars: revealedCharsNow,
       lastSeenPlaces: lastSeenPlacesNow
     });
@@ -829,7 +831,6 @@ OKH.mount = function mount() {
       };
     });
     const isMarked = rawBookmarks.some(function (b) { return String(b.mesId) === String(currentActiveMesId); });
-    const effectiveUserName = zeroState.name || mvu.userName || host.userName();
     if (view.zero) {
       view.zero.syncFloorBanner(chatEl, {
         displayName: effectiveUserName,
@@ -1216,7 +1217,7 @@ OKH.mount = function mount() {
   }
 
   const api = {
-    version: '0.4.0-rc1.watch2',
+    version: '0.4.0-rc1.watch3',
     stop: stop,
     setScene: setScene,
     setState: setState,

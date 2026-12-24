@@ -1,8 +1,8 @@
 /**
  * @module      build_ui_card
- * @updated     2026-12-24 20:28
+ * @updated     2026-12-24 23:08
  * @status      active
- * @reason      装配纯函数台账快照提取器 okh_ui_parse.js 并升级至 0.4.0-rc1，将原版状态栏的核心角色羁绊好感、衣装体感、历法天象、随身器物与行程约定完整融入剧场
+ * @reason      升级至 0.4.0-rc1.watch3 并统一向 card/dist 直出最新单文件 PNG 角色卡与校验清单，消除压缩包与回退 PNG 双轨文件歧义
  * @deps        png_card_codec, build_w09, encode_ui_assets.py
  * @provides    { buildUiCard, regexScripts, OUT, CARD_BASENAME }
  */
@@ -22,7 +22,7 @@ const OUT = path.join(ROOT, 'dist-tmp', 'v03_ui');
 const PUBLISHED_DIST = path.join(ROOT, 'card', 'dist');
 const PYTHON = 'C:\\WINDOWS\\py.exe';
 const CARD_BASENAME = '霜叶谷的初雪_融合界面测试卡';
-const UI_VERSION = '0.4.0-rc1.watch2';
+const UI_VERSION = '0.4.0-rc1.watch3';
 
 // 严格按单向依赖拓扑拼接：纯函数推算、场景匹配与台账提取在前，资源与宿主居中，渲染组件随后，装配入口殿后
 const MODULES = [

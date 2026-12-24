@@ -1,9 +1,9 @@
 /**
  * @module      okh_ui_parse
- * @updated     2026-12-24 21:50
+ * @updated     2026-12-24 23:08
  * @status      active
- * @reason      关系事实按原文和阅读进度核对，统一四人好感取值与显示
- * @provides    { DEFAULT_ITEMS, PRICE_GUIDE, parseFloorSnapshot, aggregateTimelineState }
+ * @reason      补齐玩家景物/动作起手自然行文、零楼自设姓名、多句引号与真机预设尾部包裹（content/Memory）的原文核对边界，防止真机双向确认被过严句式误拦
+ * @provides    { bondSource, DEFAULT_ITEMS, PRICE_GUIDE, parseFloorSnapshot, aggregateTimelineState }
  */
 OKH.parse = (function () {
   'use strict';
@@ -65,6 +65,15 @@ OKH.parse = (function () {
   const PLACE_TAIL_RE = /^(.{2,18}?(?:松林空地|空地|二楼客房|客房|一层大堂|大堂|石木旅店|旅店|客栈|青石主街|主街|早集|集市|工坊|驿镇|冰湖|松林|霜叶谷|小院|家中))(?=[顺推走踏回坐躺鞋山冰妮伊奥古他她你我])/;
 
   // D11 / D17 / D29 / D74。模型判断是否相互确认，当前分支的原句证明出处。
+  const REJECT_RE = /假如|假设|如果|要是|倘若|幻想|做梦|梦见|梦里|开玩笑|演练|扮演|假装|并没有|没有说|没说|未曾说|不愿(?!意吗)|不能答应|不答应|拒绝|没答应|不喜欢|不想(?!再只)|不可以|不接受|没有答应|还没想好|只当|只做|只想做兄妹|只是兄妹|只做兄妹|只想当|只愿做|当妹妹|另有所爱|算了吧|还没准备好|从未答应|只把|再考虑|考虑一下/;
+  const BARE_NO_RE = /^(?:不|不了|不行|不可以|不要|抱歉|对不起|以后再说|嗯？|不确定)$/;
+  // 排除把同行、邀约等一般答复误记为伴侣关系。单凭用词不能成立。
+  const PAIR_WORD_RE = /恋人|交往|情侣|男女朋友|女朋友|男朋友|爱人|伴侣|相恋|结婚|嫁给|娶你|在一起|我也喜欢你|我也爱你|相爱/;
+  const NAMED_LINE_RE = /^([^：:“"「『＂，,。！？!?；;]{1,18})[：:]\s*(?:(?:\[[^\]]{0,28}\]|【[^】]{0,28}】|（[^）]{0,28}）|\([^)]{0,28}\))\s*){0,2}(.+)$/;
+  const OTHER_SUBJ_PRE_RE = /(?:^|[，,\s])(?:阿格莉·妮丝|妮丝|妮娅|伊丝娜|奥罗拉|古兰|她|少女|有人|旁人|对方)[^我你他哥哥“"「『＂]{0,16}(?:说|道|问|反问|答|喊|笑|叹|打趣|开口|低语|喃喃|写道)?[：:，,\s]*$/;
+  const OTHER_SUBJ_POST_RE = /^[，,\s]*(?:阿格莉·妮丝|妮丝|妮娅|伊丝娜|奥罗拉|古兰|她|少女|有人|旁人|对方)[^我你他哥哥“"「『＂]{0,16}(?:说|道|问|反问|答|喊|笑|叹|打趣|开口|低语|喃喃)/;
+  const NISE_NARR_PRE_RE = /(?:^|[，,\s])(?:阿格莉·妮丝|妮丝|妮娅)[^：:“"「『＂伊丝娜奥罗拉古兰]{0,24}(?:说|道|答|应|喊|笑|开口|低语|轻声|小声|点头)[^：:“"「『＂伊丝娜奥罗拉古兰]{0,8}[：:，,\s]*$/;
+
   // 只在完整宿主消息上核对。玩家可代写双方，但不能单凭玩家粘贴的标签过关。
   function scoreOf(raw) {
     if (typeof raw !== 'number' && !(typeof raw === 'string' && /^\s*\d+(?:\.\d+)?\s*$/.test(raw))) return null;
@@ -73,76 +82,155 @@ OKH.parse = (function () {
   }
 
   function evidenceLines(raw) {
-    return raw.replace(/<(wave_plan|think|thinking|memory|status_bar|wave_weather|details|pre|code)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi,' ')
-      .replace(/\x3c!--[\s\S]*?(?:--\x3e|$)/g,' ')
-      .replace(/~{3}[\s\S]*?(?:~{3}|$)|\x60{3}[\s\S]*?(?:\x60{3}|$)/g,' ')
-      .split(/\r?\n/).map(s => s.replace(/\*/g,'').trim()).filter(s=>s && !/^>/.test(s));
+    return String(raw || '')
+      .replace(/<(wave_plan|think|thinking|memory|status_bar|wave_weather|details|pre|code)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi, ' ')
+      .replace(/<\/?content\b[^>]*>/gi, '\n')
+      .replace(/\x3c!--[\s\S]*?(?:--\x3e|$)/g, ' ')
+      .replace(/~{3}[\s\S]*?(?:~{3}|$)|\x60{3}[\s\S]*?(?:\x60{3}|$)/g, ' ')
+      .split(/\r?\n/)
+      .map(function (s) {
+        return s.replace(/\*\*([^*]+)\*\*/g, '$1')
+          .replace(/\*(\s*(?:\[[^\]]*\]|【[^】]*】)\s*)\*/g, '$1')
+          .replace(/\*([^*\r\n“"”「」『』＂\[\]【】]{1,60})\*/g, '$1。')
+          .replace(/\*/g, '')
+          .trim();
+      })
+      .filter(function (s) { return s && !/^>/.test(s); });
   }
 
   function cleanLine(s) {
-    return String(s || '').trim().replace(/^[“「『"＂]|[”」』"＂]$/g,'').trim()
-      .replace(/[。！!…，,]+$/g,'').trim();
+    return String(s || '').trim().replace(/^[“「『"＂]|[”」』"＂]$/g, '').trim()
+      .replace(/[。！!…，,]+$/g, '').trim();
   }
 
-  function mutualAt(rows, i, event, assets) {
-    const reply = rows[i], player = rows[i-1], previous = rows[i-2];
+  function _sentenceMatches(candidate, expected) {
+    if (!candidate) return false;
+    if (cleanLine(candidate) === expected) return true;
+    const parts = String(candidate).split(/[。！？!?；;]+/);
+    for (let i = 0; i < parts.length; i++) {
+      if (parts[i] && !REJECT_RE.test(parts[i]) && cleanLine(parts[i]) === expected) return true;
+    }
+    return false;
+  }
+
+  function _extractDialogueQuotes(line) {
+    const re = /“([^”]+)”|"([^"]+)"|「([^」]+)」|『([^』]+)』|＂([^＂]+)＂/g;
+    const list = [];
+    let m;
+    while ((m = re.exec(line)) !== null) {
+      const text = m[1] || m[2] || m[3] || m[4] || m[5] || '';
+      const pre = line.slice(0, m.index).split(/[。！？!?；;]/).pop() || '';
+      const post = line.slice(m.index + m[0].length).split(/[。！？!?；;]/)[0] || '';
+      list.push({ text: text, pre: pre, post: post });
+    }
+    return list;
+  }
+
+  function _normalizePlayerAliases(str, playerNames, assets) {
+    let out = String(str || '');
+    for (let i = 0; i < playerNames.length; i++) {
+      const nm = playerNames[i];
+      if (nm && !assets.speakerCodeOf(nm)) out = out.split(nm).join('我');
+    }
+    return out;
+  }
+
+  function _playerLineMatches(line, expected, playerNames, assets) {
+    if (REJECT_RE.test(line)) return false;
+    const m = NAMED_LINE_RE.exec(line);
+    if (m) {
+      const sp = m[1].trim();
+      if (assets.speakerCodeOf(sp)) return false;
+      const isPlayer = playerNames.indexOf(sp) >= 0 || /^(?:哥哥|我|你|他|\{\{user\}\})$/.test(sp);
+      if (isPlayer) return _sentenceMatches(m[2], expected);
+      const normSp = _normalizePlayerAliases(sp, playerNames, assets);
+      if (!/(?:我|你|他|哥哥)/.test(normSp)) return false;
+    }
+    const quotes = _extractDialogueQuotes(line);
+    if (quotes.length) {
+      for (let i = 0; i < quotes.length; i++) {
+        const q = quotes[i];
+        const pre = _normalizePlayerAliases(q.pre, playerNames, assets);
+        const post = _normalizePlayerAliases(q.post, playerNames, assets);
+        if (OTHER_SUBJ_PRE_RE.test(pre) || OTHER_SUBJ_POST_RE.test(post)) continue;
+        if (_sentenceMatches(q.text, expected)) return true;
+      }
+      return false;
+    }
+    return !OTHER_SUBJ_PRE_RE.test(line) && _sentenceMatches(line, expected);
+  }
+
+  function _partnerLineMatches(line, expected, isUserRow, assets) {
+    if (REJECT_RE.test(line)) return false;
+    const m = NAMED_LINE_RE.exec(line);
+    if (m) return assets.speakerCodeOf(m[1]) === 'c1' && _sentenceMatches(m[2], expected);
+    if (isUserRow) return false;
+    const quotes = _extractDialogueQuotes(line);
+    for (let i = 0; i < quotes.length; i++) {
+      if (NISE_NARR_PRE_RE.test(quotes[i].pre) && _sentenceMatches(quotes[i].text, expected)) return true;
+    }
+    return false;
+  }
+
+  function mutualAt(rows, i, event, assets, customPlayerName) {
+    const reply = rows[i], player = rows[i - 1], previous = rows[i - 2];
     if (!reply || reply.user || !player || !player.user || !event || !assets) return false;
     if (event.kind !== '相恋' || assets.speakerCodeOf(event.who) !== 'c1') return false;
     if (typeof event.player !== 'string' || typeof event.partner !== 'string') return false;
     const a = cleanLine(event.player), b = cleanLine(event.partner);
     if (!a || !b || a.length > 240 || b.length > 240) return false;
-    const reject = /假如|假设|如果|要是|倘若|幻想|做梦|梦见|开玩笑|演练|扮演|假装|不愿(?!意吗)|不能答应|不答应|拒绝|没答应|不喜欢|不想(?!再只)|不可以|不接受|没有答应|还没想好|只当|只做|只想做兄妹|只是兄妹|只做兄妹|只想当|只愿做|当妹妹|另有所爱|算了吧|还没准备好|从未答应|只把|再考虑|考虑一下/;
-    if (reject.test(a) || reject.test(b)) return false;
-    if (/^(?:不|不了|不行|不可以|不要|抱歉|对不起|以后再说|嗯？|不确定)$/.test(a) ||
-        /^(?:不|不了|不行|不可以|不要|抱歉|对不起|以后再说|嗯？|不确定)$/.test(b)) return false;
-    // 排除把同行、邀约等一般答复误记为伴侣关系。单凭用词不能成立。
-    const pair = /恋人|交往|情侣|男女朋友|女朋友|男朋友|爱人|伴侣|相恋|结婚|嫁给|娶你|在一起|我也喜欢你|我也爱你|相爱/;
-    if (!pair.test(a) && !pair.test(b)) return false;
+    if (REJECT_RE.test(a) || REJECT_RE.test(b) || BARE_NO_RE.test(a) || BARE_NO_RE.test(b)) return false;
+    if (!PAIR_WORD_RE.test(a) && !PAIR_WORD_RE.test(b)) return false;
     if (/伊丝娜|奥罗拉|古兰/.test(a)) return false;
-    const named = /^([^：:]{1,22})[：:]\s*(?:\[[^\]]{0,28}\]|（[^）]{0,28}）)?\s*(.+)$/;
-    const matches = (line, expected) => cleanLine(line) === expected;
-    const fromPlayer = evidenceLines(player.raw).some(line => {
-      if (reject.test(line)) return false;
-      const m = named.exec(line);
-      if (m) return (m[1].trim() === player.name || /^(?:哥哥|我|你|\{\{user\}\})$/.test(m[1].trim())) && matches(m[2],a);
-      if (matches(line,a)) return true;
-      const q = /^(?:我|哥哥|你)[^“「"：:]{0,60}[“「"]([^”」"]+)[”」"]/.exec(line);
-      return q && matches(q[1],a);
+    const playerNames = [customPlayerName, player.name]
+      .map(function (n) { return String(n || '').trim(); })
+      .filter(Boolean)
+      .sort(function (x, y) { return y.length - x.length; });
+    const fromPlayer = evidenceLines(player.raw).some(function (line) {
+      return _playerLineMatches(line, a, playerNames, assets);
     });
     if (!fromPlayer) return false;
-    const partnerSaid = row => row && evidenceLines(row.raw).some(line => {
-      const m = named.exec(line);
-      return m && assets.speakerCodeOf(m[1]) === 'c1' && !reject.test(line) && matches(m[2],b);
-    });
-    return partnerSaid(reply) || partnerSaid(player) || (previous && !previous.user && partnerSaid(previous));
+    const partnerSaid = function (row) {
+      return Boolean(row) && evidenceLines(row.raw).some(function (line) {
+        return _partnerLineMatches(line, b, row.user, assets);
+      });
+    };
+    return partnerSaid(reply) || partnerSaid(player) || Boolean(previous && !previous.user && partnerSaid(previous));
   }
 
   function bondSource(m) {
     if (!m || m.is_system || m.is_hidden || typeof m.mes !== 'string') return null;
     const raw = m.mes, swipe = m.swipe_id ?? 0;
     if (Array.isArray(m.swipes) && m.swipes.length && m.swipes[swipe] !== raw) return null;
-    const row = { user: Boolean(m.is_user), raw, swipe, name:m.name };
-    if (row.user || !raw.includes('结缘|')) return row;
-    const tag = /(?:^|\n)[ \t]*\x3c!--\s*结缘\|([^|\r\n<>]+)\|相恋\|([^|\r\n<>]+)\|([^|\r\n<>]+)--\x3e\s*$/.exec(raw);
-    if (!tag || raw.split('结缘|').length !== 2) return row;
+    const row = { user: Boolean(m.is_user), raw, swipe, name: m.name };
+    if (row.user || !raw.includes('结缘')) return row;
+    const tagHits = raw.match(/\x3c!--\s*结缘\s*\|/g);
+    if (!tagHits || tagHits.length !== 1) return row;
+    const tag = /(?:^|\n)[ \t]*\x3c!--\s*结缘\s*\|\s*([^|\r\n<>]+?)\s*\|\s*相恋\s*\|\s*([^|\r\n<>]+?)\s*\|\s*([^|\r\n<>]+?)\s*--\x3e/.exec(raw);
+    if (!tag) return row;
+    const tail = raw.slice(tag.index + tag[0].length)
+      .replace(/<\/content\s*>/gi, ' ')
+      .replace(/<(Memory|status_bar)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ')
+      .trim();
+    if (tail) return row;
     const body = raw.slice(0, tag.index);
     if (!evidenceLines(body).length || evidenceLines(body + '\n#end').pop() !== '#end') return row;
-    row.fact = {kind:'相恋',who:tag[1].trim(),player:tag[2],partner:tag[3]};
+    row.fact = { kind: '相恋', who: tag[1].trim(), player: tag[2], partner: tag[3] };
     return row;
   }
 
-  function mutualIndex(rows, through, events, assets) {
-    const last = Math.min(through,rows.length-1);
+  function mutualIndex(rows, through, events, assets, customPlayerName) {
+    const last = Math.min(through, rows.length - 1);
     let at = -1;
-    for (let i=1; i<=last; i++) {
-      if (rows[i]?.fact && mutualAt(rows,i,rows[i].fact,assets)) { at=i; break; }
+    for (let i = 1; i <= last; i++) {
+      if (rows[i]?.fact && mutualAt(rows, i, rows[i].fact, assets, customPlayerName)) { at = i; break; }
     }
     // MVU 可传带来源的事实。核对选中版本、楼层、原文和双方发言，忽略裸布尔值。
     if (Array.isArray(events)) for (const e of events) {
       const i = e && e.at;
-      if (!Number.isInteger(i) || i<1 || i>last || (at>=0 && i>=at)) continue;
-      const row=rows[i];
-      if (row && row.swipe===e.swipe && row.raw===e.source && mutualAt(rows,i,e,assets)) at=i;
+      if (!Number.isInteger(i) || i < 1 || i > last || (at >= 0 && i >= at)) continue;
+      const row = rows[i];
+      if (row && row.swipe === e.swipe && row.raw === e.source && mutualAt(rows, i, e, assets, customPlayerName)) at = i;
     }
     return at;
   }
@@ -519,7 +607,7 @@ OKH.parse = (function () {
     // 2. 持续养成与持有层（截至 revIdx）
     const accProfiles = Object.create(null);
     const accBonds = Object.create(null);
-    const agreedAt = mutualIndex(opts.sources || [], revIdx, mvu.bondEvents, assets);
+    const agreedAt = mutualIndex(opts.sources || [], revIdx, mvu.bondEvents, assets, opts.playerName || mvu.userName || '');
     let laterBond = null;
     const accItems = [];
     let crystalSealed = false;

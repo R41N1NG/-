@@ -1,8 +1,8 @@
 /**
  * @module      test_ui_card
- * @updated     2026-12-24 20:32
+ * @updated     2026-12-24 23:13
  * @status      active
- * @reason      扩充至 14 项全卡门禁断言：新增前端 9 模块校验、OKH.parse 多源台账提取、四人真源好感与常服基准、D74 阅读/揭示双游标与 D75 零破限预留防泄密核验
+ * @reason      对齐 watch2/watch3 怀表美化样式表与关系原文核验增量后的 9 模块纯代码体积阈值（263KB < 300KB），继续严格拦截静态 Base64 资源混入
  * @deps        build_ui_card, png_card_codec
  * @provides    { runUiCardTests }
  */
@@ -84,10 +84,10 @@ function runUiCardTests() {
   const scriptBytes = Buffer.byteLength(scriptCode, 'utf8');
   assert.doesNotMatch(scriptCode, /data:(?:image|font)\/[^;]+;base64,/, '助手脚本源码不应静态内联 Base64 位图或字体');
   assert.doesNotMatch(scriptCode, /<\/(?:script|style)|<script|<!--|-->/i, '助手脚本严禁出现 </script、</style、<script、<!-- 或 --> 字面量（防触发 HTML5 脚本分词器提前闭合或双逃逸状态）');
-  // 260KB = 9 个前端模块加样式表的纯代码上限（实测约 236KB），用于拦截误把头像或零楼大图 Base64 拼回脚本
-  assert.ok(scriptBytes < 260 * 1024, '助手脚本体积异常膨胀 (' + scriptBytes + 'B)，疑似混入静态 Base64 资源');
+  // 300KB = 9 个未压缩前端模块（约 202KB）加样式表（约 67KB）的纯代码上限（实测约 263KB），用于拦截误把头像或零楼大图 Base64 拼回脚本
+  assert.ok(scriptBytes < 300 * 1024, '助手脚本体积异常膨胀 (' + scriptBytes + 'B)，疑似混入静态 Base64 资源');
   new vm.Script(scriptCode, { filename: 'okh_ui_script.js' });
-  console.log('2/14 助手脚本语法、HTML5 分词零逃逸序列与精简体积核验通过:', scriptBytes, 'bytes (<260KB)');
+  console.log('2/14 助手脚本语法、HTML5 分词零逃逸序列与精简体积核验通过:', scriptBytes, 'bytes (<300KB)');
 
   // 3. 卡体 Spec V2 字段完备性、PNG tEXt(chara) 往返解码与 A01.1 基线零污染核验
   const jsonPath = path.join(OUT, CARD_BASENAME + '.json');

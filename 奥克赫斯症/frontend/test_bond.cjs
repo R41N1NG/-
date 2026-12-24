@@ -1,8 +1,8 @@
 /**
  * @module      test_bond
- * @updated     2026-12-24 21:51
+ * @updated     2026-12-24 23:08
  * @status      active
- * @reason      从实际交付 PNG 解码，核对关系事实、读档回放和数值边界
+ * @reason      从实际交付 PNG 解码，核对关系事实、自然行文与自设称呼边界、真机预设尾部包裹、读档回放和数值边界
  * @deps        png_card_codec, node:vm
  * @provides    node frontend/test_bond.cjs
  */
@@ -28,14 +28,14 @@ const tag = (a=p,b=q,n='妮丝')=>'\n<!--结缘|'+n+'|相恋|'+a+'|'+b+'-->';
 const pair = [user(p),ai(say()+tag())];
 const ledger = value=>ai('<Memory>\n#角色状态\n[妮丝]|好感度:'+value+'\n[古兰]|好感度:135\n</Memory>');
 const event={at:1,swipe:0,who:'妮丝',kind:'相恋',player:p,partner:q,source:say()};
-function get(rows,mvu={},rev=rows.length-1,memTable) {
+function get(rows,mvu={},rev=rows.length-1,memTable,playerName='') {
  const snaps=rows.map(r=>OKH.parse.parseFloorSnapshot(r.mes,r.is_user,assets.speakerCodeOf));
  return OKH.parse.aggregateTimelineState({floorSnaps:snaps,sources:rows.map(OKH.parse.bondSource),assets,
-  mvu,readIdx:0,revealedIdx:rev,memTable}).charStates;
+  mvu,readIdx:0,revealedIdx:rev,memTable,playerName}).charStates;
 }
 let count=0;
-function check(title,rows,want,mvu={},rev,table) {
- const states=get(rows,mvu,rev,table);
+function check(title,rows,want,mvu={},rev,table,playerName) {
+ const states=get(rows,mvu,rev,table,playerName);
  assert.equal(states.c1.bond,want,title);
  assert.equal(states.c1.over,want>100,title);
  for(const code of ['c2','c3','c4']) {
@@ -80,4 +80,17 @@ check('MVU错误版本',[user(p),ai(say())],85,{bondEvents:[{...event,swipe:1}]}
 check('MVU原文不符',[user(p),ai(say()+'她笑了。')],85,{bondEvents:[event]});
 check('当前选中分支不符',[user(p),{...pair[1],swipes:[pair[1].mes,'她没有回答。'],swipe_id:1}],85);
 check('回看仍保留双方确认',[...pair,ai('继续')],101,{},2);
+check('景物与动作起手自然行文',[user('山风渐停，我握住妮丝微凉的手，认真对她说：“'+p+'”'),pair[1]],101);
+check('单句无逗号动作冒号起手',[user('我握住她的手认真说：“'+p+'”'),pair[1]],101);
+check('零楼自设姓名第三人称起手',[user('瑾岐橘往前靠了半步，看着她的眼睛：“'+p+'”'),pair[1]],101,{},undefined,undefined,'瑾岐橘');
+check('零楼自设姓名具名冒号台词',[user('瑾岐橘：（握紧她的手）“'+p+'”'),pair[1]],101,{},undefined,undefined,'瑾岐橘');
+check('单行多段引号与多句摘录核心句',[user('“听我说，”我深吸一口气，“今天在霜叶谷拍下的留影我会一直收好。'+p+'”'),pair[1]],101);
+check('星号动作包裹与无引号多句输入',[user('*握住妮丝微凉的手* 我停下脚步。'+p),pair[1]],101);
+check('同伴双前缀与多句回应',[user(p),ai('妮丝：[害羞]（小声）“嗯……让你久等了。'+q+'”'+tag())],101);
+check('真机预设content与Memory尾部包裹',[user(p),ai('<wave_plan>规划</wave_plan>\n<content>\n'+say()+tag()+'\n</content>\n<Memory><!--\n#剧情摘要\n--></Memory>')],101);
+check('玩家行文实为她人发问不误判',[user('风雪中，她轻声问：“'+p+'”'),pair[1]],85);
+check('玩家行文后置她人反问不误判',[user('“'+p+'”她歪着头反问我。'),pair[1]],85);
+check('玩家行文他人打趣不误判',[user('伊丝娜笑着打趣道：“'+p+'”'),pair[1]],85);
+check('玩家行文路人具名冒号不误判',[user('采晶汉子：“'+p+'”'),pair[1]],85);
+check('玩家否定叙述包裹引号不误判',[user('我并没有对她说“'+p+'”'),pair[1]],85);
 console.log('通过', count, '组');
