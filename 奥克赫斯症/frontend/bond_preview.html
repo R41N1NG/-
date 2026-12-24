@@ -1,0 +1,56 @@
+<script>
+window.addEventListener('load', () => {
+  if (!matchMedia('(max-width:1000px)').matches) return;
+  let left = 60;
+  const id = setInterval(() => {
+    const panel = document.getElementById('okh-dock');
+    const toggle = document.querySelector('[aria-label="展开或查看怀表"]');
+    if (panel && toggle) {
+      clearInterval(id);
+      if (!panel.getClientRects().length) toggle.click();
+    } else if (--left <= 0) clearInterval(id);
+  }, 70);
+}, { once:true });
+</script><style>
+#trialbar{display:flex;justify-content:center;align-items:center;gap:5px;color:#f7d8a3;font:13px/1.5 sans-serif;margin:4px auto 10px;flex-wrap:wrap}
+#trialbar button{background:#112640;color:#d5e3f5;border:1px solid #c7ab794f;padding:7px 9px;border-radius:6px;font:inherit;cursor:pointer}
+#trialbar [aria-pressed=true]{background:#f7d8a3;color:#162239}
+#trialbar small{color:#c9d4de;flex-basis:100%;text-align:center}
+</style>
+<script>
+window.addEventListener('load',()=>{
+ const delay=setInterval(()=>{
+   const panel=document.querySelector('#okh-dock .okh-dock-body');
+   if (!panel || !window.__OKH_UI__) return;
+   clearInterval(delay);
+   const bar=document.createElement('section');
+   bar.id='trialbar';bar.setAttribute('aria-label','仅供离线演示的分支切换');
+   const text=document.createElement('small');
+   const ctx=window.__ST_CTX__, rows=ctx.chat;
+   const boxes=[1,2].map(i=>document.querySelector('.mes[mesid="'+i+'"] .mes_text'));
+   const saved=boxes.map(n=>n.innerHTML), original=rows.slice(1,3).map(m=>m.mes);
+   const a='妮丝，我想和你成为恋人。', b='哥哥，我愿意。';
+   const lines=['','哥哥，等我想好再答复你。',b,'对不起，哥哥，我只想做你的妹妹。'];
+   const note=['离线试演 · 选一个分支查看好感变化','只有一方表态，仍停在 100','双方确认，点头像查看详情','换回未确认的分支，绯红标记消失'];
+   function show(index){
+     const line=lines[index];
+     rows[1].mes=index?a:original[0];
+     rows[2].mes=index?'妮丝：[认真]“'+line+'”'+(index===2?'\n<!--结缘|妮丝|相恋|'+a+'|'+b+'-->':''):original[1];
+     if(index){
+       boxes[0].textContent=a;
+       boxes[1].innerHTML='<p><span class="custom-okh-line" data-who="c1" data-okh-dlg="1" data-emo="认真"><span class="custom-okh-ava"></span><b class="custom-okh-name">妮丝</b><span class="custom-okh-say"><q>“'+line+'”</q></span></span></p>';
+     }else boxes.forEach((el,i)=>el.innerHTML=saved[i]);
+     window.__OKH_UI__.setState(index?{bonds:{c1:100}}:null);
+     window.__ST_BUS__.emit('message_swiped');
+     document.querySelector('.mes[mesid="'+(index?2:0)+'"]').scrollIntoView({block:'start',behavior:'instant'});
+     [...bar.querySelectorAll('button')].forEach((node,i)=>node.setAttribute('aria-pressed',String(i===index)));
+     text.textContent=note[index];panel.scrollTop=0;
+   }
+   ['原样','待答','相互确认','换版拒绝'].forEach((label,i)=>{
+     let btn=document.createElement('button');btn.type='button';btn.textContent=label;
+     btn.setAttribute('aria-pressed',String(i===0));btn.onclick=()=>show(i);bar.append(btn);
+   });
+   text.textContent=note[0];bar.append(text);panel.prepend(bar);
+ },100);
+});
+</script>

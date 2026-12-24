@@ -1,8 +1,8 @@
 /**
  * @module      okh_ui_host
- * @updated     2026-12-24 20:10
+ * @updated     2026-12-24 21:50
  * @status      active
- * @reason      增补宿主聊天元数据记忆表格只读接口 readMemoryTable，在旧楼记忆注释被折叠清理时为怀表状态栏提供兜底台账信源
+ * @reason      仅向本卡提供通用双向关系事实格式，退出时清理
  * @provides    { createHost }
  */
 OKH.host = (function () {
@@ -165,6 +165,8 @@ OKH.host = (function () {
         const context = ctx();
         if (!context || typeof context.setExtensionPrompt !== 'function') return;
         const norm = _normalizeZero(zeroState);
+        const rule = '仅当本轮玩家和同伴在剧情中双方明确答应成为恋人，才在回复最后另起一行写：\x3c!--结缘|同伴姓名|相恋|玩家原句|同伴原句--\x3e。逐字摘录本轮玩家亲自写的表态和同伴本轮或上轮的直接台词，省略外层引号。单方心意、假设、转述和待答时省略。';
+        context.setExtensionPrompt('frostleaf_pair_fact', zeroState ? rule : '', zeroState ? 1 : -1, 2, false, 0);
         const lines = [];
         if (norm.name) lines.push('本局哥哥的称呼为「' + norm.name + '」（优先沿用此称呼）。');
         if (norm.about) lines.push('本局哥哥的补充设定：' + norm.about);

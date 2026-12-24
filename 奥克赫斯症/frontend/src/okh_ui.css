@@ -1,5 +1,5 @@
 /*
- * 《霜叶谷的初雪》酒馆融合剧场界面 · 皮肤、光影与双端布局 (0.4.0-rc1)
+ * 《霜叶谷的初雪》酒馆融合剧场界面 · 皮肤、光影与双端布局 (0.4.0-rc1.watch2)
  * 仅在 body.okh-on 时接管酒馆三栏/上下分屏布局；对白行（.custom-okh-line）在任何布局模式下均保持可读。
  * 酒馆 DOMPurify 会为消息内 class 自动附加 custom- 前缀，故正文内选择器统一采用 .custom-okh-*。
  */
@@ -1156,54 +1156,6 @@ p.okh-hour::after { transform: rotate(180deg); }
   min-width: 0;
   flex: 1;
 }
-#okh-dock .okh-person-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-#okh-dock .okh-person-name {
-  display: inline-flex;
-  align-items: baseline;
-  min-width: 0;
-}
-#okh-dock .okh-person-line b {
-  font-size: 16px;
-  letter-spacing: .05em;
-  color: var(--okh-who, var(--okh-gold));
-}
-#okh-dock .okh-person-line small {
-  font-family: var(--okh-ui);
-  font-size: 11.5px;
-  color: #b5c2d3;
-  margin-left: .55em;
-}
-#okh-dock .okh-bond-pill {
-  font-family: var(--okh-ui);
-  font-size: 11px;
-  line-height: 1.4;
-  padding: 1px 7px;
-  border-radius: 99px;
-  border: 1px solid rgba(247, 216, 163, .32);
-  background: rgba(247, 216, 163, .1);
-  color: var(--okh-gold);
-  white-space: nowrap;
-}
-#okh-dock .okh-bond-pill.is-over {
-  border-color: rgba(255, 116, 132, .65);
-  background: rgba(226, 68, 88, .22);
-  color: #ffb8c2;
-}
-#okh-dock .okh-person-meta em {
-  font-style: normal;
-  font-family: var(--okh-ui);
-  font-size: 12px;
-  color: #d0d9e6;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 #okh-dock .okh-chevron { color: var(--okh-gold); flex: none; }
 #okh-dock .okh-chevron svg { width: 14px; height: 14px; }
 #okh-dock .okh-empty-tip {
@@ -1280,7 +1232,7 @@ p.okh-hour::after { transform: rotate(180deg); }
 }
 #okh-dock .okh-scene-card b { font-size: 13.5px; letter-spacing: .08em; }
 #okh-dock .okh-scene-card small { font-family: var(--okh-ui); font-size: 11px; color: var(--okh-gold); }
-#okh-dock .okh-scene-card:last-child { grid-column: span 2; aspect-ratio: 3.6; }
+#okh-dock .okh-scene-card:last-child:nth-child(odd) { grid-column: span 2; aspect-ratio: 3.6; }
 #okh-dock .okh-scene-auto.on,
 #okh-dock .okh-scene-card.on {
   border-color: var(--okh-gold);
@@ -1561,32 +1513,6 @@ p.okh-hour::after { transform: rotate(180deg); }
   transform: rotate(45deg);
   border: 1px solid var(--okh-gold);
   background: rgba(247, 216, 163, .28);
-}
-#okh-dock .okh-item-top b {
-  font-size: 14.5px;
-  color: var(--okh-gold);
-  letter-spacing: .05em;
-}
-#okh-dock .okh-item-tags {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-#okh-dock .okh-item-holder {
-  font-style: normal;
-  font-family: var(--okh-ui);
-  font-size: 11px;
-  color: #b7c5d8;
-}
-#okh-dock .okh-item-top small {
-  font-family: var(--okh-ui);
-  font-size: 11px;
-  padding: 1px 7px;
-  border-radius: 10px;
-  border: 1px solid rgba(247, 216, 163, .28);
-  color: var(--okh-gold-dim);
 }
 #okh-dock .okh-forecast-grid {
   display: grid;
@@ -2066,3 +1992,152 @@ body.okh-off-layout #okh-fab-right { display: flex; }
   }
   #okh-stage.okh-flick .okh-fire { opacity: .52; }
 }
+
+/* 怀表 · 与正文共用夜蓝底、叶纹分隔和人物色 */
+#okh-dock {
+  --ink: #0b1a2f;
+  --hair: rgba(231,200,151,.19);
+  --pale: #b7c8de;
+  --wash: linear-gradient(108deg,rgba(103,146,193,.14),rgba(76,115,160,.05));
+  background: radial-gradient(ellipse at 0 28%,var(--okh-dock-tint),transparent 65%),var(--ink);
+  border-left:1px solid var(--hair);
+  font-variant-numeric:tabular-nums;
+}
+#okh-dock .okh-watch-art {padding:24px 0 12px}
+#okh-dock .okh-watch-art::before {opacity:.82}
+#okh-dock .okh-small-watch {width:min(78%,29vh,296px)}
+#okh-dock .okh-hour {font-size:24px;margin:5px auto 4px}
+#okh-dock .okh-address {
+  display:flex;align-items:center;justify-content:center;gap:6px 12px;
+  color:#e0e7f1;font:13px/1.5 var(--okh-ui);letter-spacing:.03em;
+  flex-wrap:wrap;padding-inline:8px;
+}
+#okh-dock .okh-address > span,#okh-dock .okh-glyph {
+  display:inline-flex;align-items:center;gap:4px;
+}
+#okh-dock .okh-glyph {color:var(--okh-gold);justify-content:center;flex:none}
+#okh-dock .okh-glyph svg {width:16px;height:16px;display:block}
+#okh-dock :is(button,summary,input):focus-visible {outline:2px solid var(--okh-gold);outline-offset:-2px}
+#okh-dock .okh-tabs {background:rgba(4,13,26,.39);padding:0 3%}
+#okh-dock .okh-tabs button {font-size:13px;height:56px;gap:4px;color:#bfcee1}
+#okh-dock .okh-tabs button svg {width:19px;height:19px}
+#okh-dock .okh-tabs button:hover {color:#ffeac5}
+#okh-dock .okh-tabs button.on {
+  background:linear-gradient(transparent,rgba(251,205,132,.16));color:var(--okh-gold)
+}
+#okh-dock .okh-tabs button.on::after {left:6%;width:88%;background:linear-gradient(90deg,transparent,#ffd793 20% 80%,transparent)}
+#okh-dock .okh-dock-body {padding:2px 5% 26px;overscroll-behavior:contain;overflow-wrap:anywhere}
+#okh-dock .okh-sec-head {font-size:15.5px;margin:18px 0 11px}
+#okh-dock .okh-sec-head small {color:var(--pale);font-size:12px}
+#okh-dock .okh-person {
+  gap:10px;padding:11px 3px;line-height:1.45;
+}
+#okh-dock .okh-person.speaking {
+  padding:13px 7px 13px 11px;
+  background:linear-gradient(112deg,rgba(243,191,107,.14),rgba(194,156,103,.03));
+  border:1px solid rgba(246,203,130,.34);
+  border-radius:10px;box-shadow:inset 3px 0 #e4bc7c;
+}
+#okh-dock .okh-person:hover {background-color:rgba(253,217,161,.075)}
+#okh-dock .okh-person .okh-face {width:46px;border-color:var(--okh-who)}
+#okh-dock .okh-person.speaking .okh-face {width:51px}
+#okh-dock .okh-person-away .okh-face {width:38px}
+#okh-dock .okh-person-line,#okh-dock .okh-person-name,#okh-dock .okh-speaking,#okh-dock .okh-bond-pill {
+  display:flex;align-items:center;gap:5px;flex-wrap:wrap
+}
+#okh-dock .okh-person-line {justify-content:space-between}
+#okh-dock .okh-person-name b {font:600 17.5px/1.35 var(--okh-book);color:var(--okh-who);letter-spacing:.03em}
+#okh-dock .okh-speaking {color:#f6d79e;font:12px var(--okh-ui);gap:2px}
+#okh-dock .okh-bond-pill {color:#ffe8c1;font:600 15px var(--okh-ui);gap:3px}
+#okh-dock .okh-bond-pill .okh-glyph svg {width:15px;fill:#e7b28530}
+#okh-dock .okh-bond-pill.is-over,#okh-dock .is-over .okh-glyph {color:#ff9da8}
+#okh-dock .okh-rank {font:12px/1.45 var(--okh-ui);color:var(--pale)}
+#okh-dock .okh-person-meta em {font:13px/1.5 var(--okh-ui);color:#f0ece5}
+#okh-dock .okh-person-away em {color:#c5d2e2}
+#okh-dock .okh-ledger {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+#okh-dock .okh-shortcut,#okh-dock .okh-stat-card,#okh-dock .okh-item-card,#okh-dock .okh-fold-card {
+  background:var(--wash);border:1px solid var(--hair);border-radius:10px;
+  padding:11px 12px;box-shadow:0 3px 12px #040f211a
+}
+#okh-dock .okh-shortcut {text-align:left;width:100%;cursor:pointer;display:block;color:inherit}
+#okh-dock .okh-shortcut > span {display:flex;align-items:center;gap:6px;font:13px var(--okh-ui);color:#d5e0ef}
+#okh-dock .okh-shortcut i {display:flex;margin-left:auto;color:var(--okh-gold)}
+#okh-dock .okh-shortcut i svg {width:13px;height:13px}
+#okh-dock .okh-shortcut strong {display:block;font:500 14px/1.65 var(--okh-book);margin-top:7px}
+#okh-dock .okh-ledger strong,#okh-dock .okh-coins strong {font:600 18px/1.4 var(--okh-book);color:var(--okh-gold)}
+#okh-dock .okh-ledger button+button strong {color:#d1e7ff}
+#okh-dock .okh-stat-sub,#okh-dock .okh-stat-extra,#okh-dock .okh-item-card p,#okh-dock .okh-todo-list,#okh-dock .okh-note {
+  font-size:13px;line-height:1.65;color:#cbd7e7
+}
+#okh-dock .okh-stat-k,#okh-dock .okh-item-holder {color:var(--pale);font:13px var(--okh-ui)}
+#okh-dock .okh-stat-top {flex-wrap:wrap}
+#okh-dock .okh-stat-top strong {max-width:100%}
+#okh-dock .okh-bond-card {border-color:#e7c48855}
+#okh-dock .okh-item-card {padding:0;overflow:hidden}
+#okh-dock .okh-item-top {display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:10px 12px;list-style:none}
+#okh-dock summary.okh-item-top {cursor:pointer}
+#okh-dock .okh-item-top::-webkit-details-marker {display:none}
+#okh-dock .okh-shortcut:hover,#okh-dock summary.okh-item-top:hover {background-color:#e4bf7910;border-color:#e4bf7977}
+#okh-dock .okh-item-top .okh-glyph {
+  width:39px;height:39px;border-radius:50%;border:1px solid #eac48b66;
+  background:radial-gradient(#dfb8701f,#09182d);box-shadow:inset 0 0 0 3px #0b1a2f
+}
+#okh-dock .okh-item-top .okh-glyph svg {height:23px;width:23px}
+#okh-dock [data-item="crystal"] .okh-glyph {color:#a6e1ff;border-color:#92c5ff77}
+#okh-dock [data-item="notebook"] .okh-glyph {color:#d8bfff;border-color:#d8bfff77}
+#okh-dock [data-item="gear"] .okh-glyph {color:#91dbcd;border-color:#91dbcd77}
+#okh-dock .okh-thing {flex:1;min-width:0}
+#okh-dock .okh-item-top b {font:600 15px/1.45 var(--okh-book);color:#fbf0db;letter-spacing:.04em}
+#okh-dock .okh-item-tags {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+#okh-dock .okh-item-tags small {font:12px/1.6 var(--okh-ui);background:#efd19415;color:#f7d8a3;border-radius:5px;padding-inline:6px}
+#okh-dock .okh-item-card p {margin:0 12px;padding:10px 0 13px;border-top:1px solid var(--hair)}
+#okh-dock [open] .okh-item-top .okh-chevron {transform:rotate(90deg)}
+#okh-dock .okh-wait-choices button.on {background:#ffdb9721;border-color:#f0c884;color:#ffdfaa}
+#okh-dock .okh-wait-choices button,#okh-dock .okh-action-btn {min-height:42px}
+#okh-dock .okh-forecast-grid[hidden] {display:none}
+@media (max-width:1000px) {
+  #okh-dock {height:86dvh}
+  #okh-dock .okh-small-watch {width:min(61%,25dvh)}
+  #okh-dock .okh-watch-art {padding:23px 0 9px}
+  #okh-dock .okh-hour {font-size:21px;margin:2px auto}
+  #okh-dock .okh-x {width:38px;height:38px}
+}
+@media (min-width:1001px) and (max-width:1290px),(max-width:345px) {
+  #okh-dock .okh-dock-body {padding-inline:4%}
+  #okh-dock .okh-person.speaking {gap:8px;padding-inline:9px 5px}
+  #okh-dock .okh-person.speaking .okh-face {width:40px}
+  #okh-dock .okh-person-name b {font-size:16px}
+  #okh-dock .okh-bond-pill,#okh-dock .okh-ledger strong {font-size:14px}
+  #okh-dock .okh-shortcut {padding:10px 8px}
+  #okh-dock .okh-address {gap:6px;font-size:12px}
+}
+@media (max-height:710px) {
+  #okh-dock .okh-watch-art {padding:12px 0 7px}
+  #okh-dock .okh-small-watch {width:min(50%,22dvh)}
+  #okh-dock .okh-hour {margin:0;font-size:19px}
+  #okh-dock .okh-tabs button {height:47px}
+}
+@media (max-height:510px) {
+  #okh-dock {max-height:100dvh;height:100dvh}
+  #okh-dock .okh-small-watch {width:86px}
+  #okh-dock .okh-watch-art {padding-top:2px}
+  #okh-dock .okh-hour {display:inline-flex;margin-right:6px;font-size:15px}
+  #okh-dock .okh-hour::before,#okh-dock .okh-hour::after {display:none}
+  #okh-dock .okh-address {display:inline-flex;font-size:12px}
+}
+#okh-dock .okh-person-meta em,#okh-dock .okh-trip > button strong {text-wrap:balance}
+#okh-dock .okh-address > span {min-width:0}
+#okh-dock .okh-address > span > span {overflow-wrap:anywhere}
+#okh-dock .okh-scene-grid:has(.okh-scene-auto) .okh-scene-card:last-child {grid-column:span 2;aspect-ratio:3.6}
+#okh-dock .okh-fold-card summary {min-height:24px}
+#okh-dock .okh-record-fold summary::before {content:"›";font:20px/1 var(--okh-ui);color:var(--okh-gold)}
+#okh-dock .okh-record-fold[open] summary::before {transform:rotate(90deg)}
+#okh-dock .okh-fold-card .okh-stat-v {font-size:13px}
+@media (max-height:510px) {
+  #okh-dock .okh-watch-art {text-align:center}
+  #okh-dock .okh-address {max-width:100%}
+}
+
+#okh-dock .okh-bond-card.is-over .okh-stat-v {color:#ffabb7}
+#okh-dock .okh-bond-pill.is-over {white-space:nowrap;flex-wrap:nowrap}
+#okh-dock .okh-bond-card.is-over .okh-bond-head {margin-left:auto}

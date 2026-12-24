@@ -22,7 +22,7 @@ const OUT = path.join(ROOT, 'dist-tmp', 'v03_ui');
 const PUBLISHED_DIST = path.join(ROOT, 'card', 'dist');
 const PYTHON = 'C:\\WINDOWS\\py.exe';
 const CARD_BASENAME = '霜叶谷的初雪_融合界面测试卡';
-const UI_VERSION = '0.4.0-rc1';
+const UI_VERSION = '0.4.0-rc1.watch2';
 
 // 严格按单向依赖拓扑拼接：纯函数推算、场景匹配与台账提取在前，资源与宿主居中，渲染组件随后，装配入口殿后
 const MODULES = [

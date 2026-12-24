@@ -1,8 +1,8 @@
 /**
  * @module      okh_ui_mount
- * @updated     2026-12-24 20:28
+ * @updated     2026-12-24 21:50
  * @status      active
- * @reason      接入 OKH.parse 多源台账快照提取与 D74 阅读/揭示双游标聚合器，使日期天象、角色好感阶段、衣装体感、随身器物与行程约定随阅读进度动态同步至剧场面板
+ * @reason      将当前分支有效原文与版本交给好感核验，修复同长度编辑缓存
  * @deps        OKH.host, OKH.assets, OKH.scene, OKH.parse, OKH.shot, OKH.stage, OKH.watch, OKH.zero
  * @provides    { mount }
  */
@@ -430,10 +430,16 @@ OKH.mount = function mount() {
     const rawChat = host.chatList();
     if (!Array.isArray(rawChat) || !rawChat.length) return null;
     const defaultId = assets ? assets.defaultScene : 's01';
-    const tailMsg = rawChat[rawChat.length - 1];
-    const tailText = (tailMsg && typeof tailMsg.mes === 'string') ? tailMsg.mes : '';
-    const sig = host.scopeKey() + '|' + defaultId + '|' + rawChat.length + '|' + tailText.length + '|' + tailText.slice(-48);
-    if (historyCache.data && historyCache.sig === sig) return historyCache.data;
+    const sig = host.scopeKey() + '|' + defaultId + '|' + rawChat.length;
+    const saved = historyCache.data;
+    if (saved && historyCache.sig === sig && rawChat.every((m,i) => {
+      const old = saved.keys[i];
+      return old && old[0] === m?.mes && old[1] === m?.swipe_id && old[2] === m?.is_user &&
+        old[6] === m?.name && old[3] === m?.is_system && old[4] === m?.is_hidden && old[5] === m?.swipes?.[m.swipe_id ?? 0];
+    })) return saved;
+    timelineCache = { sig: '', data: null };
+    const keys = rawChat.map(m => [m?.mes,m?.swipe_id,m?.is_user,m?.is_system,m?.is_hidden,m?.swipes?.[m.swipe_id ?? 0],m?.name]);
+    const sources = rawChat.map(OKH.parse.bondSource);
 
     let histScene = defaultId;
     let histClock = '';
@@ -493,6 +499,7 @@ OKH.mount = function mount() {
     }
 
     const builtHist = {
+      keys, sources,
       visitedScenes: visitedScenes,
       revealedChars: revealedChars,
       mesIdSet: mesIdSet,
@@ -631,6 +638,7 @@ OKH.mount = function mount() {
       mesEntries: mesEntries,
       allLines: allLines,
       lineMeta: lineMeta,
+      sources: hist ? hist.sources : [],
       floorSnaps: hist ? hist.floorSnaps : domFloorSnaps,
       histFloorMap: hist ? hist.floorMap : null,
       visitedScenes: hist ? hist.visitedScenes.slice() : visitedScenes,
@@ -748,6 +756,7 @@ OKH.mount = function mount() {
     const moneyText = _formatMvuMoney(mvu) || '12 金 00 银';
     const aggregated = OKH.parse.aggregateTimelineState({
       floorSnaps: tl.floorSnaps,
+      sources: tl.sources,
       readIdx: readIdx,
       revealedIdx: maxRevealedNumericId,
       sceneObj: sceneObj,
@@ -1143,7 +1152,7 @@ OKH.mount = function mount() {
     host.notifyLayoutChanged();
   }
 
-  function _evaluate(isChatSwitch) {
+  function _evaluate(isChatSwitch, appended) {
     const ours = host.isOurCard();
     if (ours && !active) {
       _activate();
@@ -1169,7 +1178,7 @@ OKH.mount = function mount() {
         host.notifyLayoutChanged();
       } else {
         // 收到换版/编辑/删楼事件时将已揭示游标重置至当前视口实际阅读位置，确保被撤销分支的状态即时回退
-        maxRevealedNumericId = 0;
+        if (!appended) maxRevealedNumericId = 0;
         _syncZeroForCurrentChat(false);
       }
       timelineCache = { sig: '', data: null };
@@ -1207,7 +1216,7 @@ OKH.mount = function mount() {
   }
 
   const api = {
-    version: '0.4.0-rc1',
+    version: '0.4.0-rc1.watch2',
     stop: stop,
     setScene: setScene,
     setState: setState,
@@ -1219,7 +1228,7 @@ OKH.mount = function mount() {
   hostWin.__OKH_UI__ = api;
   globalOffs.push(host.on('CHAT_CHANGED', function () { hostWin.setTimeout(function () { _evaluate(true); }, 0); }));
   for (const evt of ['MESSAGE_RECEIVED', 'MESSAGE_SWIPED', 'MESSAGE_EDITED', 'MESSAGE_DELETED']) {
-    globalOffs.push(host.on(evt, function () { hostWin.setTimeout(function () { _evaluate(false); }, 0); }));
+    globalOffs.push(host.on(evt, function () { hostWin.setTimeout(function () { _evaluate(false, evt === 'MESSAGE_RECEIVED'); }, 0); }));
   }
   window.addEventListener('pagehide', stop, { once: true });
   _evaluate(false);

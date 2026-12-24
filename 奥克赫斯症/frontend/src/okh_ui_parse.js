@@ -1,8 +1,8 @@
 /**
  * @module      okh_ui_parse
- * @updated     2026-12-24 20:14
+ * @updated     2026-12-24 21:50
  * @status      active
- * @reason      用户反馈剧场面板删减了原版状态栏的核心状态信息，新建纯函数多源只读台账提取器以零额外 Token 承接日期天象、好感阶段、衣装体感、随身器物与行程约定
+ * @reason      关系事实按原文和阅读进度核对，统一四人好感取值与显示
  * @provides    { DEFAULT_ITEMS, PRICE_GUIDE, parseFloorSnapshot, aggregateTimelineState }
  */
 OKH.parse = (function () {
@@ -63,6 +63,89 @@ OKH.parse = (function () {
 
   const SHORT_WEATHER_RE = /^(?:初雪|小雪|中雪|大雪|暴雪|风雪|微雪|阵雪|晴|晴冷|晴朗|多云|阴|阴冷|阴沉|小雨|冷雨|薄雾|微风|北风|雪夜|夜雪)(?:转[^\s｜|]{1,4}|间[^\s｜|]{1,4}|有[^\s｜|]{1,4})?$/;
   const PLACE_TAIL_RE = /^(.{2,18}?(?:松林空地|空地|二楼客房|客房|一层大堂|大堂|石木旅店|旅店|客栈|青石主街|主街|早集|集市|工坊|驿镇|冰湖|松林|霜叶谷|小院|家中))(?=[顺推走踏回坐躺鞋山冰妮伊奥古他她你我])/;
+
+  // D11 / D17 / D29 / D74。模型判断是否相互确认，当前分支的原句证明出处。
+  // 只在完整宿主消息上核对。玩家可代写双方，但不能单凭玩家粘贴的标签过关。
+  function scoreOf(raw) {
+    if (typeof raw !== 'number' && !(typeof raw === 'string' && /^\s*\d+(?:\.\d+)?\s*$/.test(raw))) return null;
+    const n = Math.round(Number(raw));
+    return Number.isSafeInteger(n) && n >= 0 ? n : null;
+  }
+
+  function evidenceLines(raw) {
+    return raw.replace(/<(wave_plan|think|thinking|memory|status_bar|wave_weather|details|pre|code)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi,' ')
+      .replace(/\x3c!--[\s\S]*?(?:--\x3e|$)/g,' ')
+      .replace(/~{3}[\s\S]*?(?:~{3}|$)|\x60{3}[\s\S]*?(?:\x60{3}|$)/g,' ')
+      .split(/\r?\n/).map(s => s.replace(/\*/g,'').trim()).filter(s=>s && !/^>/.test(s));
+  }
+
+  function cleanLine(s) {
+    return String(s || '').trim().replace(/^[“「『"＂]|[”」』"＂]$/g,'').trim()
+      .replace(/[。！!…，,]+$/g,'').trim();
+  }
+
+  function mutualAt(rows, i, event, assets) {
+    const reply = rows[i], player = rows[i-1], previous = rows[i-2];
+    if (!reply || reply.user || !player || !player.user || !event || !assets) return false;
+    if (event.kind !== '相恋' || assets.speakerCodeOf(event.who) !== 'c1') return false;
+    if (typeof event.player !== 'string' || typeof event.partner !== 'string') return false;
+    const a = cleanLine(event.player), b = cleanLine(event.partner);
+    if (!a || !b || a.length > 240 || b.length > 240) return false;
+    const reject = /假如|假设|如果|要是|倘若|幻想|做梦|梦见|开玩笑|演练|扮演|假装|不愿(?!意吗)|不能答应|不答应|拒绝|没答应|不喜欢|不想(?!再只)|不可以|不接受|没有答应|还没想好|只当|只做|只想做兄妹|只是兄妹|只做兄妹|只想当|只愿做|当妹妹|另有所爱|算了吧|还没准备好|从未答应|只把|再考虑|考虑一下/;
+    if (reject.test(a) || reject.test(b)) return false;
+    if (/^(?:不|不了|不行|不可以|不要|抱歉|对不起|以后再说|嗯？|不确定)$/.test(a) ||
+        /^(?:不|不了|不行|不可以|不要|抱歉|对不起|以后再说|嗯？|不确定)$/.test(b)) return false;
+    // 排除把同行、邀约等一般答复误记为伴侣关系。单凭用词不能成立。
+    const pair = /恋人|交往|情侣|男女朋友|女朋友|男朋友|爱人|伴侣|相恋|结婚|嫁给|娶你|在一起|我也喜欢你|我也爱你|相爱/;
+    if (!pair.test(a) && !pair.test(b)) return false;
+    if (/伊丝娜|奥罗拉|古兰/.test(a)) return false;
+    const named = /^([^：:]{1,22})[：:]\s*(?:\[[^\]]{0,28}\]|（[^）]{0,28}）)?\s*(.+)$/;
+    const matches = (line, expected) => cleanLine(line) === expected;
+    const fromPlayer = evidenceLines(player.raw).some(line => {
+      if (reject.test(line)) return false;
+      const m = named.exec(line);
+      if (m) return (m[1].trim() === player.name || /^(?:哥哥|我|你|\{\{user\}\})$/.test(m[1].trim())) && matches(m[2],a);
+      if (matches(line,a)) return true;
+      const q = /^(?:我|哥哥|你)[^“「"：:]{0,60}[“「"]([^”」"]+)[”」"]/.exec(line);
+      return q && matches(q[1],a);
+    });
+    if (!fromPlayer) return false;
+    const partnerSaid = row => row && evidenceLines(row.raw).some(line => {
+      const m = named.exec(line);
+      return m && assets.speakerCodeOf(m[1]) === 'c1' && !reject.test(line) && matches(m[2],b);
+    });
+    return partnerSaid(reply) || partnerSaid(player) || (previous && !previous.user && partnerSaid(previous));
+  }
+
+  function bondSource(m) {
+    if (!m || m.is_system || m.is_hidden || typeof m.mes !== 'string') return null;
+    const raw = m.mes, swipe = m.swipe_id ?? 0;
+    if (Array.isArray(m.swipes) && m.swipes.length && m.swipes[swipe] !== raw) return null;
+    const row = { user: Boolean(m.is_user), raw, swipe, name:m.name };
+    if (row.user || !raw.includes('结缘|')) return row;
+    const tag = /(?:^|\n)[ \t]*\x3c!--\s*结缘\|([^|\r\n<>]+)\|相恋\|([^|\r\n<>]+)\|([^|\r\n<>]+)--\x3e\s*$/.exec(raw);
+    if (!tag || raw.split('结缘|').length !== 2) return row;
+    const body = raw.slice(0, tag.index);
+    if (!evidenceLines(body).length || evidenceLines(body + '\n#end').pop() !== '#end') return row;
+    row.fact = {kind:'相恋',who:tag[1].trim(),player:tag[2],partner:tag[3]};
+    return row;
+  }
+
+  function mutualIndex(rows, through, events, assets) {
+    const last = Math.min(through,rows.length-1);
+    let at = -1;
+    for (let i=1; i<=last; i++) {
+      if (rows[i]?.fact && mutualAt(rows,i,rows[i].fact,assets)) { at=i; break; }
+    }
+    // MVU 可传带来源的事实。核对选中版本、楼层、原文和双方发言，忽略裸布尔值。
+    if (Array.isArray(events)) for (const e of events) {
+      const i = e && e.at;
+      if (!Number.isInteger(i) || i<1 || i>last || (at>=0 && i>=at)) continue;
+      const row=rows[i];
+      if (row && row.swipe===e.swipe && row.raw===e.source && mutualAt(rows,i,e,assets)) at=i;
+    }
+    return at;
+  }
 
   function _stripHiddenThoughts(raw) {
     return String(raw || '')
@@ -219,8 +302,8 @@ OKH.parse = (function () {
       } else if (section.indexOf('角色状态') >= 0) {
         const code = _resolveTargetCode(headKey, speakerCodeOf);
         const rawBond = kv['好感度'] || kv['好感'] || kv['羁绊'];
-        const num = Number(rawBond);
-        if (code !== 'self' && Number.isFinite(num) && num >= 0 && num <= 120) {
+        const num = scoreOf(rawBond);
+        if (code !== 'self' && num !== null) {
           bonds[code] = Math.round(num);
         }
       } else if (section.indexOf('物品追踪') >= 0) {
@@ -313,8 +396,8 @@ OKH.parse = (function () {
       const sv = statRows[k] && statRows[k].values;
       if (!sv || !sv['角色名']) continue;
       const code = _resolveTargetCode(sv['角色名'], speakerCodeOf);
-      const num = Number(sv['好感度']);
-      if (code !== 'self' && Number.isFinite(num) && num >= 0 && num <= 120) accBonds[code] = Math.round(num);
+      const num = scoreOf(sv['好感度']);
+      if (code !== 'self' && num !== null) accBonds[code] = Math.round(num);
     }
     const itemRows = Array.isArray(memTable.item_tracking) ? memTable.item_tracking : [];
     for (let m = 0; m < itemRows.length; m++) {
@@ -436,6 +519,8 @@ OKH.parse = (function () {
     // 2. 持续养成与持有层（截至 revIdx）
     const accProfiles = Object.create(null);
     const accBonds = Object.create(null);
+    const agreedAt = mutualIndex(opts.sources || [], revIdx, mvu.bondEvents, assets);
+    let laterBond = null;
     const accItems = [];
     let crystalSealed = false;
     let namedSpell = false;
@@ -460,6 +545,9 @@ OKH.parse = (function () {
           };
         }
         for (const bKey in f.memory.bonds) accBonds[bKey] = f.memory.bonds[bKey];
+        if (agreedAt >= 0 && j > agreedAt && scoreOf(f.memory.bonds?.c1) !== null) {
+          laterBond = scoreOf(f.memory.bonds.c1);
+        }
         if (Array.isArray(f.memory.items)) {
           for (let itIdx = 0; itIdx < f.memory.items.length; itIdx++) {
             const it = f.memory.items[itIdx];
@@ -483,10 +571,14 @@ OKH.parse = (function () {
       const code = codes[c];
       const info = assets ? assets.info(code) : { name: code, initBond: 60 };
       const prof = accProfiles[code] || {};
-      const rawBond = mvuBonds[code] !== undefined ? mvuBonds[code]
-        : (mvuBonds[info.name] !== undefined ? mvuBonds[info.name]
-          : (accBonds[code] !== undefined ? accBonds[code] : info.initBond));
-      const bondNum = Number.isFinite(Number(rawBond)) ? Math.round(Number(rawBond)) : (info.initBond || 60);
+      const rawBond = scoreOf(mvuBonds[code]) ?? scoreOf(mvuBonds[info.name]) ?? scoreOf(accBonds[code]) ?? info.initBond;
+      const confirmed = code === 'c1' && agreedAt >= 0;
+      let bondNum = Math.min(100, rawBond);
+      if (confirmed) {
+        // 确认当楼从 101 开始。此前的超额数值不累存；之后有新台账才采用新值。
+        const updated = Number.isInteger(mvu.bondAt?.c1) && mvu.bondAt.c1 > agreedAt && mvu.bondAt.c1 <= revIdx;
+        bondNum = (updated ? scoreOf(mvuBonds.c1 ?? mvuBonds[info.name]) : null) ?? laterBond ?? 101;
+      }
       const stage = assets ? assets.stageLabel(code, bondNum) : '同行相伴';
 
       const physText = (prof.phys && prof.phys !== '正常') ? prof.phys : '';
@@ -512,6 +604,8 @@ OKH.parse = (function () {
       const fallbackSeen = lastSeenMap[code] ? ('上次见于' + lastSeenMap[code]) : '';
       charStates[code] = {
         bond: bondNum,
+        confirmed: confirmed,
+        over: confirmed && bondNum > 100,
         stage: stage,
         outfit: mvuOutfits[code] || mvuOutfits[info.name] || prof.outfit || info.outfit || '旅途常服',
         gear: info.gear || '',
@@ -554,6 +648,7 @@ OKH.parse = (function () {
   }
 
   return {
+    bondSource: bondSource,
     DEFAULT_ITEMS: DEFAULT_ITEMS,
     PRICE_GUIDE: PRICE_GUIDE,
     parseFloorSnapshot: parseFloorSnapshot,

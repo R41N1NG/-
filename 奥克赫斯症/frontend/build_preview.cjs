@@ -192,6 +192,17 @@ function buildPreview() {
   return { file: file, bytes: Buffer.byteLength(html, 'utf8') };
 }
 
-if (require.main === module) console.log(JSON.stringify(buildPreview()));
+if (require.main === module) {
+  const result = buildPreview();
+  if (process.argv.includes('--bond')) {
+    const controls = fs.readFileSync(path.join(__dirname, 'bond_preview.html'), 'utf8');
+    const source = fs.readFileSync(result.file, 'utf8');
+    const trial = source.replace('</body></html>', () => controls + '</body></html>');
+    result.file = path.join(OUT, 'preview_bond.html');
+    fs.writeFileSync(result.file, trial);
+    result.bytes = Buffer.byteLength(trial);
+  }
+  console.log(JSON.stringify(result));
+}
 
 module.exports = { buildPreview: buildPreview };

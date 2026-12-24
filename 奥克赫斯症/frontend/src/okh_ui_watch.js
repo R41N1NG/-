@@ -1,8 +1,8 @@
 /**
  * @module      okh_ui_watch
- * @updated     2026-12-24 20:22
+ * @updated     2026-12-24 21:50
  * @status      active
- * @reason      将原版状态栏的核心角色羁绊好感刻度、关系阶段、标准与动态衣装、魔力体感、已结识暂离同伴、可翻阅私人记录、历法天象、物价参照与行程约定完整融入剧场五栏视图
+ * @reason      人物列表、详情、好感刻度统一采用已核验的关系结果
  * @deps        OKH.stage, OKH.scene, OKH.parse
  * @provides    { createWatch }
  */
@@ -15,6 +15,27 @@ OKH.watch = (function () {
     if (text !== undefined) node.textContent = text;
     if (parent) parent.appendChild(node);
     return node;
+  }
+
+  // 同一套单线纹样。动态字段始终通过 textContent 填入。
+  const glyphs = {
+    pin:'M12 22S4.5 14 4.5 9A7.5 7.5 0 1 1 19.5 9C19.5 14 12 22 12 22ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    air:'M3 10h12a4 4 0 1 0-4-4M2 14h18a2 2 0 0 0 1-3.7M6 18h7a2 2 0 1 1-2 2',
+    heart:'M12 21 3.6 12C-2 5 7 0 12 7c5-7 14-2 8.4 5Z',
+    voice:'M3 10v4m4-8v12m5-15v18m5-13v8m4-6v4',
+    purse:'M8 7 6 2l6 1 6-1-2 5M7 7h10M9 7C-1 17 3 22 12 22s13-5 3-15M12 11l3 4-3 4-3-4z',
+    gear:'M4 9a8 7 0 0 1 16 0v11q0 2-2 2H6q-2 0-2-2ZM4 9q8 5 16 0M9 2V1h6v1M10 12v3h4v-3M7 18h10',
+    book:'M5 3h14v18H5zM8 3v18M12 3v8l2-2 2 2V3',
+    notebook:'M4 3h16v18H4zM8 3v18M2 8h4m-4 8h4M11 8h6m-6 4h4',
+    crystal:'M12 1l8 8-8 14L4 9zM12 1 9 9l3 14 3-14ZM4 9h16',
+    watch:'M9 2h6m-3 0v3M21 14a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 8v6l4 2'
+  };
+  function glyph(doc, parent, key) {
+    const wrap = _el(doc, parent, 'span', 'okh-glyph');
+    wrap.setAttribute('aria-hidden', 'true');
+    const path = Object.prototype.hasOwnProperty.call(glyphs, key) ? glyphs[key] : glyphs.gear;
+    wrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>';
+    return wrap;
   }
 
   function _btn(doc, parent, cls, label, onClick) {
@@ -135,12 +156,14 @@ OKH.watch = (function () {
       const b = _btn(doc, nav, idx === 0 ? 'on' : '', def.label, function () {
         if (idx === 0 && activeTab === 0 && detailWho) {
           detailWho = '';
+          body.scrollTop = 0;
           _renderPeopleView();
           return;
         }
         switchTab(idx);
       });
       b.innerHTML = def.icon + '<span>' + def.label + '</span>';
+      b.setAttribute('aria-pressed', String(idx === 0));
       tabBtns.push(b);
 
       const pane = _el(doc, body, 'div', 'okh-pane');
@@ -150,6 +173,25 @@ OKH.watch = (function () {
 
     /* ── 栏 0：人物（在场同伴 + 已结识暂离同伴 + D75/D76 完整角色状态详情） ── */
     const panePeople = panes[0];
+    const trip = _el(doc, null, 'section', 'okh-trip');
+    _secHead(doc, trip, '旅途速览');
+    const ledger = _el(doc, trip, 'div', 'okh-ledger');
+    function shortcut(parent, key, label, tab, target) {
+      const btn = _btn(doc, parent, 'okh-shortcut', '', function () {
+        switchTab(tab);
+        const el = target && target();
+        if (el) body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
+        tabBtns[tab].focus({preventScroll:true});
+      });
+      const line = _el(doc, btn, 'span');
+      glyph(doc, line, key);
+      _el(doc, line, 'span', '', label);
+      _el(doc, line, 'i').innerHTML = ICONS.next;
+      return _el(doc, btn, 'strong');
+    }
+    const moneyValue = shortcut(ledger, 'purse', '共同旅费', 1, () => selfMoneyCard.box);
+    const itemValue = shortcut(ledger, 'gear', '随身行囊', 2);
+    const taskValue = shortcut(trip, 'book', '行程与约定', 1, () => selfTodoBox);
     let lastPeopleState = {
       people: [],
       activeWho: '',
@@ -160,19 +202,16 @@ OKH.watch = (function () {
 
     /* ── 栏 1：自身（身份阶位、时序天象、D97 共同旅费与物价参照、眼前处境与约定、D86 本局自设） ── */
     const paneSelf = panes[1];
-    const selfHead = _secHead(doc, paneSelf, '自身状态', '');
+    _secHead(doc, paneSelf, '自身状态');
     const selfRoleCard = _statCard(
       doc, paneSelf, '称呼与阶位', '你 · 二阶正规冒险者',
       '由半龙重剑宗师古兰收养长大，与义妹妮丝结伴在北境游历。'
-    );
-    const selfEnvCard = _statCard(
-      doc, paneSelf, '时序与天象', '初雪上午',
-      '位置：霜叶谷　｜　天气：初雪微风'
     );
     const selfMoneyCard = _statCard(
       doc, paneSelf, '共同旅费', '12 金 00 银',
       '兄妹共用钱袋（1 金兑 100 银）· 普通双人食宿约 40 银/天'
     );
+    selfMoneyCard.box.classList.add('okh-coins');
     const priceFold = _el(doc, paneSelf, 'details', 'okh-fold-card');
     const priceSum = _el(doc, priceFold, 'summary', '', '北境旅途常见物价参照');
     const priceHint = _el(doc, priceSum, 'small', '', '展开参照');
@@ -198,6 +237,8 @@ OKH.watch = (function () {
     const selfTodoCount = _el(doc, selfTodoTop, 'strong', 'okh-stat-v', '1 项');
     const selfTodoList = _el(doc, selfTodoBox, 'ul', 'okh-todo-list');
 
+    paneSelf.insertBefore(selfTodoBox, selfMoneyCard.box);
+    paneSelf.insertBefore(selfActCard.box, selfTodoBox);
     const selfBioCard = _statCard(
       doc, paneSelf, '旅途自设', '沿用酒馆基础设定',
       '未额外填写补充自设；可点下方随时补充，仅作用于当前聊天。'
@@ -214,12 +255,12 @@ OKH.watch = (function () {
 
     /* ── 栏 2：随身（行囊、法器与怀表器物状态） ── */
     const paneBag = panes[2];
-    const bagHead = _secHead(doc, paneBag, '随身行囊', '5 项');
+    const bagHead = _secHead(doc, paneBag, '随身行囊', '');
     const bagList = _el(doc, paneBag, 'div', 'okh-item-list');
 
     /* ── 栏 3：收藏（D82 内盖图案 + D81 沿途风景 + D80 带时地署名的段落收藏） ── */
     const paneAlbum = panes[3];
-    _secHead(doc, paneAlbum, '怀表内盖', '界面装饰');
+    _secHead(doc, paneAlbum, '怀表内盖', '点选更换');
     const coverPickerBox = _el(doc, paneAlbum, 'div', 'okh-cover-pickers');
     const visitedHead = _secHead(doc, paneAlbum, '沿途风景', '1 处');
     const visitedGrid = _el(doc, paneAlbum, 'div', 'okh-scene-grid');
@@ -231,7 +272,7 @@ OKH.watch = (function () {
 
     /* ── 栏 4：时间（天象与怀表实况 + 驻留等待草稿 + 阅读与界面设置） ── */
     const paneTime = panes[4];
-    const weatherHead = _secHead(doc, paneTime, '天象与怀表', '走针平稳');
+    const weatherHead = _secHead(doc, paneTime, '天象与怀表', '');
     const weatherNowCard = _statCard(
       doc, paneTime, '当前天象', '初雪微风',
       '旧黄铜怀表：走针平稳 · 表盖右下缘有一道月牙旧磕痕'
@@ -257,9 +298,11 @@ OKH.watch = (function () {
         waitTimeInput.hidden = label !== '指定时间';
         waitOptionBtns.forEach(function (btnEl) {
           btnEl.classList.toggle('on', btnEl.textContent === label);
+          btnEl.setAttribute('aria-pressed', String(btnEl.textContent === label));
         });
       });
       b.textContent = label;
+      b.setAttribute('aria-pressed', String(label === waitChoice));
       waitOptionBtns.push(b);
     });
 
@@ -383,7 +426,7 @@ OKH.watch = (function () {
 
     function switchTab(idx) {
       activeTab = (idx >= 0 && idx < TAB_DEFS.length) ? idx : 0;
-      tabBtns.forEach(function (b, i) { b.classList.toggle('on', i === activeTab); });
+      tabBtns.forEach(function (b, i) { b.classList.toggle('on', i === activeTab); b.setAttribute('aria-pressed', String(i === activeTab)); });
       panes.forEach(function (p, i) { p.hidden = i !== activeTab; });
       body.scrollTop = 0;
     }
@@ -432,7 +475,16 @@ OKH.watch = (function () {
 
       dockHourEl.textContent = displayHour;
       pocketHourEl.textContent = displayHour;
-      dockAddrEl.textContent = displayAddr;
+      dockAddrEl.replaceChildren();
+      if (meta.dateText) _el(doc, dockAddrEl, 'span', '', meta.dateText);
+      function addressPart(icon, text) {
+        if (!text) return;
+        const part = _el(doc, dockAddrEl, 'span');
+        glyph(doc, part, icon);
+        _el(doc, part, 'span', '', text);
+      }
+      addressPart('pin', sceneObj.place);
+      if (wShort && wShort !== sceneObj.place && wShort !== displayHour) addressPart('air', wShort);
       pocketAddrEl.textContent = displayAddr;
       if (waitHead.tail) waitHead.tail.textContent = clockText ? ('当前 ' + clockText) : sceneObj.place;
 
@@ -469,11 +521,18 @@ OKH.watch = (function () {
       };
     }
 
+    function _displayBond(who, snap) {
+      const over = who === 'c1' && snap.confirmed === true && snap.over === true && snap.bond > 100;
+      const value = over ? snap.bond : Math.min(100, snap.bond);
+      return { over, value, label: over ? value + '/' + 100 : String(value) };
+    }
+
     function _renderPersonRow(listBox, who, presentItem, activeWho, pinnedWho) {
       const info = assets.info(who);
       const snap = _charSnapshotOf(who);
       const isPresent = Boolean(presentItem);
       const row = _btn(doc, listBox, 'okh-person' + (isPresent ? '' : ' okh-person-away'), '查看' + info.name + '的详细状态', function () {
+        body.scrollTop = 0;
         detailWho = who;
         _renderPeopleView();
       });
@@ -489,11 +548,19 @@ OKH.watch = (function () {
       const titleLine = _el(doc, meta, 'span', 'okh-person-line');
       const nameGroup = _el(doc, titleLine, 'span', 'okh-person-name');
       _el(doc, nameGroup, 'b', '', info.name);
-      _el(doc, nameGroup, 'small', '', info.rank);
-
-      const isOver = Number(snap.bond) > 100;
-      const badge = _el(doc, titleLine, 'span', 'okh-bond-pill' + (isOver ? ' is-over' : ''));
-      badge.textContent = snap.stage + ' · ' + snap.bond;
+      if (isPresent && who === activeWho) {
+        const tag = _el(doc, nameGroup, 'span', 'okh-speaking');
+        glyph(doc, tag, 'voice');
+        _el(doc, tag, 'span', '', '发言中');
+      } else if (isPresent && who === pinnedWho) {
+        _el(doc, nameGroup, 'span', 'okh-speaking', '已固定');
+      }
+      const bond = _displayBond(who, snap);
+      const badge = _el(doc, titleLine, 'span', 'okh-bond-pill' + (bond.over ? ' is-over' : ''));
+      glyph(doc, badge, 'heart');
+      _el(doc, badge, 'span', '', bond.label);
+      badge.title = '好感 ' + bond.label;
+      _el(doc, meta, 'small', 'okh-rank', [info.rank, snap.stage].filter(Boolean).join(' · '));
 
       let subDesc = '';
       if (isPresent) {
@@ -504,6 +571,7 @@ OKH.watch = (function () {
         subDesc = snap.knownLoc ? ('暂不在场 · ' + snap.knownLoc) : '暂不在眼前';
       }
       _el(doc, meta, 'em', '', subDesc);
+      row.setAttribute('aria-label', [row.getAttribute('aria-label'), nameGroup.querySelector('.okh-speaking')?.textContent, info.rank, snap.stage, badge.title, subDesc].filter(Boolean).join('，'));
 
       const arrow = _el(doc, row, 'span', 'okh-chevron');
       arrow.innerHTML = ICONS.next;
@@ -516,6 +584,7 @@ OKH.watch = (function () {
 
       const backBtn = _btn(doc, panePeople, 'okh-back-btn', '返回人物列表', function () {
         detailWho = '';
+        body.scrollTop = 0;
         _renderPeopleView();
       });
       backBtn.innerHTML = ICONS.prev + '<span>人物列表</span>';
@@ -537,16 +606,17 @@ OKH.watch = (function () {
       if (subBio) _el(doc, titleBox, 'em', 'okh-profile-fig', subBio);
 
       /* 2. 关系阶段与好感刻度卡（遵循 D11/D29/D75：展示明确好感数值与进度条，不设上限分母或预留槽位提示） */
-      const isOver = Number(snap.bond) > 100;
+      const bond = _displayBond(who, snap);
+      const isOver = bond.over;
       const bondCard = _el(doc, panePeople, 'div', 'okh-stat-card okh-bond-card' + (isOver ? ' is-over' : ''));
       const bondTop = _el(doc, bondCard, 'div', 'okh-stat-top');
       _el(doc, bondTop, 'span', 'okh-stat-k', info.relation || '同行伙伴');
       const bondRight = _el(doc, bondTop, 'span', 'okh-bond-head');
       _el(doc, bondRight, 'em', 'okh-stage-chip' + (isOver ? ' is-over' : ''), snap.stage);
-      _el(doc, bondRight, 'strong', 'okh-stat-v', '好感 ' + snap.bond);
+      _el(doc, bondRight, 'strong', 'okh-stat-v', '好感 ' + bond.label);
       const track = _el(doc, bondCard, 'div', 'okh-bond-track');
       const fill = _el(doc, track, 'div', 'okh-bond-fill' + (isOver ? ' is-over' : ''));
-      const pct = Math.max(4, Math.min(100, Math.round(Number(snap.bond) || 0)));
+      const pct = Math.max(0, Math.min(100, bond.value));
       fill.style.width = pct + '%';
 
       /* 3. 眼前神态、当场动作与公开约定（遵循 D75：仅展示可见姿态与已公开约定，不偷看未说出口的心机） */
@@ -580,7 +650,12 @@ OKH.watch = (function () {
       /* 6. 私人记录可展开翻阅抽屉（对齐 D66/D69） */
       const recList = Array.isArray(snap.records) ? snap.records : [];
       const recFold = _el(doc, panePeople, 'details', 'okh-fold-card okh-record-fold');
-      recFold.open = true;
+      recFold.open = shownRecords.has(who);
+      recFold.ontoggle = function () {
+        if (!recFold.isConnected) return;
+        if (recFold.open) shownRecords.add(who);
+        else shownRecords.delete(who);
+      };
       const recSum = _el(doc, recFold, 'summary');
       _el(doc, recSum, 'span', 'okh-stat-k', '私人记录');
       _el(doc, recSum, 'strong', 'okh-stat-v', (info.recordTitle || '随身手札') + (recList.length ? (' · ' + recList.length + ' 则') : ''));
@@ -631,6 +706,7 @@ OKH.watch = (function () {
         }
       }
 
+      panePeople.appendChild(trip);
       const awayCodes = revealed.filter(function (code) { return !presentMap[code]; });
       if (awayCodes.length) {
         _secHead(doc, panePeople, '已结识同伴', awayCodes.length + ' 人暂离');
@@ -658,19 +734,7 @@ OKH.watch = (function () {
      */
     function syncStatus(status) {
       if (!status) return;
-      if (selfHead.tail) selfHead.tail.textContent = status.place || '';
       selfRoleCard.valEl.textContent = (status.userName || '你') + ' · ' + (status.userRank || '二阶正规冒险者');
-
-      const timeTitleParts = [];
-      if (status.dateText) timeTitleParts.push(status.dateText);
-      if (status.clockText) timeTitleParts.push(status.clockText);
-      if (!timeTitleParts.length) timeTitleParts.push(status.periodLabel || '初雪上午');
-      selfEnvCard.valEl.textContent = timeTitleParts.join(' · ');
-      if (selfEnvCard.subEl) {
-        const locPart = status.subPlace || status.place || '霜叶谷';
-        const weaPart = status.weatherNow || '初雪微风';
-        selfEnvCard.subEl.textContent = '位置：' + locPart + '　｜　天气：' + weaPart;
-      }
 
       selfMoneyCard.valEl.textContent = status.money || '12 金 00 银';
       if (selfMoneyCard.subEl) {
@@ -702,17 +766,29 @@ OKH.watch = (function () {
       /* 随身行囊 */
       const fallbackItems = (OKH.parse && OKH.parse.DEFAULT_ITEMS) || [];
       const items = Array.isArray(status.items) && status.items.length ? status.items : fallbackItems;
-      if (bagHead.tail) bagHead.tail.textContent = items.length + ' 项';
+      moneyValue.textContent = selfMoneyCard.valEl.textContent;
+      itemValue.textContent = items.length + ' 项';
+      taskValue.textContent = todos[0] + (todos.length > 1 ? '　等 ' + todos.length + ' 项' : '');
+      if (bagHead.tail) bagHead.tail.textContent = items.length + ' 项' + (items.some(it => it.desc) ? ' · 点开查看' : '');
+      const expanded = new Set(Array.from(bagList.querySelectorAll('details[open]'), el => el.dataset.item));
       bagList.replaceChildren();
       for (const it of items) {
-        const card = _el(doc, bagList, 'div', 'okh-item-card');
-        const top = _el(doc, card, 'div', 'okh-item-top');
-        _el(doc, top, 'b', '', it.name || String(it));
-        const tagsBox = _el(doc, top, 'span', 'okh-item-tags');
+        const card = _el(doc, bagList, it.desc ? 'details' : 'div', 'okh-item-card');
+        const top = _el(doc, card, it.desc ? 'summary' : 'div', 'okh-item-top');
+        const key = it.key || it.name || '';
+        card.dataset.item = key;
+        glyph(doc, top, key);
+        const desc = _el(doc, top, 'span', 'okh-thing');
+        _el(doc, desc, 'b', '', it.name || String(it));
+        const tagsBox = _el(doc, desc, 'span', 'okh-item-tags');
         if (it.holder) _el(doc, tagsBox, 'em', 'okh-item-holder', it.holder);
         const badgeText = it.state || it.kind || '';
         if (badgeText) _el(doc, tagsBox, 'small', '', badgeText);
-        if (it.desc) _el(doc, card, 'p', '', it.desc);
+        if (it.desc) {
+          _el(doc, top, 'span', 'okh-chevron').innerHTML = ICONS.next;
+          _el(doc, card, 'p', '', it.desc);
+          card.open = expanded.has(key);
+        }
       }
 
       /* 时间栏天象与怀表实况 */
@@ -721,7 +797,7 @@ OKH.watch = (function () {
       weatherNowCard.valEl.textContent = status.weatherNow || '初雪微风';
       if (weatherNowCard.subEl) {
         const zonePrefix = status.climateZone ? ('气候区：' + status.climateZone + ' · ') : '';
-        weatherNowCard.subEl.textContent = zonePrefix + '旧黄铜怀表：' + wState + '（表盖右下缘有一道月牙旧磕痕）';
+        weatherNowCard.subEl.textContent = zonePrefix + '旧黄铜怀表的表盖右下缘有一道月牙旧磕痕。';
       }
       pocketNoteEl.textContent = '旧黄铜怀表 · ' + wState + ' ｜ 表盖右下缘有一道月牙旧磕痕';
 
@@ -916,7 +992,10 @@ OKH.watch = (function () {
     });
     doc.addEventListener('keydown', _onKeyDown, true);
 
+    const shownRecords = new Set();
     function resetView() {
+      shownRecords.clear();
+      bagList.querySelectorAll('details').forEach(el => { el.open = false; });
       detailWho = '';
       closePocket();
       switchTab(0);
