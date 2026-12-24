@@ -1,0 +1,2068 @@
+/*
+ * 《霜叶谷的初雪》酒馆融合剧场界面 · 皮肤、光影与双端布局 (0.4.0-rc1)
+ * 仅在 body.okh-on 时接管酒馆三栏/上下分屏布局；对白行（.custom-okh-line）在任何布局模式下均保持可读。
+ * 酒馆 DOMPurify 会为消息内 class 自动附加 custom- 前缀，故正文内选择器统一采用 .custom-okh-*。
+ */
+:root {
+  --okh-gold: #f7d8a3;
+  --okh-gold-dim: rgba(247, 216, 163, .58);
+  --okh-rule: rgba(239, 200, 131, .2);
+  --okh-paper: #fff9eb;
+  --okh-text: #e2e7f0;
+  --okh-sub: #b9c6d8;
+  --okh-ink: #0a1527;
+  --okh-book: "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  --okh-ui: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --okh-c1: #f7cf96;
+  --okh-c2: #ffaca5;
+  --okh-c3: #a6d6ff;
+  --okh-c4: #d8bfff;
+  --okh-left: 0px;
+  --okh-right: 0px;
+  --okh-stage-h: 0px;
+  --okh-pic: none;
+  --okh-focus: 38%;
+  --okh-tint: rgba(24, 44, 74, .18);
+  --okh-rim: none;
+  --okh-rim-a: 0;
+  --okh-glow: none;
+  --okh-tile: none;
+  --okh-grain: none;
+  --okh-leaf: none;
+  --okh-paper-tint: rgba(24, 40, 62, .78);
+  --okh-dock-tint: rgba(20, 36, 58, .82);
+}
+
+/* ───────── 整屏环境底色层与换景过场（三栏共享同一场景冷暖呼吸） ───────── */
+#okh-backdrop {
+  position: fixed;
+  inset: -60px;
+  z-index: 18;
+  display: none;
+  pointer-events: none;
+  background: #060d19;
+}
+body.okh-on #okh-backdrop { display: block; }
+#okh-backdrop .okh-backdrop-pic {
+  position: absolute;
+  inset: 0;
+  background: var(--okh-pic) center / cover no-repeat;
+  filter: blur(30px) saturate(.85) brightness(.8);
+  transform: scale(1.04);
+  transition: filter .45s ease;
+}
+body.okh-on.okh-day #okh-backdrop .okh-backdrop-pic {
+  filter: blur(30px) saturate(.8) brightness(1.02);
+}
+#okh-backdrop .okh-backdrop-grain {
+  position: absolute;
+  inset: 60px;
+  background: var(--okh-grain) repeat;
+  opacity: .035;
+  mix-blend-mode: overlay;
+}
+#okh-cut {
+  position: fixed;
+  inset: 0;
+  z-index: 3050;
+  pointer-events: none;
+  background: #050b16;
+  opacity: 0;
+}
+#okh-cut.shift { animation: okh-scene-cut 1s ease-out; }
+@keyframes okh-scene-cut {
+  0% { opacity: .92; }
+  35% { opacity: .6; }
+  100% { opacity: 0; }
+}
+
+/* ───────── 对白行三态统一美化（小头像 / 气泡 / 彩名 共享同源玻璃底衬、角色色左竖线与暖象牙台词色） ───────── */
+.mes_text .custom-okh-line {
+  position: relative;
+  cursor: pointer;
+  color: #f8efe0;
+  scroll-margin-top: 30%;
+}
+.mes_text .custom-okh-line + br { display: none; }
+.custom-okh-line[data-who="c1"] { --okh-who: var(--okh-c1); }
+.custom-okh-line[data-who="c2"] { --okh-who: var(--okh-c2); }
+.custom-okh-line[data-who="c3"] { --okh-who: var(--okh-c3); }
+.custom-okh-line[data-who="c4"] { --okh-who: var(--okh-c4); }
+
+.mes_text .custom-okh-ava {
+  background: #1b2a40 center 32% / cover no-repeat;
+  border: 1.5px solid rgba(244, 211, 153, .72);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .36);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.mes_text .custom-okh-line:hover .custom-okh-ava { transform: scale(1.05); }
+.mes_text .custom-okh-name {
+  font-family: var(--okh-ui);
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--okh-who, var(--okh-gold));
+}
+.mes_text .custom-okh-say,
+.mes_text .custom-okh-say q { color: #f8efe0; }
+
+/* 1. 小头像模式（默认）：左侧圆头像 + 右侧同源角色色左金线轻气泡卡，长台词换行不散落 */
+body:not([data-okh-talk="bubble"]):not([data-okh-talk="name"]) .mes_text .custom-okh-line {
+  display: block;
+  margin: .56em 0;
+  padding: 7px 14px 8px 13px;
+  margin-left: 2.75em;
+  min-height: 2.25em;
+  border-radius: 3px 11px 11px 9px;
+  border: 1px solid rgba(211, 216, 222, .13);
+  border-left: 2.5px solid var(--okh-who, rgba(226, 199, 146, .72));
+  background: linear-gradient(125deg, rgba(21, 34, 53, .82), rgba(13, 23, 38, .66));
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .2);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+body:not([data-okh-talk="bubble"]):not([data-okh-talk="name"]) .mes_text .custom-okh-ava {
+  position: absolute;
+  left: -2.75em;
+  top: .08em;
+  width: 2.12em;
+  height: 2.12em;
+  border-radius: 50%;
+}
+body:not([data-okh-talk="bubble"]):not([data-okh-talk="name"]) .mes_text .custom-okh-name {
+  display: inline-flex;
+  align-items: center;
+  font-size: .82em;
+  margin-right: .52em;
+  vertical-align: baseline;
+}
+body:not([data-okh-talk="bubble"]):not([data-okh-talk="name"]) .mes_text .custom-okh-name::after {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin-left: .52em;
+  border-radius: 50%;
+  background: var(--okh-who, var(--okh-gold));
+  opacity: .7;
+}
+
+/* 2. 彩名模式：隐去头像，保留角色色左竖线与向右柔和渐隐的书卷对话卡 */
+body[data-okh-talk="name"] .mes_text .custom-okh-line {
+  display: block;
+  margin: .52em 0;
+  padding: 7px 14px 8px 13px;
+  border-radius: 3px 10px 10px 3px;
+  border: 1px solid rgba(211, 216, 222, .1);
+  border-right-color: transparent;
+  border-left: 2.5px solid var(--okh-who, rgba(226, 199, 146, .75));
+  background: linear-gradient(95deg, rgba(21, 34, 53, .8), rgba(14, 24, 40, .42) 78%, rgba(14, 24, 40, .08));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .15);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+body[data-okh-talk="name"] .mes_text .custom-okh-ava { display: none; }
+body[data-okh-talk="name"] .mes_text .custom-okh-name {
+  display: inline-flex;
+  align-items: center;
+  font-size: .82em;
+  margin-right: .52em;
+}
+body[data-okh-talk="name"] .mes_text .custom-okh-name::after {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-left: .52em;
+  transform: rotate(45deg);
+  background: var(--okh-who, var(--okh-gold));
+  opacity: .72;
+}
+
+/* 3. 气泡模式：左侧竖幅肖像 + 右侧金边立体话框 */
+body[data-okh-talk="bubble"] .mes_text .custom-okh-line {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 12px;
+  row-gap: 4px;
+  align-items: start;
+  padding-left: 0;
+  margin: .72em 0;
+}
+body[data-okh-talk="bubble"] .mes_text .custom-okh-ava {
+  position: static;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 60px;
+  height: 76px;
+  border-radius: 6px;
+}
+body[data-okh-talk="bubble"] .mes_text .custom-okh-name {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: .78em;
+  line-height: 1.25;
+  margin: 0;
+}
+body[data-okh-talk="bubble"] .mes_text .custom-okh-say {
+  grid-column: 2;
+  grid-row: 2;
+  line-height: 1.72;
+  padding: 9px 14px;
+  border-radius: 2px 12px 12px 12px;
+  border: 1px solid rgba(211, 216, 222, .16);
+  border-left: 2.5px solid var(--okh-who, rgba(226, 199, 146, .75));
+  background: linear-gradient(135deg, rgba(22, 34, 52, .9), rgba(13, 22, 36, .88));
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+/* 三态统一的当前阅读句点亮反馈（卡片框体发光 + 头像金环提亮，不再在框外叠双竖线） */
+.mes_text .custom-okh-line.okh-reading .custom-okh-ava {
+  border-color: var(--okh-who, var(--okh-gold));
+  box-shadow: 0 0 0 2px rgba(10, 21, 39, .9), 0 0 12px rgba(247, 216, 163, .38);
+}
+body:not([data-okh-talk="bubble"]) .mes_text .custom-okh-line.okh-reading {
+  border-color: rgba(247, 216, 163, .32);
+  border-left-color: var(--okh-who, var(--okh-gold));
+  background: linear-gradient(115deg, rgba(30, 47, 72, .9), rgba(16, 28, 46, .74));
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .28), inset 3px 0 12px rgba(247, 216, 163, .08);
+}
+body[data-okh-talk="bubble"] .mes_text .custom-okh-line.okh-reading .custom-okh-say {
+  border-color: rgba(247, 216, 163, .34);
+  border-left-color: var(--okh-who, var(--okh-gold));
+  background: linear-gradient(135deg, rgba(30, 47, 72, .94), rgba(16, 28, 46, .9));
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .32), inset 3px 0 12px rgba(247, 216, 163, .08);
+}
+
+/* ───────── 酒馆三栏 / 手机上下分屏布局改写 ───────── */
+@media (min-width: 1001px) {
+  body.okh-on { --okh-left: clamp(320px, 37vw, 680px); }
+  body.okh-on.okh-dock-open { --okh-right: clamp(275px, 22.5vw, 390px); }
+  body.okh-on.okh-stage-folded { --okh-left: 0px; }
+  body.okh-on #sheld,
+  body.okh-on #top-bar,
+  body.okh-on #top-settings-holder {
+    left: var(--okh-left) !important;
+    right: var(--okh-right) !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    transition: left .3s ease, right .3s ease;
+  }
+  /* SillyTavern 原生 #top-settings-holder 为 #top-bar 的相邻兄弟节点且默认 position:relative，需显式对齐至中栏坐标防溢出到左舞台 */
+  body.okh-on #top-settings-holder {
+    position: absolute !important;
+    top: 0 !important;
+  }
+  body.okh-on #top-settings-holder > .drawer > .drawer-content:not(.fillLeft):not(.fillRight) {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 1000px) {
+  body.okh-on { --okh-stage-h: min(46dvh, 102dvw); }
+  body.okh-on.okh-stage-folded,
+  body.okh-on.okh-typing { --okh-stage-h: 0px; }
+  body.okh-on #sheld {
+    top: calc(var(--topBarBlockSize) + var(--okh-stage-h)) !important;
+    height: calc(100dvh - var(--topBarBlockSize) - var(--okh-stage-h) - 1px) !important;
+    max-height: calc(100dvh - var(--topBarBlockSize) - var(--okh-stage-h) - 1px) !important;
+    transition: top .28s ease, height .28s ease;
+  }
+}
+
+/* ───────── 中栏：半透明书卷阅读面板（透出场景昼夜底色） ───────── */
+body.okh-on #top-bar {
+  background: rgba(10, 22, 38, .82);
+  border-bottom: 1px solid var(--okh-rule);
+  box-shadow: none;
+}
+body.okh-on #chat {
+  background: var(--okh-paper-tint);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 0;
+  border-inline: 1px solid var(--okh-rule);
+  padding-left: clamp(16px, 2.8vw, 46px);
+  padding-right: clamp(16px, 2.8vw, 46px);
+  text-shadow: none;
+  scroll-behavior: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(228, 198, 141, .28) transparent;
+}
+@media (min-width: 1001px) {
+  /* 侧栏收起展开全文时，为左右原位恢复胶囊留出书页侧边留白，既防遮挡首行文字又控制舒适行宽 */
+  body.okh-on.okh-stage-folded #chat { padding-left: clamp(122px, 9vw, 160px); }
+  body.okh-on:not(.okh-dock-open) #chat { padding-right: clamp(126px, 9vw, 164px); }
+}
+@media (max-width: 1000px) {
+  body.okh-on #chat { border-inline: 0; }
+}
+body.okh-on #chat .mes {
+  padding: 16px 0 6px;
+  background: none;
+  border-bottom: 1px solid rgba(239, 200, 131, .1);
+}
+body.okh-on #chat .mes .mesAvatarWrapper { display: none; }
+body.okh-on #chat .mes[is_user="false"] .ch_name .name_text { display: none; }
+body.okh-on #chat .mes .ch_name { min-height: 0; opacity: .52; transition: opacity .2s; }
+body.okh-on #chat .mes:hover .ch_name { opacity: 1; }
+body.okh-on #chat .mes .timestamp { color: var(--okh-gold-dim); font-size: .75em; }
+body.okh-on #chat .mes_text {
+  font-family: var(--okh-book);
+  font-size: clamp(17px, calc(var(--mainFontSize) * 1.14), 22px);
+  line-height: 1.92;
+  letter-spacing: .025em;
+  color: var(--okh-text);
+}
+body.okh-on.okh-font-lg #chat .mes_text {
+  font-size: clamp(19.5px, calc(var(--mainFontSize) * 1.3), 26px);
+}
+body.okh-on #chat .mes_text p { margin: 0 0 .92em; }
+body.okh-on #chat .mes_text q { color: #fbf5ed; }
+body.okh-on #chat .mes_text em,
+body.okh-on #chat .mes_text i { color: #c7d4e6; }
+body.okh-on #chat .mes[is_user="true"] .ch_name .name_text {
+  color: #a8d8eb;
+  font-family: var(--okh-ui);
+  font-size: .82em;
+}
+body.okh-on #chat .mes[is_user="true"] .mes_text {
+  color: #cee0ee;
+  border-left: 2px solid rgba(129, 173, 199, .54);
+  padding-left: .8em;
+}
+body.okh-on #chat .swipe_left,
+body.okh-on #chat .swipe_right,
+body.okh-on #chat .swipes-counter { color: var(--okh-gold); }
+body.okh-on #form_sheld {
+  background: linear-gradient(rgba(13, 29, 51, .25), rgba(9, 22, 39, .92));
+  padding: 4px 10px 8px;
+}
+body.okh-on #send_form {
+  background: rgba(11, 25, 45, .92);
+  border: 1px solid rgba(245, 206, 135, .34);
+  border-radius: 15px;
+}
+body.okh-on #send_form:focus-within { border-color: var(--okh-gold); }
+body.okh-on #send_textarea { font-family: var(--okh-book); color: var(--okh-paper); }
+
+/* ───────── 立绘舞台（D104 顶部对齐大半身 + 场景光遮罩 + 火光闪烁 + 三层落雪） ───────── */
+#okh-stage {
+  position: fixed;
+  z-index: 24;
+  display: none;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: size;
+  background: transparent;
+  color: var(--okh-paper);
+  font-family: var(--okh-book);
+  user-select: none;
+}
+body.okh-on #okh-stage { display: block; }
+@media (min-width: 1001px) {
+  #okh-stage { left: 0; top: 0; bottom: 0; width: var(--okh-left); }
+  body.okh-on.okh-stage-folded #okh-stage { display: none; }
+  #okh-stage::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 40px;
+    background: linear-gradient(90deg, transparent, rgba(13, 29, 51, .76));
+    z-index: 5;
+    pointer-events: none;
+  }
+}
+@media (max-width: 1000px) {
+  #okh-stage {
+    left: 0;
+    right: 0;
+    top: var(--topBarBlockSize);
+    height: var(--okh-stage-h);
+    transition: height .28s ease;
+  }
+  body.okh-on.okh-stage-folded #okh-stage,
+  body.okh-on.okh-typing #okh-stage { display: none; }
+  #okh-stage::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 34px;
+    background: linear-gradient(0deg, rgba(13, 29, 51, .9), transparent);
+    z-index: 5;
+    pointer-events: none;
+  }
+}
+
+#okh-stage .okh-back,
+#okh-stage .okh-fire,
+#okh-stage .okh-glaze,
+#okh-stage .okh-flakes,
+#okh-stage .okh-actors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#okh-stage .okh-back {
+  inset: -5px;
+  background: var(--okh-pic) var(--okh-focus, 38%) center / cover no-repeat;
+  filter: blur(1.5px);
+}
+@media (max-width: 1000px) {
+  #okh-stage .okh-back { filter: blur(2px); }
+}
+#okh-stage .okh-fire {
+  inset: -5px;
+  background: var(--okh-glow) var(--okh-focus, 38%) center / cover no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0;
+  filter: blur(1.5px);
+}
+#okh-stage.okh-flick .okh-fire { animation: okh-flicker 3.4s ease-in-out infinite; }
+@keyframes okh-flicker {
+  0%, 100% { opacity: .48; }
+  18% { opacity: .6; }
+  33% { opacity: .44; }
+  52% { opacity: .64; }
+  70% { opacity: .5; }
+  86% { opacity: .58; }
+}
+#okh-stage .okh-glaze {
+  background:
+    linear-gradient(0deg, rgba(7, 18, 34, .9), transparent 22%),
+    radial-gradient(ellipse at center, transparent 37%, rgba(5, 12, 24, .55) 101%),
+    linear-gradient(var(--okh-tint), var(--okh-tint));
+}
+body.okh-day #okh-stage .okh-glaze {
+  background:
+    linear-gradient(0deg, rgba(9, 20, 36, .82), transparent 20%),
+    radial-gradient(ellipse at center, transparent 48%, rgba(12, 22, 38, .32) 101%),
+    linear-gradient(var(--okh-tint), var(--okh-tint));
+}
+
+#okh-stage .okh-flakes { z-index: 3; overflow: hidden; }
+#okh-stage .okh-flakes i {
+  position: absolute;
+  top: -5%;
+  background: #e6f5ff;
+  border-radius: 50%;
+  animation: okh-snow-float linear infinite;
+}
+@keyframes okh-snow-float {
+  to { transform: translate(48px, 108cqh); }
+}
+
+/* D104 定档立绘取景：顶部对齐大半身，按角色身高差与姿态微调左右槽位 */
+#okh-stage .okh-actors { z-index: 2; }
+#okh-stage.okh-empty .okh-actors,
+#okh-stage.okh-empty .okh-plate,
+#okh-stage.okh-empty .okh-subtitle { display: none; }
+
+#okh-stage .okh-actor {
+  --okh-x: 50%;
+  --okh-size: min(121cqh, 204cqw);
+  --okh-y: max(89px, 11cqh);
+  position: absolute;
+  left: var(--okh-x);
+  top: var(--okh-y);
+  height: var(--okh-size);
+  aspect-ratio: 2 / 3;
+  transform: translateX(-50%);
+  opacity: 0;
+  z-index: 2;
+  transition: filter .22s ease, opacity .24s ease;
+}
+#okh-stage .okh-actor.show { opacity: 1; }
+#okh-stage .okh-actor.speak { z-index: 2; filter: none; }
+#okh-stage .okh-actor.listen {
+  z-index: 1;
+  filter: brightness(.61) saturate(.64);
+}
+#okh-stage .okh-actors.duo .okh-actor {
+  --okh-base: min(107cqh, 159cqw);
+  --okh-size: var(--okh-base);
+  --okh-y: calc((100cqh - var(--okh-base)) * .29 + 12cqh);
+}
+#okh-stage .okh-actors.duo .okh-actor[data-slot="left"] { --okh-x: 24%; }
+#okh-stage .okh-actors.duo .okh-actor[data-slot="right"] { --okh-x: 76%; }
+#okh-stage .okh-actors.duo .okh-actor[data-who="c1"] {
+  --okh-size: calc(var(--okh-base) * .92);
+  top: calc(var(--okh-y) + var(--okh-base) * .075);
+}
+#okh-stage .okh-actors.duo .okh-actor[data-who="c4"] {
+  --okh-size: calc(var(--okh-base) * 1.035);
+  top: max(52px, calc(var(--okh-y) - var(--okh-base) * .025));
+}
+#okh-stage .okh-actors.duo .okh-actor[data-who="c3"][data-pose="playful"] { --okh-x: 80%; }
+#okh-stage .okh-actors.duo .okh-actor[data-who="c2"][data-pose="playful"] { --okh-x: 22%; }
+#okh-stage .okh-actors.duo .okh-actor[data-who="c1"][data-pose="serious"] { --okh-x: 27%; }
+#okh-stage .okh-actors:not(.duo) .okh-actor[data-who="c1"][data-pose="playful"] { --okh-x: 53%; }
+#okh-stage .okh-actors:not(.duo) .okh-actor[data-who="c3"][data-pose="playful"] { --okh-x: 54%; }
+
+@media (max-width: 1000px) {
+  #okh-stage .okh-actors:not(.duo) .okh-actor {
+    --okh-size: min(165cqh, 161cqw);
+    --okh-y: 56px;
+  }
+  #okh-stage .okh-actors.duo .okh-actor {
+    --okh-base: min(153cqh, 142cqw);
+    --okh-y: max(54px, 15cqh);
+  }
+}
+@media (max-width: 1000px) and (max-height: 500px) {
+  /* 手机横屏（如 844×390）收紧舞台高度占比与头顶空隙，放大半身取景并给下方正文留出充裕阅读区 */
+  body.okh-on { --okh-stage-h: 38dvh; }
+  #okh-stage .okh-actors:not(.duo) .okh-actor { --okh-size: 195cqh; --okh-y: 14px; }
+  #okh-stage .okh-actors.duo .okh-actor { --okh-base: 185cqh; --okh-y: 14px; }
+  #okh-stage .okh-actors.duo .okh-actor[data-slot="left"] { --okh-x: 34%; }
+  #okh-stage .okh-actors.duo .okh-actor[data-slot="right"] { --okh-x: 66%; }
+}
+
+#okh-stage .okh-actor img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: none;
+  /* 移除 1px 浅色外晕 drop-shadow，仅保留融进暗底的深色立体投影，配合 1024×1536 原画消除发丝与领口毛边发虚 */
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .46));
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+#okh-stage .okh-actor img.on {
+  display: block;
+  animation: okh-fig-in .24s ease-out;
+}
+@keyframes okh-fig-in {
+  from { opacity: .45; transform: translateY(.6%); }
+}
+
+/* 立绘按场景主光源受光：用当前动作透明通道作遮罩，叠加 soft-light 冷暖光并随炉火同步呼吸 */
+#okh-stage .okh-actor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--okh-rim);
+  opacity: var(--okh-rim-a);
+  mix-blend-mode: soft-light;
+  -webkit-mask: var(--okh-src) center / contain no-repeat;
+  mask: var(--okh-src) center / contain no-repeat;
+}
+#okh-stage.okh-flick .okh-actor::after { animation: okh-rim-flick 3.4s ease-in-out infinite; }
+@keyframes okh-rim-flick {
+  0%, 100% { opacity: var(--okh-rim-a); }
+  33% { opacity: calc(var(--okh-rim-a) * .86); }
+  52% { opacity: calc(var(--okh-rim-a) * 1.12); }
+}
+
+/* 舞台顶栏（挂件 + 地点时段 + 净空看景 + 收起） */
+#okh-stage button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#okh-stage .okh-sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 16px;
+  background: linear-gradient(rgba(4, 17, 36, .52), transparent);
+  pointer-events: none;
+}
+body.okh-day #okh-stage .okh-sky {
+  background: linear-gradient(rgba(10, 24, 44, .4), transparent);
+}
+#okh-stage .okh-sky > * { pointer-events: auto; }
+#okh-stage .okh-brooch {
+  width: 54px;
+  margin-top: -30px;
+  flex: none;
+  filter: drop-shadow(0 4px 7px rgba(0, 0, 0, .48));
+  transition: transform .2s ease;
+}
+#okh-stage .okh-brooch:hover { transform: rotate(-5deg) scale(1.04); }
+#okh-stage .okh-brooch img { width: 100%; display: block; }
+#okh-stage .okh-place {
+  margin-right: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  text-shadow: 0 2px 7px #030d1c, 0 0 5px #030d1c;
+}
+#okh-stage .okh-place strong {
+  font-size: 20px;
+  letter-spacing: .12em;
+  color: #fff6e3;
+}
+#okh-stage .okh-place strong::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border: solid var(--okh-gold);
+  border-width: 0 1.2px 1.2px 0;
+  transform: translate(6px, -5px) rotate(45deg);
+}
+#okh-stage .okh-place small {
+  font-family: var(--okh-ui);
+  font-size: 12.5px;
+  letter-spacing: .12em;
+  color: var(--okh-gold);
+}
+#okh-stage .okh-tools { display: flex; gap: 6px; align-items: center; }
+#okh-stage .okh-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 31px;
+  padding: 0 11px 0 9px;
+  border-radius: 16px;
+  background: rgba(8, 21, 42, .78);
+  border: 1px solid rgba(247, 222, 178, .4);
+  color: #ffeac9;
+  font: 12px var(--okh-ui);
+  letter-spacing: .05em;
+  backdrop-filter: blur(5px);
+}
+#okh-stage .okh-pill-btn:hover {
+  background: rgba(26, 49, 78, .9);
+  border-color: var(--okh-gold);
+}
+#okh-stage .okh-pill-btn[aria-pressed="true"] {
+  border-color: var(--okh-gold);
+  background: rgba(247, 216, 163, .2);
+  color: var(--okh-gold);
+}
+#okh-stage .okh-pill-btn svg { width: 14.5px; height: 14.5px; }
+#okh-stage .okh-mobile-exit { display: none; }
+@media (max-width: 1000px) {
+  #okh-stage .okh-mobile-exit {
+    display: inline-flex;
+    border-color: rgba(247, 216, 163, .58);
+    color: var(--okh-gold);
+  }
+}
+.okh-round {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(7, 21, 44, .76);
+  border: 1px solid rgba(247, 222, 178, .38);
+  color: #ffeac9;
+  cursor: pointer;
+}
+.okh-round:hover { background: #214066; }
+.okh-round[aria-pressed="true"] { border-color: var(--okh-gold); color: var(--okh-gold); }
+.okh-round svg { width: 18px; height: 18px; }
+
+/* 换景短暂字幕（4.7s 淡入淡出，不常驻压在立绘上）与底部说话人名牌 */
+#okh-stage .okh-subtitle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7.5cqh;
+  min-height: 44px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: #fff3d7;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 2px 10px rgba(5, 12, 24, .92);
+}
+#okh-stage .okh-subtitle small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--okh-gold);
+  letter-spacing: .2em;
+  font-size: 13px;
+}
+#okh-stage .okh-subtitle small::after {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, #d7b36f, transparent);
+}
+#okh-stage .okh-subtitle b {
+  font-size: clamp(22px, 2.2vw, 32px);
+  letter-spacing: .22em;
+}
+#okh-stage .okh-subtitle.appear { animation: okh-sub-fade 4.7s both; }
+@keyframes okh-sub-fade {
+  0%, 100% { opacity: 0; }
+  9%, 82% { opacity: 1; }
+}
+#okh-stage .okh-subtitle.appear ~ .okh-plate { animation: okh-plate-wait 4.7s both; }
+@keyframes okh-plate-wait {
+  0%, 82% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+#okh-stage .okh-plate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: 28px 8% clamp(14px, 3vh, 30px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(180deg, transparent, rgba(7, 18, 34, .78) 52%, rgba(7, 18, 34, .92));
+  text-shadow: 0 2px 8px rgba(8, 18, 34, .92);
+}
+#okh-stage .okh-plate[hidden] { display: none; }
+#okh-stage .okh-plate .okh-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--okh-ui);
+  font-size: 12px;
+  letter-spacing: .18em;
+  color: var(--okh-gold-dim);
+}
+#okh-stage .okh-plate .okh-meta::before,
+#okh-stage .okh-plate .okh-meta::after {
+  content: "";
+  width: 38px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(247, 216, 163, .52));
+}
+#okh-stage .okh-plate .okh-meta::after { transform: scaleX(-1); }
+#okh-stage .okh-plate .okh-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#okh-stage .okh-plate .okh-who b {
+  font: 700 clamp(23px, 2.2vw, 33px) / 1.25 var(--okh-book);
+  letter-spacing: .2em;
+  color: var(--okh-speaker, var(--okh-paper));
+  min-width: 3.2em;
+  text-align: center;
+}
+#okh-stage .okh-arrow {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  border: 1px solid rgba(247, 216, 163, .32);
+  background: rgba(10, 24, 44, .58);
+  color: var(--okh-gold) !important;
+  display: grid;
+  place-items: center;
+}
+#okh-stage .okh-arrow:disabled { opacity: .26; cursor: default; }
+#okh-stage .okh-arrow svg { width: 16px; height: 16px; }
+
+@media (max-width: 1000px) {
+  #okh-stage .okh-sky { padding: 8px 11px; gap: 7px; }
+  #okh-stage .okh-brooch { width: 38px; margin-top: -18px; }
+  #okh-stage .okh-place { min-width: 0; }
+  #okh-stage .okh-place strong { font-size: 16px; white-space: nowrap; }
+  #okh-stage .okh-place small { font-size: 10.5px; white-space: nowrap; }
+  .okh-round { width: 31px; height: 31px; }
+  .okh-round svg { width: 16px; height: 16px; }
+  #okh-stage .okh-plate { padding: 14px 5% 6px; }
+  #okh-stage .okh-plate .okh-meta { display: none; }
+  #okh-stage .okh-plate .okh-who { width: 100%; justify-content: space-between; }
+  #okh-stage .okh-plate .okh-who b { font-size: 18px; min-width: 0; }
+  #okh-stage .okh-arrow { width: 29px; height: 29px; }
+  #okh-stage .okh-subtitle { height: 34px; min-height: 34px; gap: 8px; }
+  #okh-stage .okh-subtitle b { font-size: 19px; }
+  #okh-stage .okh-subtitle small { font-size: 11px; gap: 6px; }
+}
+@media (max-width: 430px) {
+  /* 320px~430px 窄屏手机收紧顶栏三枚胶囊间距与字号，确保地点名与按钮单行完整显示不裁切 */
+  #okh-stage .okh-sky { padding: 7px 8px; gap: 5px; }
+  #okh-stage .okh-brooch { width: 33px; margin-top: -15px; }
+  #okh-stage .okh-place strong { font-size: 14.5px; letter-spacing: .06em; }
+  #okh-stage .okh-place small { font-size: 10px; letter-spacing: .04em; }
+  #okh-stage .okh-tools { gap: 4px; }
+  #okh-stage .okh-pill-btn { height: 27px; padding: 0 7px 0 6px; font-size: 11px; gap: 3px; }
+  #okh-stage .okh-pill-btn svg { width: 12.5px; height: 12.5px; }
+}
+
+/* ───────── 右栏怀表面板（D78 开盖并排手绘怀表 + 底部场景暗纹 + 人物/画面双栏） ───────── */
+.okh-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 3008;
+  border: 0;
+  background: rgba(6, 19, 37, .66);
+}
+.okh-shade[hidden] { display: none; }
+
+#okh-dock {
+  position: fixed;
+  z-index: 3010;
+  display: none;
+  flex-direction: column;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--okh-paper);
+  font-family: var(--okh-book);
+  background: var(--okh-dock-tint);
+}
+@media (min-width: 1001px) {
+  #okh-dock {
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--okh-right);
+    z-index: 24;
+  }
+  body.okh-on.okh-dock-open #okh-dock { display: flex; }
+}
+@media (max-width: 1000px) {
+  #okh-dock {
+    left: auto;
+    right: 0;
+    bottom: 0;
+    width: min(100%, 440px);
+    max-height: 86dvh;
+    border-radius: 24px 24px 0 0;
+    border: 1px solid rgba(238, 195, 136, .42);
+    border-bottom: 0;
+    background: rgba(11, 26, 47, .96);
+    box-shadow: 0 -12px 54px rgba(4, 12, 26, .66);
+    padding-bottom: max(env(safe-area-inset-bottom), 10px);
+  }
+  body.okh-on.okh-dock-open #okh-dock {
+    display: flex;
+    animation: okh-rise .24s ease;
+  }
+}
+@keyframes okh-rise {
+  from { transform: translateY(36px); opacity: .25; }
+  to { transform: none; opacity: 1; }
+}
+
+#okh-dock .okh-engraving {
+  position: absolute;
+  inset: 58% 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--okh-tile) center bottom / cover no-repeat;
+  -webkit-mask-image: linear-gradient(transparent, black);
+  mask-image: linear-gradient(transparent, black);
+  opacity: .1;
+}
+#okh-dock .okh-watch-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: none;
+  padding: 26px 0 14px;
+  background: linear-gradient(transparent 20%, rgba(11, 26, 47, .82));
+}
+#okh-dock .okh-watch-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(rgba(8, 26, 54, .36), rgba(8, 25, 48, .92)), var(--okh-pic) center / cover no-repeat;
+  opacity: .64;
+  filter: blur(1.5px);
+}
+#okh-dock .okh-exit-pill {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 31px;
+  padding: 0 12px 0 9px;
+  border-radius: 16px;
+  border: 1px solid rgba(247, 216, 163, .55);
+  background: rgba(14, 28, 49, .86);
+  color: #ffe3ae;
+  font: 600 12px var(--okh-ui);
+  letter-spacing: .06em;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .32);
+  transition: transform .16s ease, background .16s ease, border-color .16s ease;
+}
+#okh-dock .okh-exit-pill:hover {
+  background: rgba(30, 54, 86, .95);
+  border-color: var(--okh-gold);
+  transform: translateY(-1px);
+}
+#okh-dock .okh-exit-pill svg { width: 14px; height: 14px; }
+#okh-dock .okh-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 31px;
+  height: 31px;
+  z-index: 10;
+}
+
+/* D78 分层怀表几何定位（右栏小表与全屏特写共用 fit.json 比例） */
+.okh-small-watch,
+.okh-big-watch {
+  display: block;
+  position: relative;
+  aspect-ratio: 824 / 550;
+  perspective: 2400px;
+  margin: 0 auto;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.okh-small-watch {
+  width: min(79%, 290px);
+  cursor: zoom-in;
+  transition: transform .24s ease;
+}
+.okh-small-watch:hover { transform: translateY(-2px) scale(1.015); }
+.okh-big-watch { width: min(92vw, 94dvh * 1.2, 1070px); }
+
+.okh-clock,
+.okh-cover,
+.okh-inside {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 52.427184%;
+  transform-style: preserve-3d;
+  transition: transform .6s ease;
+}
+.okh-clock { right: 1.45631%; }
+.okh-clock .shell,
+.okh-clock .window { filter: drop-shadow(0 6px 9px rgba(0, 0, 0, .35)); }
+.okh-clock img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+  transform-origin: 50% 61.8181818%;
+}
+.okh-clock img.second {
+  transform-origin: 50% 73.272727%;
+  animation: okh-watch-tick 60s steps(120) infinite;
+}
+@keyframes okh-watch-tick {
+  to { transform: rotate(360deg); }
+}
+.okh-cover {
+  inset: 0;
+  width: 100%;
+  transform-origin: 3.703704% center;
+  transform: rotateY(-180deg);
+}
+.okh-cover > img,
+.okh-inside {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.okh-cover > img { transform: translateZ(1px); }
+.okh-inside {
+  width: 100%;
+  transform: rotateY(180deg) translateZ(1px);
+}
+.okh-inside img.okh-picture {
+  top: 30.727273%;
+  left: 10.41667%;
+  width: 79.16667%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.closed .okh-clock { transform: translateX(-46.2963%); }
+.closed .okh-cover { transform: rotateY(0); }
+
+p.okh-hour {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  margin: 6px auto 3px;
+  font-size: 26px;
+  line-height: 1.3;
+  letter-spacing: .08em;
+  color: var(--okh-gold);
+  font-variant-numeric: lining-nums;
+}
+p.okh-hour::before,
+p.okh-hour::after {
+  content: "";
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d7b36f);
+}
+p.okh-hour::after { transform: rotate(180deg); }
+.okh-address {
+  font-size: 13.5px;
+  letter-spacing: .15em;
+  color: #dcd7c8;
+  text-align: center;
+}
+
+@media (max-height: 750px) {
+  /* 兼容 1080p @ 150% Windows 缩放等短视口（视口高约 600~720px），适度收拢怀表头给下方五栏留足滚动阅读区 */
+  #okh-dock .okh-watch-art { padding: 22px 0 9px; }
+  .okh-small-watch { width: min(64%, 212px); }
+  p.okh-hour { font-size: 21px; margin: 3px auto 1px; }
+  .okh-address { font-size: 12px; }
+  #okh-dock .okh-tabs button { height: 46px; font-size: 12px; }
+}
+#okh-dock .okh-tabs {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4%;
+  flex: none;
+  border-block: 1px solid var(--okh-rule);
+  font-family: var(--okh-ui);
+}
+#okh-dock .okh-tabs button {
+  position: relative;
+  flex: 1;
+  height: 54px;
+  border: 0;
+  background: none;
+  color: #aebbcf;
+  font: inherit;
+  font-size: 12.5px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+}
+#okh-dock .okh-tabs button svg { width: 16.5px; height: 16.5px; }
+#okh-dock .okh-tabs button.on { color: var(--okh-gold); }
+#okh-dock .okh-tabs button.on::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 16%;
+  width: 68%;
+  height: 2px;
+  background: #dbb06d;
+}
+
+#okh-dock .okh-dock-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 6.5% 20px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(207, 169, 108, .35) transparent;
+}
+.okh-sec-head {
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  margin: 15px 0 9px;
+  font: 500 14.5px var(--okh-book);
+  letter-spacing: .1em;
+  color: var(--okh-gold);
+}
+.okh-sec-head i {
+  flex: 1;
+  height: 1px;
+  margin: 0 .2em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, rgba(214, 167, 98, .55), rgba(234, 200, 145, .25));
+}
+.okh-sec-head i::before,
+.okh-sec-head i::after {
+  content: "";
+  width: 19px;
+  height: 11px;
+  background: var(--okh-leaf) center / contain no-repeat;
+  transform: translate(-4px, 0) rotate(17deg);
+}
+.okh-sec-head i::after { transform: translate(4px, 0) scaleX(-1) rotate(17deg); }
+.okh-sec-head small {
+  font-family: var(--okh-ui);
+  font-size: 11.5px;
+  color: #b8c2d0;
+  letter-spacing: .04em;
+}
+
+/* 在场人物列表 */
+#okh-dock .okh-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 4px;
+  border: 0;
+  border-bottom: 1px solid rgba(189, 205, 224, .13);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .18s;
+}
+#okh-dock .okh-person:hover { background: rgba(247, 216, 163, .05); }
+#okh-dock .okh-person .okh-face {
+  width: clamp(42px, 3.3vw, 54px);
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  background: #1b2a40 center 32% / cover no-repeat;
+  border: 1.5px solid rgba(244, 211, 153, .68);
+}
+#okh-dock .okh-person.speaking .okh-face,
+#okh-dock .okh-person.pinned .okh-face {
+  box-shadow: 0 0 0 2px #0b1a2f, 0 0 0 3px #f8ca84, 0 0 18px rgba(248, 202, 132, .35);
+}
+#okh-dock .okh-person.okh-person-away .okh-face {
+  opacity: .84;
+  filter: saturate(.82);
+}
+#okh-dock .okh-person.okh-person-away:hover .okh-face {
+  opacity: 1;
+  filter: none;
+}
+#okh-dock .okh-person-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+#okh-dock .okh-person-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#okh-dock .okh-person-name {
+  display: inline-flex;
+  align-items: baseline;
+  min-width: 0;
+}
+#okh-dock .okh-person-line b {
+  font-size: 16px;
+  letter-spacing: .05em;
+  color: var(--okh-who, var(--okh-gold));
+}
+#okh-dock .okh-person-line small {
+  font-family: var(--okh-ui);
+  font-size: 11.5px;
+  color: #b5c2d3;
+  margin-left: .55em;
+}
+#okh-dock .okh-bond-pill {
+  font-family: var(--okh-ui);
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 1px 7px;
+  border-radius: 99px;
+  border: 1px solid rgba(247, 216, 163, .32);
+  background: rgba(247, 216, 163, .1);
+  color: var(--okh-gold);
+  white-space: nowrap;
+}
+#okh-dock .okh-bond-pill.is-over {
+  border-color: rgba(255, 116, 132, .65);
+  background: rgba(226, 68, 88, .22);
+  color: #ffb8c2;
+}
+#okh-dock .okh-person-meta em {
+  font-style: normal;
+  font-family: var(--okh-ui);
+  font-size: 12px;
+  color: #d0d9e6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#okh-dock .okh-chevron { color: var(--okh-gold); flex: none; }
+#okh-dock .okh-chevron svg { width: 14px; height: 14px; }
+#okh-dock .okh-empty-tip {
+  font-family: var(--okh-ui);
+  font-size: 13px;
+  color: var(--okh-sub);
+  line-height: 1.75;
+  margin: 8px 2px;
+}
+
+/* 画面与界面控制区 */
+#okh-dock .okh-seg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  font-family: var(--okh-ui);
+  font-size: 13px;
+}
+#okh-dock .okh-seg-label { color: #d5deeb; }
+#okh-dock .okh-seg {
+  display: inline-flex;
+  border-radius: 9px;
+  border: 1px solid rgba(247, 216, 163, .26);
+  background: rgba(8, 18, 34, .55);
+  overflow: hidden;
+}
+#okh-dock .okh-seg button {
+  border: 0;
+  background: none;
+  color: #bac6d8;
+  font: inherit;
+  font-size: 12.5px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+#okh-dock .okh-seg button.on {
+  background: rgba(247, 216, 163, .18);
+  color: var(--okh-gold);
+}
+
+#okh-dock .okh-scene-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+}
+#okh-dock .okh-scene-auto {
+  grid-column: span 2;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(247, 216, 163, .26);
+  background: rgba(10, 22, 40, .65);
+  color: #dce4f0;
+  font: 12.5px var(--okh-ui);
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+#okh-dock .okh-scene-card {
+  position: relative;
+  aspect-ratio: 1.85;
+  border-radius: 10px;
+  border: 1px solid rgba(247, 216, 163, .2);
+  background: linear-gradient(0deg, rgba(6, 17, 36, .88), rgba(6, 17, 36, .12)), var(--okh-card-bg) center / cover no-repeat;
+  color: #fff6e5;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  text-align: left;
+  cursor: pointer;
+}
+#okh-dock .okh-scene-card b { font-size: 13.5px; letter-spacing: .08em; }
+#okh-dock .okh-scene-card small { font-family: var(--okh-ui); font-size: 11px; color: var(--okh-gold); }
+#okh-dock .okh-scene-card:last-child { grid-column: span 2; aspect-ratio: 3.6; }
+#okh-dock .okh-scene-auto.on,
+#okh-dock .okh-scene-card.on {
+  border-color: var(--okh-gold);
+  box-shadow: 0 0 0 1px rgba(247, 216, 163, .45);
+}
+#okh-dock .okh-note {
+  margin: 8px 2px 4px;
+  font-family: var(--okh-ui);
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #9fb0c7;
+}
+#okh-dock .okh-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 11px 6px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  background: none;
+  color: inherit;
+  font: 13.5px var(--okh-ui);
+  cursor: pointer;
+}
+#okh-dock .okh-opt small { color: var(--okh-gold); font-size: 12px; }
+
+/* 状态栏二级详情、自身/随身卡片、内盖选择、书签与时间等待控件 */
+#okh-dock .okh-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 10px 0 8px;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--okh-gold);
+  font: 13px var(--okh-ui);
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+#okh-dock .okh-back-btn svg { width: 15px; height: 15px; }
+#okh-dock .okh-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(247, 216, 163, .22);
+  background: linear-gradient(135deg, rgba(22, 39, 63, .72), rgba(11, 23, 41, .78));
+}
+#okh-dock .okh-profile-pic {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 50%;
+  /* 详情页头像裁切采用 GPT 技术核对确认的 center 34% */
+  background: #1b2a40 center 34% / cover no-repeat;
+  border: 1.5px solid var(--okh-who, var(--okh-gold));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+}
+#okh-dock .okh-profile-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+#okh-dock .okh-profile-headline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#okh-dock .okh-profile-title b {
+  font-size: 19px;
+  letter-spacing: .08em;
+  color: var(--okh-who, var(--okh-gold));
+}
+#okh-dock .okh-presence-tag {
+  font-family: var(--okh-ui);
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(182, 198, 218, .28);
+  background: rgba(15, 29, 49, .72);
+  color: #b9c7da;
+}
+#okh-dock .okh-presence-tag.on {
+  border-color: rgba(247, 216, 163, .44);
+  background: rgba(247, 216, 163, .14);
+  color: var(--okh-gold);
+}
+#okh-dock .okh-profile-title span {
+  font-family: var(--okh-ui);
+  font-size: 12px;
+  color: var(--okh-sub);
+}
+#okh-dock .okh-profile-fig {
+  font-style: normal;
+  font-family: var(--okh-ui);
+  font-size: 11.5px;
+  color: #9fb0c6;
+}
+#okh-dock .okh-stat-card,
+#okh-dock .okh-item-card,
+#okh-dock .okh-fold-card {
+  padding: 10px 11px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(239, 200, 131, .14);
+  background: rgba(9, 20, 36, .48);
+}
+#okh-dock .okh-bond-card.is-over {
+  border-color: rgba(255, 108, 126, .42);
+  box-shadow: inset 0 0 18px rgba(226, 68, 88, .12);
+}
+#okh-dock .okh-bond-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#okh-dock .okh-stage-chip {
+  font-style: normal;
+  font-family: var(--okh-ui);
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(247, 216, 163, .38);
+  background: rgba(247, 216, 163, .12);
+  color: #fae0b0;
+}
+#okh-dock .okh-stage-chip.is-over {
+  border-color: rgba(255, 112, 130, .68);
+  background: rgba(226, 68, 88, .24);
+  color: #ffb8c2;
+}
+#okh-dock .okh-bond-track {
+  height: 7px;
+  margin-top: 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(247, 216, 163, .22);
+  background: rgba(5, 13, 25, .78);
+  overflow: hidden;
+}
+#okh-dock .okh-bond-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #986b37 0%, #dfb067 58%, #fbe2aa 100%);
+  box-shadow: 0 0 8px rgba(245, 200, 124, .35);
+  transition: width .28s ease;
+}
+#okh-dock .okh-bond-fill.is-over {
+  background: linear-gradient(90deg, #b83e50 0%, #ef6678 60%, #ffb7a8 100%);
+  box-shadow: 0 0 10px rgba(245, 96, 116, .52);
+}
+#okh-dock .okh-stat-top,
+#okh-dock .okh-item-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+#okh-dock .okh-stat-k {
+  flex: none;
+  white-space: nowrap;
+  font-family: var(--okh-ui);
+  font-size: 12px;
+  color: #aebcd0;
+}
+#okh-dock .okh-stat-v {
+  font-size: 14px;
+  color: #fbf3e4;
+  letter-spacing: .04em;
+  text-align: right;
+}
+#okh-dock .okh-stat-sub,
+#okh-dock .okh-item-card p {
+  margin: 5px 0 0;
+  font-family: var(--okh-ui);
+  font-size: 12px;
+  line-height: 1.65;
+  color: #cbd5e3;
+}
+#okh-dock .okh-stat-sub:empty { display: none; }
+#okh-dock .okh-stat-extra {
+  margin: 6px 0 0;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(239, 200, 131, .16);
+  font-family: var(--okh-ui);
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #dce4f0;
+}
+#okh-dock .okh-fold-card summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--okh-ui);
+  font-size: 12.5px;
+  color: #dce4f0;
+}
+#okh-dock .okh-fold-card summary::-webkit-details-marker { display: none; }
+#okh-dock .okh-fold-card summary small {
+  font-size: 11px;
+  color: var(--okh-gold-dim);
+}
+#okh-dock .okh-fold-card[open] summary small { color: var(--okh-gold); }
+#okh-dock .okh-price-list,
+#okh-dock .okh-record-list {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(239, 200, 131, .14);
+}
+#okh-dock .okh-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3.5px 0;
+  font-family: var(--okh-ui);
+  font-size: 11.5px;
+}
+#okh-dock .okh-price-row span { color: #b8c5d8; }
+#okh-dock .okh-price-row b {
+  font-weight: 500;
+  color: #f6e7c8;
+  text-align: right;
+}
+#okh-dock .okh-record-entry {
+  position: relative;
+  margin: 0 0 6px;
+  padding-left: 12px;
+  font-family: var(--okh-ui);
+  font-size: 12px;
+  line-height: 1.65;
+  color: #d2dbe8;
+}
+#okh-dock .okh-record-entry:last-child { margin-bottom: 0; }
+#okh-dock .okh-record-entry::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: .62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--okh-gold);
+  opacity: .75;
+}
+#okh-dock .okh-todo-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#okh-dock .okh-todo-list li {
+  position: relative;
+  padding: 3px 0 3px 13px;
+  font-family: var(--okh-ui);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #d4deec;
+}
+#okh-dock .okh-todo-list li::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: .68em;
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  border: 1px solid var(--okh-gold);
+  background: rgba(247, 216, 163, .28);
+}
+#okh-dock .okh-item-top b {
+  font-size: 14.5px;
+  color: var(--okh-gold);
+  letter-spacing: .05em;
+}
+#okh-dock .okh-item-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#okh-dock .okh-item-holder {
+  font-style: normal;
+  font-family: var(--okh-ui);
+  font-size: 11px;
+  color: #b7c5d8;
+}
+#okh-dock .okh-item-top small {
+  font-family: var(--okh-ui);
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  border: 1px solid rgba(247, 216, 163, .28);
+  color: var(--okh-gold-dim);
+}
+#okh-dock .okh-forecast-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+#okh-dock .okh-forecast-grid[hidden] { display: none; }
+#okh-dock .okh-forecast-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(239, 200, 131, .14);
+  background: rgba(9, 20, 36, .42);
+  font-family: var(--okh-ui);
+}
+#okh-dock .okh-forecast-cell small {
+  font-size: 11px;
+  color: #9fb0c6;
+}
+#okh-dock .okh-forecast-cell b {
+  font-size: 12px;
+  font-weight: 500;
+  color: #f4e6c8;
+  line-height: 1.4;
+}
+#okh-dock .okh-action-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(247, 216, 163, .34);
+  background: rgba(16, 33, 56, .72);
+  color: var(--okh-gold);
+  font: 13px var(--okh-ui);
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+#okh-dock .okh-action-btn:hover { background: rgba(28, 52, 84, .85); }
+#okh-dock .okh-self-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: -2px 0 8px;
+}
+#okh-dock .okh-self-actions .okh-action-btn { margin-top: 0; }
+#okh-dock .okh-gold-btn {
+  background: linear-gradient(145deg, rgba(255, 232, 184, .92), rgba(226, 178, 108, .92));
+  color: #102036;
+  font-weight: 600;
+  border-color: transparent;
+}
+#okh-dock .okh-gold-btn:hover { filter: brightness(1.06); }
+
+#okh-dock .okh-cover-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+#okh-dock .okh-cover-pill {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 7px;
+  border-radius: 10px;
+  border: 1px solid rgba(247, 216, 163, .16);
+  background: rgba(9, 20, 36, .45);
+  color: #cfd8e6;
+  cursor: pointer;
+}
+#okh-dock .okh-cover-pill.on {
+  border-color: var(--okh-gold);
+  color: var(--okh-gold);
+}
+#okh-dock .okh-cover-dot {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #1b2a40 center 32% / cover no-repeat;
+  border: 1px solid rgba(247, 216, 163, .5);
+}
+#okh-dock .okh-cover-pill small { font-family: var(--okh-ui); font-size: 11px; }
+
+#okh-dock .okh-mark-list { margin-top: 8px; }
+#okh-dock .okh-mark-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid rgba(189, 205, 224, .12);
+}
+#okh-dock .okh-mark-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#okh-dock .okh-mark-row:disabled { cursor: default; opacity: .58; }
+#okh-dock .okh-mark-row b { font-size: 13.5px; color: var(--okh-gold); }
+#okh-dock .okh-mark-stamp {
+  font-style: normal;
+  font-family: var(--okh-ui);
+  font-size: 11px;
+  color: #aebed2;
+}
+#okh-dock .okh-mark-row small {
+  font-family: var(--okh-ui);
+  font-size: 12px;
+  color: #c3cede;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#okh-dock .okh-mark-del {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(247, 216, 163, .18);
+  background: rgba(9, 20, 36, .45);
+  color: #b7c4d6;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+#okh-dock .okh-mark-del:hover {
+  border-color: var(--okh-gold);
+  color: var(--okh-gold);
+}
+#okh-dock .okh-mark-del svg { width: 13px; height: 13px; }
+
+#okh-dock .okh-wait-choices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+  margin-bottom: 8px;
+}
+#okh-dock .okh-wait-choices button {
+  padding: 8px 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(247, 216, 163, .22);
+  background: rgba(9, 20, 36, .52);
+  color: #cdd7e6;
+  font: 12.5px var(--okh-ui);
+  cursor: pointer;
+}
+#okh-dock .okh-wait-choices button.on {
+  border-color: var(--okh-gold);
+  background: rgba(247, 216, 163, .16);
+  color: var(--okh-gold);
+}
+#okh-dock .okh-time-input {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(247, 216, 163, .34);
+  background: rgba(9, 20, 36, .75);
+  color: var(--okh-paper);
+  font: 13.5px var(--okh-ui);
+}
+#okh-dock .okh-fold-opt {
+  margin: 8px 0 4px;
+  border-top: 1px solid rgba(255, 255, 255, .07);
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
+  padding: 9px 2px;
+  font-family: var(--okh-ui);
+  font-size: 13px;
+}
+#okh-dock .okh-fold-opt summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+  color: #dce4f0;
+}
+#okh-dock .okh-fold-opt summary::-webkit-details-marker { display: none; }
+#okh-dock .okh-fold-opt summary small { color: var(--okh-gold); font-size: 11.5px; }
+
+/* ───────── 悬浮恢复胶囊（高于 #sheld 30、低于 #options 2001 与 #top-settings-holder 3005，展开酒馆设置抽屉时不穿模挡手） ───────── */
+#okh-fab-left,
+#okh-fab-right {
+  position: fixed;
+  z-index: 45;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  top: calc(var(--topBarBlockSize) + 12px);
+}
+#okh-fab-left { left: 12px; align-items: flex-start; }
+#okh-fab-right { right: 12px; align-items: flex-end; }
+body.okh-on #okh-fab-left,
+body.okh-on #okh-fab-right,
+body.okh-off-layout #okh-fab-right { display: flex; }
+#okh-fab-left button,
+#okh-fab-right button {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 35px;
+  padding: 0 14px 0 10px;
+  border-radius: 18px;
+  border: 1px solid rgba(249, 221, 172, .55);
+  background: rgba(11, 24, 44, .88);
+  color: #ffe0a9;
+  font: 12.5px var(--okh-ui);
+  letter-spacing: .08em;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+}
+#okh-fab-left button:hover,
+#okh-fab-right button:hover {
+  border-color: var(--okh-gold);
+  background: rgba(20, 40, 68, .94);
+}
+#okh-fab-left button svg,
+#okh-fab-right button svg { width: 16px; height: 16px; }
+#okh-fab-left button.show,
+#okh-fab-right button.show { display: inline-flex; }
+
+/* 退出剧场胶囊与可自由拖动的暖金怀表「进入剧场」悬浮徽章 */
+#okh-fab-right button.okh-fab-exit {
+  border-color: rgba(247, 216, 163, .65);
+  color: #ffe6b6;
+}
+
+#okh-enter-float {
+  position: fixed;
+  z-index: 50;
+  left: auto;
+  top: auto;
+  touch-action: none;
+  user-select: none;
+}
+#okh-enter-float[hidden] { display: none !important; }
+#okh-enter-float .okh-enter-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 50px;
+  padding: 0 15px 0 10px;
+  border-radius: 26px;
+  border: 1.5px solid #fff2d1;
+  background: linear-gradient(135deg, #ffecc4 0%, #f3c87d 52%, #d89b49 100%);
+  color: #132338;
+  cursor: grab;
+  box-shadow: 0 10px 28px rgba(3, 10, 22, .62), 0 0 0 3px rgba(247, 216, 163, .22), 0 0 22px rgba(245, 198, 118, .44);
+  transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+}
+#okh-enter-float .okh-enter-main:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+#okh-enter-float.dragging .okh-enter-main {
+  cursor: grabbing;
+  transform: scale(1.03);
+  transition: none;
+}
+#okh-enter-float .okh-enter-charm {
+  width: 32px;
+  height: auto;
+  flex: none;
+  filter: drop-shadow(0 2px 4px rgba(16, 32, 54, .36));
+  pointer-events: none;
+}
+#okh-enter-float .okh-enter-icon {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+}
+#okh-enter-float .okh-enter-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.18;
+  text-align: left;
+  pointer-events: none;
+}
+#okh-enter-float .okh-enter-copy b {
+  font: 700 14.5px / 1.2 var(--okh-ui);
+  letter-spacing: .08em;
+  color: #102036;
+}
+#okh-enter-float .okh-enter-copy small {
+  font: 600 10.5px / 1.15 var(--okh-ui);
+  letter-spacing: .06em;
+  color: rgba(16, 32, 54, .72);
+}
+#okh-enter-float .okh-enter-grip {
+  width: 6px;
+  height: 16px;
+  margin-left: 2px;
+  opacity: .52;
+  pointer-events: none;
+  background-image: radial-gradient(circle, #132338 1.3px, transparent 1.4px);
+  background-size: 3px 5px;
+}
+
+/* 零楼（#0）顶部非侵入式旅途自设与进入剧场引导栏 */
+.okh-zero-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 6px 0 10px;
+  padding: 9px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(247, 216, 163, .32);
+  border-left: 3px solid var(--okh-gold, #f7d8a3);
+  background: linear-gradient(135deg, rgba(13, 28, 49, .88), rgba(9, 20, 36, .82));
+  color: #f6ecda;
+  font-family: var(--okh-ui, system-ui, sans-serif);
+}
+.okh-zero-bar-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.okh-zero-bar-meta strong {
+  font-size: 13.5px;
+  letter-spacing: .06em;
+  color: #ffe4af;
+}
+.okh-zero-bar-meta small {
+  font-size: 12px;
+  color: #c6d2e2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: min(52vw, 380px);
+}
+.okh-zero-bar-acts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.okh-zero-chip {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 15px;
+  border: 1px solid rgba(247, 216, 163, .42);
+  background: rgba(18, 37, 63, .82);
+  color: #ffe6b8;
+  font: 12px var(--okh-ui, system-ui, sans-serif);
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+.okh-zero-chip:hover {
+  border-color: #ffe4af;
+  background: rgba(29, 54, 88, .92);
+}
+.okh-zero-chip.okh-zero-enter {
+  border-color: #fff2d0;
+  background: linear-gradient(135deg, #ffeab9, #dda253);
+  color: #102036;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(245, 198, 118, .32);
+}
+
+/* 零楼全屏隔离文档沙箱容器 */
+#okh-zero-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 3150;
+  background: #0a1527;
+  opacity: 1;
+  transition: opacity .24s ease;
+}
+#okh-zero-wrap.closing {
+  opacity: 0;
+  pointer-events: none;
+}
+#okh-zero-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #0a1527;
+}
+
+/* ───────── 全屏怀表特写（叠在当前场景虚化底图上） ───────── */
+#okh-pocket {
+  position: fixed;
+  inset: 0;
+  z-index: 3100;
+  display: none;
+  isolation: isolate;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  font-family: var(--okh-book);
+  color: #ffe8b6;
+}
+#okh-pocket::before {
+  content: "";
+  position: absolute;
+  inset: -24px;
+  z-index: -1;
+  background: linear-gradient(rgba(8, 18, 32, .82), rgba(8, 18, 32, .86)), var(--okh-pic) center / cover no-repeat;
+  filter: blur(10px);
+}
+#okh-pocket.open { display: flex; animation: okh-fade .24s ease; }
+@keyframes okh-fade { from { opacity: 0; } to { opacity: 1; } }
+
+#okh-pocket .okh-pocket-x {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: 18px;
+  width: 42px;
+  height: 42px;
+  z-index: 10;
+}
+#okh-pocket p.okh-hour { font-size: 30px; margin-top: 8px; }
+#okh-pocket .okh-pocket-note {
+  margin: 2px 0 0;
+  font-family: var(--okh-ui);
+  font-size: 12.5px;
+  letter-spacing: .06em;
+  color: #c8d3e3;
+  text-align: center;
+}
+#okh-pocket .okh-pocket-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 6px;
+}
+#okh-pocket .okh-pocket-bar button {
+  font: 14.5px var(--okh-book);
+  color: #ffe8b6;
+  background: rgba(18, 38, 58, .88);
+  border: 1px solid rgba(217, 188, 130, .42);
+  padding: 8px 18px;
+  border-radius: 18px;
+  cursor: pointer;
+  letter-spacing: .1em;
+}
+#okh-pocket .okh-pocket-bar button[aria-pressed="true"] {
+  border-color: var(--okh-gold);
+  color: var(--okh-gold);
+}
+#okh-pocket .okh-look-inside { display: none; }
+@media (max-aspect-ratio: 11/10) {
+  #okh-pocket .okh-look-inside { display: inline-flex; }
+  #okh-pocket .okh-big-watch:not(.closed) { width: min(150vw, 90dvh, 880px); transform: translateX(-23%); transition: transform .42s ease; }
+  #okh-pocket.inspect .okh-big-watch:not(.closed) { transform: translateX(23%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #okh-cut.shift,
+  #okh-stage *,
+  #okh-dock *,
+  #okh-pocket *,
+  body.okh-on #sheld {
+    animation: none !important;
+    transition: none !important;
+  }
+  #okh-stage.okh-flick .okh-fire { opacity: .52; }
+}

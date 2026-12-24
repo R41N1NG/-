@@ -71,3 +71,50 @@ footer{padding:0 5% max(10px,env(safe-area-inset-bottom))}#progress{height:37px;
  @keyframes nameIn{0%,83%{opacity:0}100%{opacity:1}}
 }
 @media(prefers-reduced-motion:reduce){#subtitle.appear~.switch b{animation:none}}
+/* 立绘取景恢复 D104 定档参数（2026-12-24 10:50）：顶部对齐的大半身，不用全身与脚下阴影。
+   数值取自 D104 原 HTML 在 1600×900 与 390×844 的实测：电脑单人高 121cqh、双人基准 107cqh；
+   手机单人高 min(165cqh,161cqw)、双人基准 min(153cqh,142cqw)；妮丝 ×0.92 下移、古兰 ×1.035 上提，按姿态微调站位。 */
+#stage #actors .figure{bottom:auto;top:var(--y);height:var(--size);left:var(--x,50%)}
+#stage #actors .figure:before{display:none}
+#stage #actors:not(.duo) .figure{--size:min(121cqh,204cqw);--y:max(89px,11cqh)}
+#stage #actors.duo .figure{--base:min(107cqh,159cqw);--size:var(--base);--y:calc((100cqh - var(--base)) * .29 + 12cqh)}
+#stage #actors.duo .figure:first-child{--x:24%}#stage #actors.duo .figure:last-child{--x:76%}
+#stage #actors.duo .figure[data-person="1"]{--size:calc(var(--base) * .92);top:calc(var(--y) + var(--base) * .075)}
+#stage #actors.duo .figure[data-person="4"]{--size:calc(var(--base) * 1.035);top:max(52px,calc(var(--y) - var(--base) * .025))}
+#stage #actors.duo .figure[data-person="3"][data-pose="2"]{--x:80%}
+#stage #actors.duo .figure[data-person="2"][data-pose="2"]{--x:22%}
+#stage #actors.duo .figure[data-person="1"][data-pose="4"]{--x:27%}
+#stage #actors:not(.duo) .figure[data-person="1"][data-pose="2"]{--x:53%}
+#stage #actors:not(.duo) .figure[data-person="3"][data-pose="2"]{--x:54%}
+@media(max-width:999px){
+ #stage #actors:not(.duo) .figure{--size:min(165cqh,161cqw);--y:63px}
+ #stage #actors.duo .figure{--base:min(153cqh,142cqw);--y:max(61px,16cqh)}
+}
+/* ───── 整体氛围（2026-12-24 11:40）─────
+   目标：玩家看到的是「身在这个地方」，而不是三块深蓝面板。
+   1. 当前场景铺满整屏底层，正文与怀表栏改为半透明，场景色调透到每一栏；
+   2. 立绘按场景主光源受光，火光处轻微闪烁；
+   3. 换景时整屏淡出淡入，配合地点字幕。 */
+body{background:#060d19}
+#page{position:relative;isolation:isolate}
+#page:before{content:"";position:fixed;inset:-60px;z-index:-2;pointer-events:none;background:var(--pic) center/cover no-repeat;filter:blur(30px) saturate(.85) brightness(.8);transform:scale(1.04);transition:opacity .4s}
+#page:after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;background:#050b16;opacity:0}
+#page.shift:after{animation:sceneCut 1s ease-out}
+@keyframes sceneCut{0%{opacity:.92}35%{opacity:.6}100%{opacity:0}}
+#paper{background:var(--paperTint,rgba(13,29,51,.84))}
+#right{background:var(--dockTint,rgba(11,26,47,.88))}
+#stage{background:transparent}
+.fire{position:absolute;inset:-5px;pointer-events:none;background:var(--glow) var(--focus) center/cover no-repeat;mix-blend-mode:screen;opacity:0;filter:blur(1.5px)}
+#stage.flick .fire{animation:flicker 3.4s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:.48}18%{opacity:.6}33%{opacity:.44}52%{opacity:.64}70%{opacity:.5}86%{opacity:.58}}
+#stage #actors .figure:after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--rim);opacity:var(--rimA);mix-blend-mode:soft-light;-webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat}
+#stage.flick #actors .figure:after{animation:rimFlick 3.4s ease-in-out infinite}
+@keyframes rimFlick{0%,100%{opacity:var(--rimA)}33%{opacity:calc(var(--rimA) * .86)}52%{opacity:calc(var(--rimA) * 1.12)}}
+#stage #actors .figure{transition:filter .22s ease}
+#stage #actors .figure img{animation:figIn .26s ease-out}
+@keyframes figIn{from{opacity:.4;transform:translateY(.7%)}}
+@media(max-width:999px){#paper{background:var(--paperTint,rgba(13,29,51,.9))}}
+@media(prefers-reduced-motion:reduce){#page.shift:after,#stage.flick .fire,#stage.flick #actors .figure:after,#stage #actors .figure img{animation:none}#stage.flick .fire{opacity:.52}}/* 白天的场景要像白天：减轻暗角与底层压暗，正文与怀表栏换成偏亮的石板蓝；夜景保持原深蓝。 */
+#page.day:before{filter:blur(30px) saturate(.8) brightness(1.02)}
+#page.day .glaze{background:linear-gradient(0deg,rgba(9,20,36,.82),transparent 20%),radial-gradient(ellipse at center,transparent 48%,rgba(12,22,38,.32) 101%),linear-gradient(var(--tint),var(--tint))}
+#page.day .sky{background:linear-gradient(#0a182c66,transparent)}

@@ -1,0 +1,27 @@
+{
+  "version": "0.2.4-w09-rc5",
+  "staticCard": {
+    "file": "霜叶谷的初雪_W09_静态基座候选.json",
+    "bytes": 60144,
+    "sha256": "ad71d52f207ed5efa5b64f07b49825fc4507e9f395ca47a77299e4dda37d37ae",
+    "entryCount": 27,
+    "enabledByDefaultCount": 26
+  },
+  "dynamicBundle": {
+    "file": "动态反向注入包_W09.json",
+    "bytes": 59267,
+    "sha256": "67e296d0b2da6df7db5ea8e8ba298ddf42d6bf7ac275438cd7e24969eeb98b5f",
+    "entryCount": 31
+  },
+  "inputs": [
+    "card/src/opening.txt",
+    "W01/第一卷_基础叙事与场面调度_定稿.md",
+    "W02/第二卷_人物档案_定稿.md",
+    "W03/第三卷_现代人物档案_定稿.md",
+    "W04/第四卷_西幻世界观与版图生活_定稿.md",
+    "W05/第五卷_现代世界观与城市生活_定稿.md",
+    "W06/第六卷_关系分寸与友谊物件_定稿.md",
+    "W07/第七卷_六幕演进与守夜真相_定稿.md",
+    "W08/第八卷_群像事件接入契约_定稿.md"
+  ]
+}
