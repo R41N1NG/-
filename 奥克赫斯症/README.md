@@ -1,12 +1,16 @@
 # 奥克赫斯症
 
+**1.1.0 · WebP 换装版**　[获取完整版和 v2 图包](card/dist/webp_v2/README.md) · [美术清单与复现说明](assets/运行美术/README.md)
+
+完整版和图包以分卷存放。拉取后在「奥克赫斯症」下运行 `node card/dist/webp_v2/restore.cjs`，或双击同目录下的 `还原.cmd`（需要 Node.js）。轻版 PNG 可直接导入，配套使用 v2 图包。v1 仅供旧卡。
+
 双界六幕的酒馆角色卡。仓库含创作剧透，供制作与验收使用。
 
 **找当前进度，先看[开发看板](项目管理/开发看板.md)。** 首个目标是在原版 SillyTavern 玩完霜叶谷的三秒留影，换一版回复，再重开聊天，妮丝仍能接对前情。
 
 | 想做什么 | 入口 |
 | --- | --- |
-| **获取最新融合剧场候选卡（`1.1.0` 双体量）** | 离线完整版 [霜叶谷的初雪_融合界面测试卡.png](card/dist/霜叶谷的初雪_融合界面测试卡.png)（`28.25 MB` 直用） · 图包轻版 [霜叶谷的初雪_图包轻版.png](card/dist/霜叶谷的初雪_图包轻版.png)（`3.82 MB`）+ 离线图包 [frost_pack_v1.okhp](card/dist/frost_pack_v1.okhp)（`16.04 MB`） · [发布范围与兼容清单](项目管理/发布范围与兼容清单.md) · [多模型与预设兼容矩阵](项目管理/多模型与预设兼容验收矩阵.md) · [校验清单](card/dist/manifest_v04_ui.json) · [状态机架构](state/README.md) · [构建与导入说明](frontend/README.md) |
+| **获取最新融合剧场候选卡（`1.1.0` 双体量）** | 离线完整版 [霜叶谷的初雪_融合界面测试卡.png](card/dist/webp_v2/README.md)（`88.36 MiB` 直用） · 图包轻版 [霜叶谷的初雪_图包轻版.png](card/dist/霜叶谷的初雪_图包轻版.png)（`4.09 MiB`）+ 离线图包 [frost_pack_v2.okhp](card/dist/webp_v2/README.md)（`62.88 MiB`） · [发布范围与兼容清单](项目管理/发布范围与兼容清单.md) · [多模型与预设兼容矩阵](项目管理/多模型与预设兼容验收矩阵.md) · [校验清单](card/dist/manifest_v04_ui.json) · [状态机架构](state/README.md) · [构建与导入说明](frontend/README.md) |
 | 获取文字测试基线（`A01.1`） | [霜叶谷的初雪_A01.1.json](card/dist/霜叶谷的初雪_A01.1.json) · [复现命令](card/README.md) · [本地结果](项目管理/验收记录.md#lore-a011) · [世界书清单](项目管理/世界书条目清单.md) |
 | 查已收录的素材、讨论与试演 | [归档核对](项目管理/归档核对.md) |
 | 查版本目标、顺序、范围和风险 | [项目计划](项目管理/README.md) |

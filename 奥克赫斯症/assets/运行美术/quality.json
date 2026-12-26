@@ -1,0 +1,3712 @@
+{
+  "r1/poses/c1/daily.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.904,
+    "bytes": 224858,
+    "sha256": "fb173b4c977b3ddf47edac471befe95d5a9ba6364c967341b3a38ac3853932a3",
+    "sourceSHA256": "d139fcea936c4238de09eef6b5ffdbad652121684588f6286be9e7fae9febad2"
+  },
+  "r1/poses/c1/playful.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.961,
+    "bytes": 238776,
+    "sha256": "2fc11652be8334fe389797fd854d6164f88f88e665d7af3376af2a717f96b1c3",
+    "sourceSHA256": "7221ff8af44e298c992731b6bd3521b3a7408ecae710ef43e70a45a5ace37e79"
+  },
+  "r1/poses/c1/shy.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.016,
+    "bytes": 209086,
+    "sha256": "25e4ce7d3c42e5e1b9c4da725d11aea0c59952393392ce705cd068fd5fa4af94",
+    "sourceSHA256": "e77cf7dda1e138c22b15d8cdc63bba6960f3ff52f317dd50b052baba31ade98f"
+  },
+  "r1/poses/c1/serious.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.853,
+    "bytes": 240984,
+    "sha256": "8d36c4a9141582c33dbd928c2ab874a0919bcbab5805916bdcc0accbc78ec6d9",
+    "sourceSHA256": "62d9e5bf75ff076606f9fddf74a352acd3b032e7abd60ba53bd150f2b75566c4"
+  },
+  "r1/poses/c1/displeased.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.941,
+    "bytes": 283190,
+    "sha256": "b37ee1ef69cd74870b867a88faa506d0702f7b973059764aaaca806b89addad6",
+    "sourceSHA256": "b96c54ac8dcb6d6fcbff29ec4282abfa2f42c158632221ae61ec291523db4482"
+  },
+  "r1/poses/c1/downcast.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.546,
+    "bytes": 190694,
+    "sha256": "55a9c60f80d9c7e68638c6e940920c8ca6c5922a04b191c3d365cf2793d447f5",
+    "sourceSHA256": "0bec0f15c734954995badd1d81ef15587540ba85f3e61d32dcc597191ee4aa90"
+  },
+  "r1/poses/c2/daily.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.409,
+    "bytes": 238704,
+    "sha256": "0bf2a514bf77bd2c97d69157e93f9923cb9e58cbfe53266ad3fd04f147e9d5f0",
+    "sourceSHA256": "ea859637bfa56dd5e0d3d4760b1b6b88b76a3364924688bacb573dafd9abc489"
+  },
+  "r1/poses/c2/playful.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.449,
+    "bytes": 236202,
+    "sha256": "e45cacce1c1afc25676aad07e074d440a5b1e41b187474b5c585ddbd3fe5c3d6",
+    "sourceSHA256": "e0d89cd39b933a3e9cddbfab7c81d6ee22b13aa0ae0ca316e6672252b1b1bd18"
+  },
+  "r1/poses/c2/shy.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.266,
+    "bytes": 207144,
+    "sha256": "8d0faeb526ded9fc4934f0ce8275b42b0e21dcd4ac14a3d43472f80d3eb2ef8c",
+    "sourceSHA256": "6f584185e3dd57cb1d1266fb38026f7b065c3bfd9e26f6b27011ce976f05293b"
+  },
+  "r1/poses/c2/serious.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.304,
+    "bytes": 220168,
+    "sha256": "89dd4f0714a363cfdd122020bdb3c175bea09a214374336c0a94c57d9d1e8f66",
+    "sourceSHA256": "09aefdf5263226dc75f6a3499e3c96485853890e65aeb2c43e1f9444d4607e35"
+  },
+  "r1/poses/c2/displeased.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.389,
+    "bytes": 225194,
+    "sha256": "a5c95587eb9813f92698a262f387b3c02b2d7e984ea45647a997709fe74a5d90",
+    "sourceSHA256": "dcf31156aa4edbd37f26d745bcf9cf5ec664d820f2fad8d427d276482d74c2a9"
+  },
+  "r1/poses/c2/downcast.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.369,
+    "bytes": 199698,
+    "sha256": "dd445f03f120678da269dfe5fc50d5cfc7e27332566646273209573f98eb59cb",
+    "sourceSHA256": "2608dd86eef8a17bdba287acf8bc45b256268bf4e48662ebec164f49ef9055ef"
+  },
+  "r1/poses/c3/daily.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.683,
+    "bytes": 186040,
+    "sha256": "b73e6b5b05707263c174b679100af8a83e115e5e05ea452891526b5768c9179e",
+    "sourceSHA256": "dcaf932707f4cca9c9561d2978460b20e1bafc939ad6192ac0f30558e83d5714"
+  },
+  "r1/poses/c3/playful.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.055,
+    "bytes": 187678,
+    "sha256": "fc7e6003b1cc62d778d94aa4c46fb8884e6575726e65152024016d031aab207a",
+    "sourceSHA256": "fe6bdc2263c3aefa1e4cd4f4d89f03d4a1d82980d34f52a75cf5c4c1ca8e50b3"
+  },
+  "r1/poses/c3/shy.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.773,
+    "bytes": 174124,
+    "sha256": "751f51e76d9cba3675120bd94024e8f7a7c3ddbe2ca2f4b1ffe17ecf61a90ba9",
+    "sourceSHA256": "439438c907c58227f08873e942c6d1209e09e4cc63d24c00fe798d116eccf9e3"
+  },
+  "r1/poses/c3/serious.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.447,
+    "bytes": 192724,
+    "sha256": "fab6a62a08a3645ec23b40c21dcd549001875e9094144630d20186e64df9870d",
+    "sourceSHA256": "570b7f153b5cd201304545b8d8f664ed6306925dc0f84c604d68b1e9a8a10328"
+  },
+  "r1/poses/c3/displeased.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.027,
+    "bytes": 187614,
+    "sha256": "e0b9c0dcfd99657a13f10091f104dcfa01c225b2873ffc01bf6dc3012411e863",
+    "sourceSHA256": "96a8dd953cf6c24e842c25e6d0e4a7b3b41f829ca6f157e8190c9d9ebb1797ad"
+  },
+  "r1/poses/c3/downcast.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.845,
+    "bytes": 197150,
+    "sha256": "3eeec02fd402bee91abd6ad12d21a67008aa0fd74c8831bb92bd041a50d721fc",
+    "sourceSHA256": "a3fffe1549ca6f75942d7b3fda9bcfcaf88b4b96cdbe1124886601a1846f7eba"
+  },
+  "r1/poses/c4/daily.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.899,
+    "bytes": 199140,
+    "sha256": "44cfe1f7a316ca601dadaae96940aa3a2261864f23aafe033f3f1d9350302fe7",
+    "sourceSHA256": "9c992981ea1d9cebd6ee56ffb97861dab3a76215de7545489623fe879d52b1a3"
+  },
+  "r1/poses/c4/playful.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.168,
+    "bytes": 216772,
+    "sha256": "485a24bae8bd0f186df32d8dfd6d00d26741b4bd45613f89c08322bf69d64474",
+    "sourceSHA256": "5088c27589e46998dc8b96ec10b7a4a42a56345e28626e9690f5d5d2e520fd5e"
+  },
+  "r1/poses/c4/shy.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.965,
+    "bytes": 183210,
+    "sha256": "7f9d87732855a15d9bd8681286a94286a7661eedbc67d35f3c7fe2d83b195f13",
+    "sourceSHA256": "5739bdaeede3ddd09cf0557a6a8485705a6ac8c00122949a21afbac067c938d1"
+  },
+  "r1/poses/c4/serious.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.218,
+    "bytes": 214368,
+    "sha256": "418f88c291512ac036b4cde538bc5b6ce951cd8442a3959b3c940c96c8e59ede",
+    "sourceSHA256": "e7f3e8c8157ef5fd6bf433f180d4d953c81f99f3f40fd1a4eb06ece73674f74c"
+  },
+  "r1/poses/c4/displeased.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.601,
+    "bytes": 187804,
+    "sha256": "f234182912b8a226ed0e8a064da0978fbebb9d73344efec8f877c90bcc4afe9a",
+    "sourceSHA256": "091b85e2ccee3290195df034db02e1a6f5159c8aaf0aaf5444e702aad183db0d"
+  },
+  "r1/poses/c4/downcast.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.093,
+    "bytes": 184732,
+    "sha256": "c79787b247b509259c55e397d182f1941c298332b12247f56e1b8b8995078f51",
+    "sourceSHA256": "febdb3a2bb2ddde4afa1f8de79d11ddc59715951974e242fd32c5a6561db1bec"
+  },
+  "r1/winter/c1/daily.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.866,
+    "bytes": 257852,
+    "sha256": "d4f4dac1c7e0990b4da45ec8678282e5296e82ce6683baad2cf90dfb93b241cb",
+    "sourceSHA256": "d3b173211c90028e6489e9805eb29ca46c8856711eb03d42edc8b7a2642dcf4e"
+  },
+  "r1/winter/c1/playful.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.083,
+    "bytes": 265550,
+    "sha256": "6145ada78d314156e18385d00abf7630e68a416ff2fc11f886e393e955ed786b",
+    "sourceSHA256": "8c829706270d1f85f2f72d78c7f9b9906fdc1c1e579bf2c1d973bafd069df949"
+  },
+  "r1/winter/c1/shy.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.025,
+    "bytes": 259398,
+    "sha256": "b21d2b2edfacbc220a565cc65b67be0d8c2179b28dfc77f299aaab571ecd2c3b",
+    "sourceSHA256": "e3915636a3b979651b5695ac3ddb5c7aceefdd09d861f1e2e12aedf72229ccb8"
+  },
+  "r1/winter/c1/serious.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.837,
+    "bytes": 251748,
+    "sha256": "654fb39cbd7ac04fa1978231a8448eb8f00b7eda59419ffb8c30f62d0572f96d",
+    "sourceSHA256": "adcdecc8d7b1fa5f0b2cef32d998a59d3e16b5b369ab931db9d641ac40580b64"
+  },
+  "r1/winter/c1/displeased.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.835,
+    "bytes": 259112,
+    "sha256": "79bdefe4f39de45b6f016f892ecc1e1c418c2a2b00a2ff6f1de7fe0ba3378509",
+    "sourceSHA256": "ed0e3dacdcad11c5a8183b540636cdf198ac14b622449690db701e17b7822b60"
+  },
+  "r1/winter/c1/downcast.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.992,
+    "bytes": 259436,
+    "sha256": "41a037c787d998f5711d145868a5e2d674c059979b1ae87fa5340f5c94a79818",
+    "sourceSHA256": "7b4fb9a59f3ec876eea2e81697c1c4d1c70f9f1b20b69372b5a2189c623eface"
+  },
+  "r1/looks/c1/W02.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.153,
+    "bytes": 192952,
+    "sha256": "ffbf7a79f7340055d80f41464bdd9ad185d67cdee1025613773201be2df6d502",
+    "sourceSHA256": "8bd3382fb51a82564569996e3aab8b69f73a3442246c7faa2f0d47266c56c407"
+  },
+  "r1/looks/c1/W03.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.173,
+    "bytes": 244516,
+    "sha256": "5eee1f7d20d13a413eb1156134b5fa237db1c802bca3d59295b4d89ff1b60a96",
+    "sourceSHA256": "0b2e52bb38da78fe08c83993b8ce14bd41f6267121c4f8dddc03fee5855e20af"
+  },
+  "r1/looks/c1/W04.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.604,
+    "bytes": 200174,
+    "sha256": "98983b52c4bc7dbb31e2c39675ef087bb0c99511d4b2db5d28092fcf3e9b7c72",
+    "sourceSHA256": "9d4482036f340303518a1c45b87ba9adbea9a62aca692e91815c18e2e2c8d426"
+  },
+  "r1/looks/c1/W05.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.379,
+    "bytes": 236942,
+    "sha256": "1e3e863d972649f93047d2f72d5613f008d1543a2917f4d51efaf5564cb0e5f5",
+    "sourceSHA256": "96e7076a9bf9dcc273d301fca727f16a1d17e0ac38f2003cdcd9a7402493b176"
+  },
+  "r1/looks/c1/W06.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.066,
+    "bytes": 247902,
+    "sha256": "55444d70a40391a45d2fd3ce4f748cf56fe16b959f5952adbaacc5b2d7099161",
+    "sourceSHA256": "539267d352c2b5cf6279ccda5f7a7b8516f612f1e59710554c0d0216263af715"
+  },
+  "r1/looks/c1/W07.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.324,
+    "bytes": 271926,
+    "sha256": "9a3999fdd307f85a74bed2c5700fc29ce72bef5feb706009f9bd7a92208617e0",
+    "sourceSHA256": "d85122bd1e7572e8fda5bba9a7cc14ba6466cf41b4ea1ad01eb19f78c53e0b98"
+  },
+  "r1/looks/c1/W08A.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.646,
+    "bytes": 277844,
+    "sha256": "f9637bb6cc01791a88b67918eba7624edfcf4df72370546d0b5fa77db2d842a6",
+    "sourceSHA256": "b5b4db6bff7446a250c4f23848ea1e2413ca8a4219c163c1786e146badcc94c7"
+  },
+  "r1/looks/c1/W09.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.204,
+    "bytes": 289126,
+    "sha256": "4e7b1aae4d48e510c1697a72f23621ce27a11442202710a1b8211b0986efa92b",
+    "sourceSHA256": "53cc03b781c465917a15287d2e711408e67edb9677b48b72dfc6b25c5611ca1c"
+  },
+  "r1/looks/c1/W10.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.767,
+    "bytes": 189074,
+    "sha256": "b08d65ab74beb20c1e6be7a028c52274e034a1a37547ca150acdd52dca2c5350",
+    "sourceSHA256": "bf864f41a05a1a76f32359557fc2e9f05bd460b788db9113058d910b573fa784"
+  },
+  "r1/looks/c1/W11.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.207,
+    "bytes": 205394,
+    "sha256": "7a3a3ed595ab3a25ecce703ea73bdd94d3706b0ede8ce330ad18d5c347d87d8f",
+    "sourceSHA256": "cca7608fc6d0828188b7f76943d1071900ab04ed46841f1928927d3cb4f06e30"
+  },
+  "r1/looks/c1/W12.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.799,
+    "bytes": 229852,
+    "sha256": "2f99308e002bc865c33830ea8be973cb6438b89aabed8f91c468d01272994474",
+    "sourceSHA256": "3aeefda8b8f991afba12a1d7c5f9966ecd12d977a0fd821b303f32d9e19a36a7"
+  },
+  "r1/looks/c1/W14.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.649,
+    "bytes": 245314,
+    "sha256": "b62fbebbadf5061b7da2b43c1cf964cb627930bb5d3b8638be5650108a373f86",
+    "sourceSHA256": "9b07088bed0397d75b5fa743a7bc2c7866330a3c86344402b453db62bb86363d"
+  },
+  "r1/looks/c1/W15.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.839,
+    "bytes": 165540,
+    "sha256": "9d61cb30e9cd7e8609693722920e1846614d696033a5a4afab5deed40766fdaa",
+    "sourceSHA256": "33e02cf13c85c8ac46637ff317432e42266bc7896d4e18d625deeb603757e53e"
+  },
+  "r1/looks/c2/W03.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.34,
+    "bytes": 175918,
+    "sha256": "3491948b315ae636f2296dd4537d62b8780f7c5200feb69b7438e6782e0e611e",
+    "sourceSHA256": "285e9bb125423816bdbbeb22ebf5bee7c939f4a31a5663f21bb043e774c7bfdb"
+  },
+  "r1/looks/c2/W04.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.522,
+    "bytes": 216774,
+    "sha256": "6d0bbb4c83b20d10045c2e10fcd781dcf1484557145903e8238a0ad4429cde61",
+    "sourceSHA256": "028940c286deca19a4cd640232707a7f5aca3b1f1396e7102454f164eba3cef4"
+  },
+  "r1/looks/c2/W05.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.515,
+    "bytes": 187390,
+    "sha256": "f144ce5e4d5845ed2fe0f5e28c46eb15f977bcb6734d1fc67e81e9af9d4f9da3",
+    "sourceSHA256": "af799ce0cb84b831691cab45ab91faa5669088b360936dc23aba794281059963"
+  },
+  "r1/looks/c2/W06.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.945,
+    "bytes": 235322,
+    "sha256": "9a55f6aa1712ce114f04ba6738c8c176f4997e6d4be132906232b147c37a6b23",
+    "sourceSHA256": "6f07b5885e09239f4f024d136cf776e526686ed11b61dc5847e88cdaf99511e4"
+  },
+  "r1/looks/c2/W07.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.411,
+    "bytes": 272880,
+    "sha256": "e3a3b5458eb16bb9bd6ec6d1a489189a3e12b9ba7c09e9c430abced8792454d2",
+    "sourceSHA256": "e3c5c38c0708b8f4937344b7363e807066bfe564ae95c8aa45096a5dd75285c2"
+  },
+  "r1/looks/c3/W03.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.231,
+    "bytes": 154256,
+    "sha256": "7fcbfc8e9530135002fa1af8ff770c47dbe41752fce036e5a891d2cf7a4c2fd5",
+    "sourceSHA256": "3a239db2513c431fa577d5c1e6fe32aab4320b089ed753f808f9bf2c096a5467"
+  },
+  "r1/looks/c3/W04.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.513,
+    "bytes": 151020,
+    "sha256": "b6ab8d4d50d9bdb61f5518422f3b3006e9cd7ed7acfee909b8ff793df60f99ef",
+    "sourceSHA256": "ec3e7d70bb4b6bdbcab4f62c51379c19f5a96b8eba6729b608d96a1934afc93c"
+  },
+  "r1/looks/c3/W05.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.869,
+    "bytes": 126692,
+    "sha256": "7b84a1cd3e6085c8a6e5cc826969d3639a21815bb44208903d0dc613ac216300",
+    "sourceSHA256": "762a3379c94d00eeda9139d07dc1e0ba202bfcd194b8804a0ab528584d52a4e3"
+  },
+  "r1/looks/c3/W06.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.899,
+    "bytes": 201996,
+    "sha256": "a6ecadacccd20c1902e648dac35bc55c0f90012228de5175568f4ce31047a676",
+    "sourceSHA256": "85fca518ee65c19b33a7b1a5b9b08a202fe06c8e7bdc2026e7322cfb2b243d36"
+  },
+  "r1/looks/c3/W07.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.447,
+    "bytes": 171966,
+    "sha256": "b9dfb113be7befc41d13abdfec0c4a4e91230d19f05754cdda5d1e29a73b946a",
+    "sourceSHA256": "f15b9e09fcebb4d933dd65ed1367be75a7cae64865b0a4cb647878e596840dd3"
+  },
+  "r1/looks/c3/W08.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.873,
+    "bytes": 181872,
+    "sha256": "6d98ad8e87841318170edc34a7d2aa87ec7f29d40c05778f77978c36328d25ee",
+    "sourceSHA256": "fc9a935db9bd1fc730afd0ad06f49bf1c25c9a4dbbd4d0f212e19b5be6aa7465"
+  },
+  "r1/looks/c3/W09.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.806,
+    "bytes": 178772,
+    "sha256": "d5a19a71a808d95d63d2857dd6c1d0deffc364b10c00127f459ff38ed1b7d897",
+    "sourceSHA256": "296a0dd98ccd256dca4c9acbacb99aab8bc666f3ec05ac0aed9e924ceeccda84"
+  },
+  "r1/looks/c3/W10.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.93,
+    "bytes": 177930,
+    "sha256": "bda8c0f930761d3298717ee0e9ebd5fa655d545fad2293a88ddff8074947c2ed",
+    "sourceSHA256": "90c4f680bb143a31573c16df86df957377813333bd80fb05f2e762032bb03a0d"
+  },
+  "r1/looks/c3/W11.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.304,
+    "bytes": 189550,
+    "sha256": "7a705203ed764804dd63e34ae2d672590e7b8586f4c7b10b33cdbf34f3c3a3cb",
+    "sourceSHA256": "8980113419029f2637945c535bdd6191044392747ebfa46ca0bf712e7ed1922b"
+  },
+  "r1/looks/c3/W12.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.242,
+    "bytes": 221136,
+    "sha256": "c4165999322204fc976825626f0a1ffd07e3461ff84535f32d8cdb562f299f4f",
+    "sourceSHA256": "8173298bbb54a71dac29a6c64aa4493fb4e86b5e1fe2fc90c4ab5c187eb4123d"
+  },
+  "r1/looks/c3/W13.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.402,
+    "bytes": 222912,
+    "sha256": "fbe9729adb70983a06e6c6c5ca24fb7d7bdc1a5f0b5e20a76a4fd74bbcfa0032",
+    "sourceSHA256": "7a432a6538262a7179eaa56c483199423b02899e3495f1b3e411c46bf0b0ef05"
+  },
+  "r1/looks/c4/W04.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.616,
+    "bytes": 136266,
+    "sha256": "2268a0732b81339ed77314fbe823db06d4c472221a5a6de72da539093aaa1384",
+    "sourceSHA256": "315bb4db9624087388d3e308d18bc87973621a1794b8ca56164c3173c02e024c"
+  },
+  "r1/looks/c4/W05.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.876,
+    "bytes": 160606,
+    "sha256": "8ca57707b5073df30e9de158ebebdc75411a482187e1b8f7e5be2a0f0f52f60a",
+    "sourceSHA256": "8c63a6e233d0fc529ffd04a7186ade57027effa7ae00a6346011fc56211e3287"
+  },
+  "r1/looks/c4/W06.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.725,
+    "bytes": 126840,
+    "sha256": "2763369bd781d07b7dfa1a693461f6c52f5a85f0997f576b6be9d07c51387847",
+    "sourceSHA256": "c9f3acda7110bf826c544373b58a34b8b7559389c9e35a6b472cecfba5f52aa1"
+  },
+  "r1/looks/c4/W07.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.999,
+    "bytes": 171568,
+    "sha256": "b251126d149c3db8016d301018e9f9cdc1f687298ee7c2e1d3cb073dddff2efd",
+    "sourceSHA256": "1243143950be4dcdaaabb98eff5fd1aac18fa2955a0738649f28d5d5b56fa905"
+  },
+  "r1/looks/c4/W08.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.714,
+    "bytes": 220630,
+    "sha256": "401a7d47d38894c0d03ac57038a06106e0520d25aa0aa94e8da45ccf189549a6",
+    "sourceSHA256": "05c0d4135d916f9e082c2f55dc893eef45b7fe54d0d667cd37c7230867c6930f"
+  },
+  "r1/looks/c4/W09.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.832,
+    "bytes": 229516,
+    "sha256": "9be97ffca1c6bc2e43ab43d1bdf10dd6f7668ad7a95bc0bf05b02b8235c1d7c6",
+    "sourceSHA256": "c86ff4fb8ea2d902cecc7fd9ddeba070bd5472b04c725082de7277d56485ce93"
+  },
+  "r1/looks/c4/W10.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.852,
+    "bytes": 210382,
+    "sha256": "798b9e9f53f94f3636721749c4d4bc6109c4ae580fa7167217b99d84cb810a8b",
+    "sourceSHA256": "c7fc07941b5b1ff98ffc9317f17c750e33bdacf5c97ab39026baa33dd0803dea"
+  },
+  "r1/looks/c4/W11.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.386,
+    "bytes": 161180,
+    "sha256": "e2b27aa87786a714bc9ccd932ecdcb872f3a02cbfd81a34fab499bb8f79de1b4",
+    "sourceSHA256": "c24bbe838b52714861a046557aacd8ad02f4183264507ef28beb4ee4a7e33518"
+  },
+  "r1/looks/c4/W12.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.943,
+    "bytes": 187454,
+    "sha256": "9b4e1c315b639d1ba5141ff519dbc4311bafc337b5db2453c55f3c92c9ab6116",
+    "sourceSHA256": "65299f4488269326433ee0f234c238edeb09ae28408480bbcf64aea70be8558c"
+  },
+  "r1/faces/c1/neutral.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.913,
+    "bytes": 52366,
+    "sha256": "381203a7a1308d2d38090d97d95127e1482deb50a96bbc5a13bc333ca1ff6a04",
+    "sourceSHA256": "bbc88e6e1a8cf74bca5d910d37ed58410dae99a65ff0118c61155f1b5647351a"
+  },
+  "r1/faces/c1/smile.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.554,
+    "bytes": 55282,
+    "sha256": "c19d44360f488a577ccaa9ccef98c04e3b011d2915ea653705feb6106bd64afa",
+    "sourceSHA256": "4cd1618a0410b056b9453bb62ff8aa593c0043579afc55a6843686a787214668"
+  },
+  "r1/faces/c1/laugh.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.905,
+    "bytes": 53650,
+    "sha256": "9f298645eb14cc48bc08f7b0032805eef0a5d9de8ab039da5a6b03943b2f7234",
+    "sourceSHA256": "d16bc43f08db69ba6800612887b88ae488529eb93cc733552dd5a016d9a6d5a6"
+  },
+  "r1/faces/c1/proud.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.545,
+    "bytes": 52276,
+    "sha256": "876fcb8f015861ccc52f827d25da3d9a5538689a5402d8b16a2c5b6a5691d1c8",
+    "sourceSHA256": "452b9d0131bf7052a45531da126fc3a7a7076c9f0423e46c59e59b3bd3e553bf"
+  },
+  "r1/faces/c1/smirk.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.84,
+    "bytes": 52858,
+    "sha256": "a543915f40a87297b67c7fa7230458b03ac52cf35eb4f3a8766c819155f4c954",
+    "sourceSHA256": "6458271462e2cb40b18e0bf6db5ee3ec81cb01a1ad64dc0fb5bedcc8e6c9e4db"
+  },
+  "r1/faces/c1/embarrassed.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.006,
+    "bytes": 50628,
+    "sha256": "d6cff368232cb0ab5d1a507067efbf5132e3b2e7de31acff16ca5da5fff405b6",
+    "sourceSHA256": "ffa433985a6ec46d41b165efba9947c1f270b004d23d94487bab6fc0b88c2538"
+  },
+  "r1/faces/c1/focus.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.674,
+    "bytes": 54862,
+    "sha256": "a4861eb68689539b14ba1d38ec116348e8e377977f30ab707aef6db16ad94e47",
+    "sourceSHA256": "97e63c797174889f0ea042e87ece31c5e6552653614ac6fa6feb6bac02608dde"
+  },
+  "r1/faces/c1/confused.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.569,
+    "bytes": 54550,
+    "sha256": "2e23484bb1f20951240b94cf05d01267f1d0ce3225ca234daa1be556bd3ccc9b",
+    "sourceSHA256": "0117529c2fbd9aeefcdf0af5ec2352466a63b96b38ba541e337f83979ba5a2b3"
+  },
+  "r1/faces/c1/surprise.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.618,
+    "bytes": 63392,
+    "sha256": "62091e8fc6035a59abac9f3a5b68de9c3fd3883cedd8e787dc9410d47c11c769",
+    "sourceSHA256": "0dc8d6197a1bce77c96af4828328ccecbcf920d57400c8a482fd0ff9fdbe8af0"
+  },
+  "r1/faces/c1/displeasure.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.549,
+    "bytes": 53100,
+    "sha256": "df272c94d4dcc8126e9685bb9be9ddfb24f80a39923bcb6ca655f4f0cae22810",
+    "sourceSHA256": "d4f6aa89cf69940828bda31b8e45d8c3b1a9e6f4a6ff18b2e34b03281a4b42e6"
+  },
+  "r1/faces/c1/anger.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.762,
+    "bytes": 51272,
+    "sha256": "a98b27968b69210967f9c22f38dcd6d09502502b76bb83ea6d72cdb7e5256740",
+    "sourceSHA256": "0ac57ea0accc102aff1edbba6d711dfd83acd2065a36a73f5c019ce90fd855ca"
+  },
+  "r1/faces/c1/sad.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.675,
+    "bytes": 54044,
+    "sha256": "97cf10ced77697146243cce0dafb81f238893b2d69b0d9f8fce88cd56d625987",
+    "sourceSHA256": "5c77a7afa1acd7b77da3b689df34c0e32748dabff5b2ce7b6d8af6ebd04bd98b"
+  },
+  "r1/faces/c1/holding_tears.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.894,
+    "bytes": 52620,
+    "sha256": "602e2a2d5727e87e9eed17bfef5a1038a4d6be0a6dab38025d91a03340e21b15",
+    "sourceSHA256": "c9f86bf8c7c22b4ebd80e31b50d17edbbb9595b374868c075506b35620a0589e"
+  },
+  "r1/faces/c1/cry.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.856,
+    "bytes": 51292,
+    "sha256": "8be09bb2473da15157af7a7c671c2fc233ea18ec360f898f19cbb6f36ca621e3",
+    "sourceSHA256": "d49acd569b8b4f1719b4ed567fd80c61d070b9b45b61f3496230d29f43c13a74"
+  },
+  "r1/faces/c1/closed_eyes.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.718,
+    "bytes": 55130,
+    "sha256": "b9c51e6149856faf35dc493f6058cb194cd992d371621abcd36a32bfb83bc96e",
+    "sourceSHA256": "90639187acf9635bc8765803382c5ef3080d4af6262da5b4306eb164cd770e6b"
+  },
+  "r1/faces/c1/tired.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.83,
+    "bytes": 63704,
+    "sha256": "d1fbc8bd82a2633e65c744119c4937df14cebfcc322036796f3aafee740950f7",
+    "sourceSHA256": "bb2156387298d53ee1f64e31b2a97bde153877d1adb7a7d0dd4492d5bbf0d02d"
+  },
+  "r1/faces/c1/fear.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.787,
+    "bytes": 64798,
+    "sha256": "f3635b4a793a677fafb2a19f994b4d021a1249367cd59064fd2c1ab5b9dd2ae2",
+    "sourceSHA256": "d65c5c7454522b850a743e7ff9f02dcf022e88559c994409eab2616e15771bc1"
+  },
+  "r1/faces/c1/disgust.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.701,
+    "bytes": 53528,
+    "sha256": "825fb7d0d668c8ad8a8e70c825dbae89ada7b694d868e0416867b914bf60ff02",
+    "sourceSHA256": "3f8bed77e0269ce71bc7fe5439e5c6ef5b38c0c6c85789deaa08deecff071566"
+  },
+  "r1/reserved/c1/dazed_a.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.456,
+    "bytes": 40976,
+    "sha256": "be51171193be66891d8fbf77eb5496964bca4f4e672b2293e909ef4ca5366177",
+    "sourceSHA256": "8c5688f9f732993f98b9a45b7f10a5e256ee3169b02f0f58bf69c24c18a33077"
+  },
+  "r1/reserved/c1/dazed_b.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.543,
+    "bytes": 41358,
+    "sha256": "234347c7083a0b7f9bb69dc730e519b9b9737ed4888ae2f6eb4800654d32dc70",
+    "sourceSHA256": "98b92d20cf52d0377234b80eac319edf486cf2facf7da7449bd1e368505833cd"
+  },
+  "r1/reserved/c1/dazed_c.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.644,
+    "bytes": 41418,
+    "sha256": "441a9edf00158df709aeb734e4d66b1b4559968ea45540e2c373ed7ede9d9660",
+    "sourceSHA256": "50d1dce81e3a9062497b92e27b979d989c0a199847fe793c2aa8470f2af911af"
+  },
+  "r1/faces/c1/pout.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.777,
+    "bytes": 52736,
+    "sha256": "aa1c8e5def08e67683e0c95f7b4abff04dc9c61bd81293eb5c4225aca14e115c",
+    "sourceSHA256": "f58982c0ae849ea55622d6f2369373ec6763e4bef8fd6389048cd2b7fe183b6f"
+  },
+  "r1/faces/c1/starry_eyes.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.237,
+    "bytes": 56702,
+    "sha256": "30ddca9db9c2ed8c6bf9cf60105be9728688c1ed25eea7624e68bd3638314d6f",
+    "sourceSHA256": "37481841ec0c5dccee0be2cd902aa0b125f8adf8d901c08a5cc06b8b3cf893d2"
+  },
+  "r1/faces/c1/teasing.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.62,
+    "bytes": 54486,
+    "sha256": "e7049367835dff1174292cc0237beb875a4dbc554839993561459c74059b71b5",
+    "sourceSHA256": "439dd8dd68b333723e201554ff257ca2192bbf88a679e9f24acd4a75cb33817f"
+  },
+  "r1/faces/c1/experiment_failed.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.645,
+    "bytes": 53810,
+    "sha256": "b4b2830f282873190adc7f69ade0fea2d213f3cc971ef9b1f25a52724bfd49b0",
+    "sourceSHA256": "f766c330efbc87eea6422f823ef53b3a582497b29d131b5e99c6da0311a3053a"
+  },
+  "r1/faces/c1/pleading.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.807,
+    "bytes": 54230,
+    "sha256": "151eac3f933587b90c179931df7e62b85d356a9d341df20b56bf28ea71a1c384",
+    "sourceSHA256": "7112111b8c194ecd3af4cc59293252a09a5d341293b5c81564306fe6ef030e41"
+  },
+  "r1/faces/c2/neutral.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.433,
+    "bytes": 53946,
+    "sha256": "57221f0e36fb587de039e36aa4e6a27f18b35d7fe1da405689bb4865cec0fc2f",
+    "sourceSHA256": "9599b500510bd299915dbd766d96ad2f252ff79ed476e46971d8338ffe3bf2b5"
+  },
+  "r1/faces/c2/smile.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.427,
+    "bytes": 54060,
+    "sha256": "5735fde80cfe820ed7938af0f3f1cc83813bc8665b82049fc61b0d7b4b9f11bd",
+    "sourceSHA256": "f3ce9e5891a180c61891aa0ad6cc7e5425719e97cb23c16eca237b0a19bb9a92"
+  },
+  "r1/faces/c2/laugh.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.3,
+    "bytes": 54292,
+    "sha256": "022f330df7661c114cdb6a669e93e2b19746c53d0d476c83bcaa40b3aa1fd962",
+    "sourceSHA256": "b3097817eab81a7b2231f9d5e2459545cdb813073194d62431cf909c6853edeb"
+  },
+  "r1/faces/c2/proud.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.373,
+    "bytes": 53328,
+    "sha256": "26d0b5e40815ae3996e7a70f5fb592c603f90dd7984adc7df1858d030fa030c0",
+    "sourceSHA256": "bd1f00372d36e5b522a009dd52d4ad40aad381b4b8e90c7610b5a0db2d95d070"
+  },
+  "r1/faces/c2/smirk.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.313,
+    "bytes": 56160,
+    "sha256": "eaeea4108aee9fdd33aae9b20f8ce5f6bc5563ec1b131c5834f23da5231da556",
+    "sourceSHA256": "48fa3acd33680960205d20ebad078207abdd6c5a82ff3848ca53af9e98096096"
+  },
+  "r1/faces/c2/embarrassed.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.438,
+    "bytes": 53078,
+    "sha256": "d48f9495206f0834cc67655b41672a6c570aa96f98a57273c1692e1cc9748e1b",
+    "sourceSHA256": "178412b98a3a62615b15821350f10ba5742894d92453ad54b4cf9ea9c8bf6dc8"
+  },
+  "r1/faces/c2/focus.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.353,
+    "bytes": 53516,
+    "sha256": "d715271fe4d10ba76861ea3d5da62127e767d272a3d2cb4710ab20e5500eb0bc",
+    "sourceSHA256": "fa1f2e117546948bdcf8bd24505c8933a439c145f641c67a7a6ddcf7c6506310"
+  },
+  "r1/faces/c2/confused.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.387,
+    "bytes": 52306,
+    "sha256": "113a0ddbe202c2e35a2344ee7057702bb057d0d1f272b861be15180bda18a958",
+    "sourceSHA256": "abf94eb6bbc6afd49a8c95c9926d011085f5eac089d9d1a112efc8b29762dd5d"
+  },
+  "r1/faces/c2/surprise.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.367,
+    "bytes": 53842,
+    "sha256": "f25ea2db56fce025d605fad497194a3a75ad7052dca5ab0580f81b4d45c628d6",
+    "sourceSHA256": "06ad49c6ef6dc5205b73c8a5195b91a692a696c4dff3ae94a88b639ed82f658d"
+  },
+  "r1/faces/c2/displeasure.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.487,
+    "bytes": 51290,
+    "sha256": "ef6f28cc36b26378fb258185d9e40ad28153f740aef11752a645d1f6dab871a3",
+    "sourceSHA256": "f60fd854105449755e4ab48e70d44c4d7e6f13b5b528b9589a202a777e506311"
+  },
+  "r1/faces/c2/anger.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.463,
+    "bytes": 52678,
+    "sha256": "b8ae1263c75e4ac8eb8d2a766d397e725fa3d39c1e50f9f939d31702716f7ca5",
+    "sourceSHA256": "650a37eea8ff3b3d97cb7a6a7da7692cd457588fb92db4579c543d2485de2ebc"
+  },
+  "r1/faces/c2/sad.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.523,
+    "bytes": 50090,
+    "sha256": "8d488976d9679e8876725faf0595d1196c5f5f7e3c9123da0d1edc58a7a29f3c",
+    "sourceSHA256": "0e7ff7c33e1ef223f874a8ca4d5ebdcc3301ca4b59bc6f6995b9245356dc7d2f"
+  },
+  "r1/faces/c2/holding_tears.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.458,
+    "bytes": 51062,
+    "sha256": "51b1d6e8dc5b5c113857cf6e5cce00118565ec8a4335e90ee2835bc483cba165",
+    "sourceSHA256": "b4a4d4b5705c3d6baf572a068e93521583fefe3573f1953d1c562047978b1edb"
+  },
+  "r1/faces/c2/cry.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.469,
+    "bytes": 52224,
+    "sha256": "8ce77fad7550dcedef284dccc13002f2b77d8f545e2649f9e1ec9ab34240bfb9",
+    "sourceSHA256": "7fed744b4e78a2dd0832535b06e6078535930684b722ca7d198b5f3b7e73aac2"
+  },
+  "r1/faces/c2/closed_eyes.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.502,
+    "bytes": 51218,
+    "sha256": "f303ed3a06983bf81af9f96bb3454acd1aaa7cce6eb27ce7a1bc85addc53ef82",
+    "sourceSHA256": "52377d0d36adffe7a92433d6364ea294ce9268e77c17e34ecaf376501ce970da"
+  },
+  "r1/faces/c2/tired.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.503,
+    "bytes": 49706,
+    "sha256": "9c12dddc098ee8844a0822d28ac0c5a1c76ef939afefe0b3e03c2fedca26c64f",
+    "sourceSHA256": "4da7366d4d348adc31fc042f24e7cf032ea0e2bfd70e9a5807045ef8f448dd88"
+  },
+  "r1/faces/c2/fear.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.482,
+    "bytes": 52952,
+    "sha256": "a83d00cc6736d8a6c02f82069ada5f0e27f5da977a816f524a0d8ef0a3b7eb52",
+    "sourceSHA256": "b5eb76a2c2de1cad1a6ada23c5838be567851df4fe829dab63309e4676986701"
+  },
+  "r1/faces/c2/disgust.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.465,
+    "bytes": 49404,
+    "sha256": "be408c080926e4a0510e57c97e3348467ff196abeb8b7178d540176384f4e071",
+    "sourceSHA256": "c06c6ad990b8cc534bd57b9bb071a46f49c80b352d4e81ec3b194b87123f3397"
+  },
+  "r1/reserved/c2/dazed_a.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.611,
+    "bytes": 43210,
+    "sha256": "06e7c2257e1b73e68578beada6808f46d5ff7190d5cfda45c5d6ac2139502da3",
+    "sourceSHA256": "ac051943b5edd4170b02be2c7b850527f315fe4244eca4ee34d47016c0c5bd31"
+  },
+  "r1/reserved/c2/dazed_b.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.73,
+    "bytes": 42680,
+    "sha256": "972d15238617d3f9623530897ac1bc8e15da84911aa2bfc67cc1d72d49971a0f",
+    "sourceSHA256": "98a0e5e3ec5c82ba6a912e8bd63cd004ac5bcda7ae164b298496c86434b3d7a8"
+  },
+  "r1/reserved/c2/dazed_c.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.56,
+    "bytes": 43092,
+    "sha256": "bc9f80f6d98069c2b8747124ca8691f04b021392658b385cf839c3ff2e6ffdc3",
+    "sourceSHA256": "f81672c24c7bce3b2f56dbf6d1121b75c06e2d831494788f17ad344694414986"
+  },
+  "r1/faces/c2/listen.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 41.417,
+    "bytes": 56140,
+    "sha256": "374d3cb1d40437994f507cfcb87969a0550e28202bea4f183eaaed84bba13e17",
+    "sourceSHA256": "b9ee5ab8e64e4bda6f81fec56a3104cfe8478acc3d67bbbdb4d3f766fcae8eb4"
+  },
+  "r1/faces/c2/wink.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 41.333,
+    "bytes": 57324,
+    "sha256": "37ade5b56489bc4f9cd0df96b53c3c67139b4901a2474ea45675738b3266b253",
+    "sourceSHA256": "3244bfe6af3e25aaec7f83b6c2f9cc8dd8c6a776b717d0f3b389240304c5ab26"
+  },
+  "r1/faces/c2/flustered.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 41.375,
+    "bytes": 58334,
+    "sha256": "5e3d45527570da906d6af89c92b5412eb80ad12f1bd487ce8fe1bb7c063bd12b",
+    "sourceSHA256": "aa7458a6386860eae4ee916425e612fb87a5e657415271839be32c0cdaaf765a"
+  },
+  "r1/faces/c2/cold.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.494,
+    "bytes": 51182,
+    "sha256": "cbb0f7f2c3aabcf8b16d7bd39b96b72b33a4939656d1ba93df8177be1f1a4c83",
+    "sourceSHA256": "074d227d1be70ddc0a6684b46141e0d114268e4354e4b08b2c63bce7de00720b"
+  },
+  "r1/faces/c2/burnt_tongue.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 41.514,
+    "bytes": 59812,
+    "sha256": "6dbdf76d3e0abb30bf99701d6663b10b47647256e3def463ac82adaf1cf98ef7",
+    "sourceSHA256": "5b7d58154a9ad1bf47797da2c1a0866facc836191c6b8ac24aa22228ded5a392"
+  },
+  "r1/faces/c2/relieved.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 41.386,
+    "bytes": 58998,
+    "sha256": "c6d790ac0d4a72a9761a9750ccaad7e3f4ef54a8b2ac5d2090bda9cec9a4adee",
+    "sourceSHA256": "685aaee7e462a709a0b0c6ebbff1783bd87cd6a043027600a2cc7b36a3b9af58"
+  },
+  "r1/faces/c3/neutral.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.861,
+    "bytes": 48802,
+    "sha256": "5da7d6aea9cbc3ede45024d766e8b7f695bb83fdf95ac66fd24d62447fbb4318",
+    "sourceSHA256": "d89b1c6f51a6a72bc87537280ee11bc3c7abe6b6de0dbd88669057d988b2aca2"
+  },
+  "r1/faces/c3/smile.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.679,
+    "bytes": 52810,
+    "sha256": "ee04f6e4e0fb52e6ee1935ccefd22fcb9e732ade7dfd9c78f7b4d78e545e176d",
+    "sourceSHA256": "2ba273e7db004a546f437f27fa42afa8954923655eb31232c182c7ba7e2e20dc"
+  },
+  "r1/faces/c3/laugh.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.641,
+    "bytes": 53814,
+    "sha256": "e2a797d7348726105144fbc8e191a3c402fa8d903127b7aa26ead716f1e052c5",
+    "sourceSHA256": "63733f519e79608be86ca686caf56eaea81386db4ad939270edb16b488a22a5e"
+  },
+  "r1/faces/c3/proud.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.718,
+    "bytes": 51024,
+    "sha256": "44fc1401cb130978de6aca9c7a794f9e247bedc9ef3cbd5a485fde9b1a550b9e",
+    "sourceSHA256": "df377c539d98d0ae4170b1b2f133a275e962b14052e0eff8e1fd48807ad4a67e"
+  },
+  "r1/faces/c3/smirk.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.693,
+    "bytes": 54598,
+    "sha256": "11faa3c1996d17efb52cc8ce93fd5107c5c0c3862d02263eb2a5d1830cd56cdd",
+    "sourceSHA256": "c7de34ec9439b905bae71bc0f9d4bfc201531b5f98541ed91bfa78c570ef5a4c"
+  },
+  "r1/faces/c3/embarrassed.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.776,
+    "bytes": 54158,
+    "sha256": "beb8b6b837de761d4270f79e881a68c5e35393a3db9692f267a66c77b835a487",
+    "sourceSHA256": "b23b1fd5f44321f67549ba3d670f5adc4fe276d85f0a5da20c554082422d5281"
+  },
+  "r1/faces/c3/focus.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.702,
+    "bytes": 52930,
+    "sha256": "73f28ebfd48ecdd1319c890e5990b1a795b1f2ef2a6242473692aae1fad3ef77",
+    "sourceSHA256": "e1dfb6ce1d8681b6abb7222f0b32bca039db65228f3b50f85938c957de8598ad"
+  },
+  "r1/faces/c3/confused.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.99,
+    "bytes": 51546,
+    "sha256": "23e7c564946f3eeab79cfed966e88ed0cc65e1ff5d70b75a4f54cbebaa322ced",
+    "sourceSHA256": "bbbe5e66ff2763232219c8bb7d2f12feb49a2a35773316705231e50c4d2d2ab2"
+  },
+  "r1/faces/c3/surprise.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.8,
+    "bytes": 51484,
+    "sha256": "ae341f1f79fab10ac95e6fb92dd40aad1719f2ca820ca1c4873a05a896f8d6ef",
+    "sourceSHA256": "4adc251fbd682b50bd86021c2f46fb972346da74db3224ae1a2ab0bb9ad74758"
+  },
+  "r1/faces/c3/displeasure.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.681,
+    "bytes": 55814,
+    "sha256": "1df26c1ed5a4a3f499bb0acfddd76fc732d9a9c298e192347412df09a2ef92fa",
+    "sourceSHA256": "14c344dc8f0088791cca7119419f9dc4b09d507902758ce95c4bddbb987706fd"
+  },
+  "r1/faces/c3/anger.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.59,
+    "bytes": 55184,
+    "sha256": "37a9f615031af41e07655b6d40b926cf26bf7085ba30b925aa3735394664464b",
+    "sourceSHA256": "06a14cc5a4daf04d00755d858436ff45a41ce80b7e189cde03dba10608a88fe8"
+  },
+  "r1/faces/c3/sad.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.359,
+    "bytes": 54026,
+    "sha256": "990b0779fa74346e833f6f346f5a87871b05915ddb69a8c2767bd0814094fa52",
+    "sourceSHA256": "5b51a1f6d5591bd115533e570cddc6341a9e032bc12f80ffcd40e20168202eab"
+  },
+  "r1/faces/c3/holding_tears.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.831,
+    "bytes": 52504,
+    "sha256": "9ed4dcf7fd4cbca25c278fc8abc1fc98a40ecbc8ad38acf39e40f46b1eafd083",
+    "sourceSHA256": "1343602b031d2975c953e38bc12ef904cae42cd9a9746b3c18b2da3bcd7ab1e1"
+  },
+  "r1/faces/c3/cry.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.695,
+    "bytes": 54644,
+    "sha256": "a716f57ce67f3d00d88a9dc2a7685c7ac89aa88cd61503a915b0f526c1d47acc",
+    "sourceSHA256": "8fc187eea481617244e8bc65dcda0d3508bb768c55e5be75a97b3674ebe2e239"
+  },
+  "r1/faces/c3/closed_eyes.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.763,
+    "bytes": 55418,
+    "sha256": "c134ab3aab90eb8e5cd09d6f64dabed7b965b5693d9c14554045b8edfb6822df",
+    "sourceSHA256": "6af031fd195830df7043653506a1af040f4716ef7fe184df3a8ad4737bc8f9da"
+  },
+  "r1/faces/c3/tired.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.655,
+    "bytes": 53522,
+    "sha256": "925234107b70d1b04e813e532e9b236a54d9ea3ee984e470358beb99f4d392cf",
+    "sourceSHA256": "c91c374f775e4ce8482a5abda37ef04dd95837028cb5adcbbb830cb999a2b7e5"
+  },
+  "r1/faces/c3/fear.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.601,
+    "bytes": 55828,
+    "sha256": "898316d3e9936a2bcceabce1f32c423ead3851a1e096652be23595daa71657c9",
+    "sourceSHA256": "1b5e36ce6e9b72118232ac24c2b5b9d4537b1560ce0a57858af4698bc704e7bc"
+  },
+  "r1/faces/c3/disgust.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.783,
+    "bytes": 51596,
+    "sha256": "5493c7a1bd05ca8f6e6745f721b596161b76be310e2ff6fe456d301d90f7f1a9",
+    "sourceSHA256": "981a33ed42e80f51a508d69331753d07f10cb0fbf9b120c0f700fd8ec229144c"
+  },
+  "r1/reserved/c3/dazed_a.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.983,
+    "bytes": 49590,
+    "sha256": "fc5bc13e4969a745da3883cd447d3b4f3ad92d5593f7ad902cc654a14e1095ed",
+    "sourceSHA256": "11e416469f365e22cb80448f7573b05f3ba1d980137f80bedb1308cd83d656b3"
+  },
+  "r1/reserved/c3/dazed_b.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.823,
+    "bytes": 49056,
+    "sha256": "5d203fec1fa154ac8d8671344f3ad1a9c541633162741705fe2535dd1976aaf1",
+    "sourceSHA256": "be01e8575f2f0e50a274f745b61592e9b6ccf8d2bfca85e16452f266e98ed745"
+  },
+  "r1/reserved/c3/dazed_c.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.957,
+    "bytes": 47808,
+    "sha256": "0c87d60057f47f33a4b1dd244e7a32bbaeaa2c7b8ebd6008e770491ad336a18d",
+    "sourceSHA256": "57828ba441b7a03fc30ee159c80eea93f2ad36d6bf7f2a2e74f2a10bb85e509e"
+  },
+  "r1/faces/c3/reassure.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.653,
+    "bytes": 55200,
+    "sha256": "c736844115f528f0f0ce30dd6d6c6437afbca9474533e7e4b201e5217c511c3d",
+    "sourceSHA256": "3478688a4d1b47ff03a799dae53ea35b87eafce12c8e91f245fdad25734d33e1"
+  },
+  "r1/faces/c3/quiet_warning.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.893,
+    "bytes": 51288,
+    "sha256": "879ffd8863015ea710ad3eb91622634be31dcf184c5dd25cb71c78b122d211a1",
+    "sourceSHA256": "ac31a8bf442c9ee74c3bcc333f02a836d7e0018807ff22ba08dfc4c619031d92"
+  },
+  "r1/faces/c3/poker_face.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.39,
+    "bytes": 57462,
+    "sha256": "b5b3fc33cf7c28915cffb71d24460373d1c305172569fefb9b911fccfedbb7e5",
+    "sourceSHA256": "1f87eabf7cfb61f49874fff5419c08403ca12867269bcdc3e8782d41ef7df04d"
+  },
+  "r1/faces/c3/romance.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.664,
+    "bytes": 58574,
+    "sha256": "a4e98587151a6b06a758f5bf3730fb0b16671b50a237cabc7b79e90af89dd40d",
+    "sourceSHA256": "9025e8bff620944a1d83e8edb27b85c3a61834a3103ae7af0150afadc65ce0cd"
+  },
+  "r1/faces/c3/threading.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.525,
+    "bytes": 56688,
+    "sha256": "f792fe7a7747f05d97ad0959be5655d385291b79c193ba8b9fd6f1eaefe4fb6e",
+    "sourceSHA256": "a234b426fa69a73579b24b0932a37714b807cf1af0ed3f6aaed6e4ced7619d33"
+  },
+  "r1/faces/c3/mischief.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.516,
+    "bytes": 57064,
+    "sha256": "e4cbc8c270a55f8cd426a787c8d6e3eabc856dc2b58c9217ea86d65b65f11e4e",
+    "sourceSHA256": "8f14e0eb88ecf6a1fccbd841133d500d60f8bef297de718932af9e972194fc10"
+  },
+  "r1/faces/c4/neutral.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.814,
+    "bytes": 38262,
+    "sha256": "204b4419d6e00f52d842a0b91a9b6bf6208307c64d5f62cf1cc7b5cb19f747f7",
+    "sourceSHA256": "430b7a89f4c398f59c8994529a71d2ae5cf06d2151c2e9d145b387534349c928"
+  },
+  "r1/faces/c4/smile.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.762,
+    "bytes": 39540,
+    "sha256": "f660d6cd54f7b93b565e3b5c383a921868e0f618b2fef5943056d9a535ac9c11",
+    "sourceSHA256": "382d5c2b33ca2c28dd4e6b2a2127ed740abc6c14043c593928a9a838bd59f59f"
+  },
+  "r1/faces/c4/laugh.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.624,
+    "bytes": 41092,
+    "sha256": "3569be10ab4417459644bdcd518d5fd814bad10f916d2cc0d32419147b37ef8e",
+    "sourceSHA256": "2e5edbfe4c96269a1ac1af8787340a1cc0e3e1c7828abf918fe899dfa4007c80"
+  },
+  "r1/faces/c4/proud.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.689,
+    "bytes": 40528,
+    "sha256": "673f9997d3834df60d3e0a0873f4aec0cd1f9c92ee6d9f73e3da10edea6eee75",
+    "sourceSHA256": "cad98c56b4253486688ed54719b4b88d88a688ac412106e7a4bd61f4c1a449be"
+  },
+  "r1/faces/c4/smirk.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.61,
+    "bytes": 41332,
+    "sha256": "0cabce61ba969cb53fae649896bd6735743c562f63ba6bc316e35275f9f889f4",
+    "sourceSHA256": "704348a9352825235992372cb2321ad6f7af9c64bb72f5f7d791aa1148327209"
+  },
+  "r1/faces/c4/embarrassed.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.371,
+    "bytes": 40420,
+    "sha256": "652276d2a7c63ca57ca5cb31dd98beedd1a78a0de31f9fd501df08bf5fa4e7a5",
+    "sourceSHA256": "13b2c2f90047921f39d8dc536e55f47ab545e416bbfe292588c8dbf14bdb087b"
+  },
+  "r1/faces/c4/focus.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.585,
+    "bytes": 41436,
+    "sha256": "5c33c5835d73c2485095c030984c26a2d564b77e7f325e688c7ce276e7849767",
+    "sourceSHA256": "3f1b0383f2756351fd1bbae57f55583a6ce0b858aebce3bfd3e9dfbc5c8aabad"
+  },
+  "r1/faces/c4/confused.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.688,
+    "bytes": 39786,
+    "sha256": "9d866eadf63b6371d0bebcd2b16dae0a4114b1b16b52a9c979e559019c6ed8cd",
+    "sourceSHA256": "3f26777e7a9698abd91959f18e0a3fa3f91fc0718513ecf8aa1a482ea600eb88"
+  },
+  "r1/faces/c4/surprise.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.8,
+    "bytes": 40192,
+    "sha256": "0985d0137ef661779db9e9fe5d4bbf765b7034a835161e425bcbbee75fd729f6",
+    "sourceSHA256": "70d4b57252917f48d26fdd4ebf28061718d151cf49c8284435a279eaff246b39"
+  },
+  "r1/faces/c4/displeasure.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.904,
+    "bytes": 36012,
+    "sha256": "f6a3457e66aa21ba9478aa20c1a214c97c7b96ff0bb1164ffa078f74c6e16e6d",
+    "sourceSHA256": "270e232eb736f59409f9ce25a62fbf03ccb0223f8bf4ea56cd90457834f15639"
+  },
+  "r1/faces/c4/anger.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.185,
+    "bytes": 43590,
+    "sha256": "55eb1b0c669eddef1420f2cfa0c6981059cec5434e52ecb9d913da075dfb334b",
+    "sourceSHA256": "fa6ac4200fc361478f82a81cabc1d6d913ec20cd4797f68e9d324e35fdb801ee"
+  },
+  "r1/faces/c4/sad.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.941,
+    "bytes": 37188,
+    "sha256": "66f9fb1e3fdadc9385d11b12d771992df109b5f20284d19db348d1018867e8c1",
+    "sourceSHA256": "17df4d5625fa63ed839e17949ca8943b8cfce6d31bcfff0bb25cc6c221884236"
+  },
+  "r1/faces/c4/holding_tears.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.76,
+    "bytes": 39328,
+    "sha256": "db205e78f7c97a406e5f4741a133a77fbd5abfbeeb5030d4f8c86ec283a632ad",
+    "sourceSHA256": "331268ed4af509e6eaa7730e1cbe994a7611126eff233c202c1e2d7659250562"
+  },
+  "r1/faces/c4/cry.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.368,
+    "bytes": 42260,
+    "sha256": "d610feb5fa7b7794dc762d68919497fe8ea183d81e9a202b8f1f55f4d70a6580",
+    "sourceSHA256": "ea762f6c580c6c5a37321a56c6b27462b4ca2c9d843b1ebc87e70c37fbfa803c"
+  },
+  "r1/faces/c4/closed_eyes.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.604,
+    "bytes": 37972,
+    "sha256": "8152b4721759feddc3efdf96891b3fead938686754f8c67becb500942895b5b9",
+    "sourceSHA256": "d549cf36934d80a17bdb4e523c18f15d4667b7a451c483586602ed3453cf0c3c"
+  },
+  "r1/faces/c4/tired.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.385,
+    "bytes": 41274,
+    "sha256": "012632dc717b2ae18f8447010f93f27617cc86dacd6a327ff01ad7f876074c01",
+    "sourceSHA256": "b85262039cbbea1e8462ddbcc2846b29e1c366506859acf4eea8a6adb452f247"
+  },
+  "r1/faces/c4/fear.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.657,
+    "bytes": 38930,
+    "sha256": "92d5060bb069aed5fd02c5d28a3528e5db2f4bff2f1a2cc8444181a1430e8590",
+    "sourceSHA256": "190738b2de17f791aad045f9e3396ddf87ba6a0e3f1c0525734c8b581ec7c060"
+  },
+  "r1/faces/c4/disgust.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.848,
+    "bytes": 38390,
+    "sha256": "5a65234d4bc6918c6244ffc2bd924a2cc1db9a4c2425bdb0f8285861bd17cb2d",
+    "sourceSHA256": "3fb218ea435c65241ab0c85117d7d21180ae198b2ec495635eb1b1c38e215ee2"
+  },
+  "r1/reserved/c4/dazed_a.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.885,
+    "bytes": 36908,
+    "sha256": "3cde2145591cdc6f0f85b4db0940aec74ca85762c0e1aa860ea3d63f23774337",
+    "sourceSHA256": "dea3f868a899c85f7a0cd722ce283c3e989b2b3a2213fcc58a185d0289845ec1"
+  },
+  "r1/reserved/c4/dazed_b.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.86,
+    "bytes": 36482,
+    "sha256": "b78e319800dcc3ebfa13d24a6ce8630f1ba12a0a694b2d4db230158377be805f",
+    "sourceSHA256": "1bcb2740b48bc074a5cc24b620b8b8d9c68aae9719353274b3d117b780eb8d65"
+  },
+  "r1/reserved/c4/dazed_c.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.022,
+    "bytes": 35470,
+    "sha256": "89a373e1193fce4b4b69635e1b844c406fa06a5880281b195787c0250719c310",
+    "sourceSHA256": "29495e91b10d54bdb6b98eb71a78f455c0b0292b78f1b95aec8a761b87f766bb"
+  },
+  "r1/faces/c4/drill_again.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.189,
+    "bytes": 46196,
+    "sha256": "5da6e864d0eaeee384def40b384175355e18686c418969420c9a4b6a94d91af0",
+    "sourceSHA256": "b0b6f5c139b48e6c92c82b44e45f94dec2ddec6541976110bafa6e5e9d3f2170"
+  },
+  "r1/faces/c4/approval.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.093,
+    "bytes": 46014,
+    "sha256": "25c9be280143db6841bc696783a7cd116e4982a8282112323a12922d61da86da",
+    "sourceSHA256": "af78115daea81cdab01640fd0ef8e087127f079161cb71255162ef37252cdb4c"
+  },
+  "r1/faces/c4/safe_return.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.247,
+    "bytes": 44998,
+    "sha256": "cd9315d28d55aa00b0699aad80f8c8a3b8b672a043ac0a48b98753950d5ae814",
+    "sourceSHA256": "10963f73211bb299346093497536fe285fc2aac0717f17b1d1a595b31ee54d94"
+  },
+  "r1/faces/c4/deadpan.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.087,
+    "bytes": 45960,
+    "sha256": "11f2197e252917780f625268f2fa5cd4f28dd407ebe2051b3f406343eb4c677d",
+    "sourceSHA256": "129d017753a67300d5714e246431ce6a70593e7e95d432cec2bbd0a47402cc8d"
+  },
+  "r1/faces/c4/taken_with.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.995,
+    "bytes": 48100,
+    "sha256": "f7864d73bf9719d12ac899fd27aabe58077c4d68803c126c509ebfb4aa21b83e",
+    "sourceSHA256": "17a90547cbeeb9c06beb06fcc59eddb09eeb74dc79a257ce6ae56e170610abfb"
+  },
+  "r1/faces/c4/await_praise.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.143,
+    "bytes": 47706,
+    "sha256": "2f61f86a88b29fc788219483065b5982098860999cdfd0b2b9936f04f3710a69",
+    "sourceSHA256": "ce5c03dfd69d50666108b68ba8ebc05596b4abb675b858fa572594fbba5ec0c5"
+  },
+  "r2/poses/c1/daily.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.59,
+    "bytes": 141294,
+    "sha256": "d8a55054a5862a70783d558d2163bc57338858cf6cb4176b49ef1e6b9e28b559",
+    "sourceSHA256": "0f065f93825dced063147ce16714f660b6711ab539bc3625a978d3100f212370"
+  },
+  "r2/poses/c1/playful.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.313,
+    "bytes": 165192,
+    "sha256": "2dc5ef0e51c83be593a4098b2ddca0a1124d5835754442969acfd02ba72abc80",
+    "sourceSHA256": "a8d9c44969852eea716f86178a3c389beb642692590dbd564572fffb21f3422d"
+  },
+  "r2/poses/c1/shy.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.322,
+    "bytes": 155120,
+    "sha256": "b2f62d573e8408e47afca88b6c68d3f8c7d5004a87f2d265e1f425fe6d708fb0",
+    "sourceSHA256": "789a3c21257a604674cdd2e758346776c3e0499454947efe9d75a77006491f3c"
+  },
+  "r2/poses/c1/serious.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.994,
+    "bytes": 149592,
+    "sha256": "43e97b78087ef86f922cbc14da7a3d6b843c2bf3eb9362c700c2ec91cea85a35",
+    "sourceSHA256": "1b62ce68bfcc658debef1fa77f609af0b4840d6dc0cfc1d7f259de1e500538f6"
+  },
+  "r2/poses/c1/displeased.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.658,
+    "bytes": 182344,
+    "sha256": "9a0cfae90524c34412f4c282715f477004086bef5188f4d959524b382f7b7cb1",
+    "sourceSHA256": "c63bfdf2d4d106bfdfe47880bcf9fa96d24f44dfe8804432f61d37592ad7c619"
+  },
+  "r2/poses/c1/downcast.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.023,
+    "bytes": 139458,
+    "sha256": "960a5434881ba60f32cc312853bcdaff94e20a0924928f33223777e28b5a4ee0",
+    "sourceSHA256": "b5b259a04befb3726963a3724e1e7bc38a6588dc4cd04ba2c0bfcfdcb582d57c"
+  },
+  "r2/poses/c2/daily.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.308,
+    "bytes": 190484,
+    "sha256": "51e5735b1cdea6bc66a63447f4708de9a26f156967ff6f34ef3721bdc599d593",
+    "sourceSHA256": "8890319d525a1b24f230f11e0ec800334242eaa80d75ad89923b5824e03d4bd8"
+  },
+  "r2/poses/c2/playful.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.087,
+    "bytes": 195918,
+    "sha256": "da192b3a2f75e010ce8906037d352a0df101c5e63d4b461248c6545498403b93",
+    "sourceSHA256": "1faec79818d77fe55c88a5391507a68af18832df14327d9df8350327c5aa5e83"
+  },
+  "r2/poses/c2/shy.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.062,
+    "bytes": 171196,
+    "sha256": "032418cf2840b71f7c2b02fb8c0fae6cf88b085512eef65a045550e5421238a0",
+    "sourceSHA256": "6c199b0e7e77582eb6bb12640b04aa58ed7aeda20c817962dca7144755efe768"
+  },
+  "r2/poses/c2/serious.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.317,
+    "bytes": 189254,
+    "sha256": "2b83bfd519506bdaaa4367976ba15f2b77488aa348a8ca1ae06e446725736330",
+    "sourceSHA256": "727fcaddfd6033c89418af1fcea656b8e37d4758c7920eb97aaf7d67f0db2905"
+  },
+  "r2/poses/c2/displeased.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.243,
+    "bytes": 181944,
+    "sha256": "4d4e08cfd5f996d926651029caeb18aa34f894ed4e6607ac82ca657f2f64ae42",
+    "sourceSHA256": "f093dc8fa961f345320181fbfcd012a27f2602cb78626b3089d7f00a062eca73"
+  },
+  "r2/poses/c2/downcast.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.458,
+    "bytes": 172586,
+    "sha256": "32176c1e367ea5620d441e606141cbd2e34914505050525b0a5ffff4d8fc0fe1",
+    "sourceSHA256": "6c796de8b276f9d729eaa8a2fa13c7f3d2675d00d374cb8cd489adfed8e41d73"
+  },
+  "r2/poses/c3/daily.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.091,
+    "bytes": 113596,
+    "sha256": "6ef939899b53c52f224d25f574bfe0a294270053de4a6aceaaabb975adf5b9a9",
+    "sourceSHA256": "2a22d833b865960de1be598a6ef3fe217495aad1675afb7a15f4c10c78578164"
+  },
+  "r2/poses/c3/playful.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.405,
+    "bytes": 125648,
+    "sha256": "215d4dca3954a63ff55b2584db18bee5e233c7dcfd1cd2aaa129a8dee5fd0021",
+    "sourceSHA256": "ba2cd702ac016d328250abe1e8d3b7c0e00baf2d707a5494337ee32139472494"
+  },
+  "r2/poses/c3/shy.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.831,
+    "bytes": 140700,
+    "sha256": "6204cb1d9d4e7c04673c51743ccf74b49e2cb53df05d75f07926faa53d1ed02c",
+    "sourceSHA256": "3ba640b1e767e50d9462e48a1039190ac5202eaf64a25ebc010a96c17518f17b"
+  },
+  "r2/poses/c3/serious.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.074,
+    "bytes": 148658,
+    "sha256": "d4898259a19fe15c944f93782362186326b99cd1e3b83f313b171384ffa0d273",
+    "sourceSHA256": "ce515a2bf927ae60846b4350b23ea93808fa60f49fc12c004bd250fd5c951b22"
+  },
+  "r2/poses/c3/displeased.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.261,
+    "bytes": 109562,
+    "sha256": "fc08871428bbb0227ba6c58e1a522a4e941137eddbac009f4fb30d6baac0204e",
+    "sourceSHA256": "2cafe56613aabd749c04bc2ae7d7dcc1a78471df2af4057c1330057c87322174"
+  },
+  "r2/poses/c3/downcast.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.385,
+    "bytes": 112978,
+    "sha256": "b547b4c111f8e01160b88af438e4b92780bd91f61dc411f8b1c3b27d7324316b",
+    "sourceSHA256": "5b938444d45046778bcab0cb92f4829a7ad9fb8ac1ef936bc6c12469330310a1"
+  },
+  "r2/poses/c4/daily.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.943,
+    "bytes": 158940,
+    "sha256": "3e60454b222873e91782a7ced8681c314b2bc77df2419ffc49c8b062fc5a5efc",
+    "sourceSHA256": "7ec022bddbdb5e7ded92fec7af43ad7c1eef1a53dcec9858fe3ab5a3f959e709"
+  },
+  "r2/poses/c4/playful.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.115,
+    "bytes": 167026,
+    "sha256": "9ed6571e35960b7c52b2d5a09acc9db5e1364bbf2951fcfb108b389dbdcc31f0",
+    "sourceSHA256": "4659794f79e41b3aa2effa716bc91e66049c9ea168c39aa21fb5645160d3d21c"
+  },
+  "r2/poses/c4/shy.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.168,
+    "bytes": 169554,
+    "sha256": "51de03f8451a684d049ab257590d58cc81d1e2d33db3086b4dca52d6da0af36f",
+    "sourceSHA256": "5483f41002f69db3623b350f59114198216e05654ae96588ea2fdfa2ee0bf982"
+  },
+  "r2/poses/c4/serious.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.221,
+    "bytes": 179934,
+    "sha256": "1787d758d5a3bd65c4e307af8ab7dde8874d572a3c184612dc7d1714ac01e465",
+    "sourceSHA256": "56a7a7d9c35f09f0d511bc5f40c696dcc01a1c33d94fb5261ddd3df7e00c63ac"
+  },
+  "r2/poses/c4/displeased.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.521,
+    "bytes": 156984,
+    "sha256": "8b83b526af5735f6d89a513c8f6367c3bfab1eca751b5fb63cd8f47a988909fa",
+    "sourceSHA256": "9f1220bfe6f063e643d3666a578479d75ac725a7382ea22d09faa163afa14ad5"
+  },
+  "r2/poses/c4/downcast.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.345,
+    "bytes": 158908,
+    "sha256": "81154a9bb199ae6c63dcb2365a30b8c11b67b788821e3074b69ca7a064a85ed0",
+    "sourceSHA256": "26e00aafe3c2415a80ae88ed956f2ea73a657ee4c5ad588e6088071d42781953"
+  },
+  "r2/looks/c1/M01.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.213,
+    "bytes": 180962,
+    "sha256": "e7a5e38b6a8075f0f183e7b46c67a661ab31f9c97a3590df87cca5b3aee3bba3",
+    "sourceSHA256": "65016885bf082abe5c5c0861c974d331d8060a771e38880e00f3f867a5005caf"
+  },
+  "r2/looks/c1/M02.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.537,
+    "bytes": 178714,
+    "sha256": "af11fe7c3643a4f692ae9d081506259c6d349a6cdf370c1e5bf7d8c458b57404",
+    "sourceSHA256": "b9fe0f3afc137e9c5f167b51fdea47e52b1d58b73bf68515204a0e9c5dceea1e"
+  },
+  "r2/looks/c1/M03.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.478,
+    "bytes": 171344,
+    "sha256": "e2f34835c7c77288e1d047becee504d47ace4557824bb744a423fb6a88c2b229",
+    "sourceSHA256": "03603d13bbcb750c43b8ad8f0032406212fc4b516b8a08cf4b2aab8988bfd787"
+  },
+  "r2/looks/c1/M04.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.51,
+    "bytes": 141572,
+    "sha256": "ebd4ad9e43860309b34754bc44791395a7d2aa1e8839adf3b65d62d9a5dc349d",
+    "sourceSHA256": "5c40bb8c7bda6b3acf14bab2421f96aaa5e8d80255baa7c094fc38ba3a9dbffc"
+  },
+  "r2/looks/c1/M05.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.078,
+    "bytes": 132754,
+    "sha256": "c5b842ff2987c98ec605239fa5f3f764edb7c46869507e4b5e4e4a8c014454df",
+    "sourceSHA256": "824246c445366aba46f057a7718d95ce328f4d5a01fe636f5ca017844badaa21"
+  },
+  "r2/looks/c1/M06.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.933,
+    "bytes": 164564,
+    "sha256": "11f4d1944cc9a2048ed42f9b64e79013f82c4f9aa84dde4e9ed6af73a1ced95f",
+    "sourceSHA256": "eee062f597827cbf582d5d1af972e59543dd9cbc3fec788a6b1d41b254826958"
+  },
+  "r2/looks/c1/M07.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.589,
+    "bytes": 179086,
+    "sha256": "1cfa53f7ea1dd4fd7c9ce6558d09a4025feb638212ffd7f907ab41a264387293",
+    "sourceSHA256": "854e6d184b9ae947ae1465e61d0f8a514620c78f037ee7ac9f1a36495a1ebea9"
+  },
+  "r2/looks/c1/M08.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.726,
+    "bytes": 115184,
+    "sha256": "e2aa2bafde231df0ed017360d3365e23baf9864e816a1dcddeb3dae83ce4913f",
+    "sourceSHA256": "6549d737a8196c560cccb88183da39a04723f3f1d5957718cf2dc71f3901770e"
+  },
+  "r2/looks/c1/M09.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.658,
+    "bytes": 111840,
+    "sha256": "d9096dc2471ec80a5a338f71fe48f324b55f53986197fd4786a5559664b5fefc",
+    "sourceSHA256": "28d9fba3c597041e57ed52e6a796c60319d7bcbe3dabf3235a88a7fbe900ce7c"
+  },
+  "r2/looks/c1/M10.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.901,
+    "bytes": 177364,
+    "sha256": "35098f980d4436eabbd1ec514fa670c01d288ef1f5727d1a92baf6fd63a7cd74",
+    "sourceSHA256": "3544c720ff5fea2524abaeaea29c0fa6155aaa45952ef76c9c3935af82b8b99f"
+  },
+  "r2/looks/c1/M11.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.511,
+    "bytes": 184014,
+    "sha256": "407d060aaecc399f025587a8cb8c6a35bea2475fffc98c24b4b8880e4e7bd378",
+    "sourceSHA256": "2ef6639821825a1e0caccac2e00491f47acdae599388f836000c24b14bfd9c9b"
+  },
+  "r2/looks/c1/M13.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.293,
+    "bytes": 132968,
+    "sha256": "abedbf0315d26ad2afe023ed77637d19246f26c8382dada4a53f11f1d9f97de0",
+    "sourceSHA256": "036c07eb4521e601b32d599b959d3c46d077884a0b7bfa5b8e1ff7d97050722c"
+  },
+  "r2/looks/c1/M14.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.301,
+    "bytes": 206144,
+    "sha256": "94699cfbd47c16aa7bd2690a970b6a976370ab827724d16c028463deff1d1edc",
+    "sourceSHA256": "6f69e469f081250660d83b18096c9591d493c7cfafc81cb31dedda220a5eeef6"
+  },
+  "r2/looks/c1/M15.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.188,
+    "bytes": 180384,
+    "sha256": "a55500a6c8aa6bc94a3564b7d15ae9fba45ba6f6f6b690326107b05641563a22",
+    "sourceSHA256": "ad9831bc3887efcad0f8603c09dd19cadb0a71394625e30658aab90728cfcb51"
+  },
+  "r2/looks/c1/M16.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.972,
+    "bytes": 147704,
+    "sha256": "c02a3caa544d74225c35a0b29633c28f5fe75afcd7805585f80f10057b38d34f",
+    "sourceSHA256": "e318d3898277f82818e8fc4fa5af761a876d1891e2b5b338494b8ae60f7ffdae"
+  },
+  "r2/looks/c1/M17.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.173,
+    "bytes": 121426,
+    "sha256": "046426bc51a497bca9839383ca78f9dc9822eec46650ddc7d4c6aaf9a0fcb6a7",
+    "sourceSHA256": "136326cfd10fcc0ef5814ce9f7ebbff9838a27a20a92843496c1516f79abb67a"
+  },
+  "r2/looks/c1/M19.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.04,
+    "bytes": 197670,
+    "sha256": "9ca19e1691780ee11b45679f73ee0618dc5493dae6c8a47ca7fc5f71b2aca1a4",
+    "sourceSHA256": "ff6526e7c56b59dde1a9869d8ef9a7c5eec7bdedd806d0dc1d0d962456238979"
+  },
+  "r2/looks/c1/M20.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.622,
+    "bytes": 174260,
+    "sha256": "2b1c68c377a6dac2978aca07cfc81ccd0c511ad47db117b954f4a28fb4b2d8f8",
+    "sourceSHA256": "042ce03b1317dfc071fc9869aadfca6296329b4845eb41b7e4d1953b195a05dc"
+  },
+  "r2/looks/c1/M21.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.251,
+    "bytes": 174764,
+    "sha256": "2b1eb61fde820d6274c74f4a0a6263575e58a22b7a152c78b4fc965c03c21dea",
+    "sourceSHA256": "2b7cce4bbe72c5479b9f75b45313422f1f9f30aa17bc5f99933e72f0637585fa"
+  },
+  "r2/looks/c1/M22.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.581,
+    "bytes": 324470,
+    "sha256": "c569bd3222e4225c7f0fab9d7bac9e96f77880af0a80c0c22188c4e6babb0d2c",
+    "sourceSHA256": "41b25363d832610263e143fb806b77a4d82cf1cb195cb5f14989c4a4ef660447"
+  },
+  "r2/looks/c2/M01.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.262,
+    "bytes": 155866,
+    "sha256": "da79284816c79282705495b0fd3879cf334c1cc8a216f9d934551c1ec1eacbde",
+    "sourceSHA256": "c0e5a88d8f7fe26757ab5010dbf8dff5d55bc752e6ee0b3888299667242dd983"
+  },
+  "r2/looks/c2/M02.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.656,
+    "bytes": 184766,
+    "sha256": "05094505a26bf81b67bf3c2452b831de50b6cfee5e5d89b7ff61006c53a22e88",
+    "sourceSHA256": "e867361d4b4910863b4a10064c8def2785adb92a2b3cdaa7472e06ebebb30611"
+  },
+  "r2/looks/c2/M03.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.041,
+    "bytes": 153196,
+    "sha256": "e53eddaf2e2185af6d788c874a4a01fe334da0ec5b3733f4051b66a9013b3482",
+    "sourceSHA256": "2d43a55663af2cf4bef97d6a61577cba24168f91336fe83f0ee351930d97ab96"
+  },
+  "r2/looks/c2/M04.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.676,
+    "bytes": 146436,
+    "sha256": "1ff8ac448b1b9f3f0c064bedb23616a25c353c2227db323ac5a070e8722d09b7",
+    "sourceSHA256": "e824053ce7e5e66f44eeed7502192c3114accef2c5e2caa9772cd559bef56b54"
+  },
+  "r2/looks/c2/M05.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.045,
+    "bytes": 151492,
+    "sha256": "3bd4869ad7c6b2e34b95718fdae0b5d1dc24a02ba88ea8556a6c6d41ef60f13c",
+    "sourceSHA256": "4360175072adc33e72a4d6db6f9eb0f5c596fc3174bd45e3452ee77e175cf72b"
+  },
+  "r2/looks/c2/M06.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.277,
+    "bytes": 145420,
+    "sha256": "271a4b2b1d6d73ac9b2f92e9405c47b885bf17bf6ad5df0309df2db3fb28e6c6",
+    "sourceSHA256": "62799f38221433ba0663403231bddeddf5bb04589235787eb4b75ffc3d880a97"
+  },
+  "r2/looks/c2/M07.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.087,
+    "bytes": 135706,
+    "sha256": "4ea4fb0b5ba77937a7adf152daa8f089e6911472a7bd09f97fe1a055f0c22581",
+    "sourceSHA256": "e3fd0fcb8e053386fb684f3b75d6580ab0d0f5d334d818922fbae42349e5c7d5"
+  },
+  "r2/looks/c2/M08.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.885,
+    "bytes": 164262,
+    "sha256": "b987fecf9e7cfef10bc8dbe1956a6b0a4b864ebc3d48c72c6fb53741fb72bee8",
+    "sourceSHA256": "ad78a682f6354f636bbe8d8df4247192ae38526a3577a9f1afaeec652612c37f"
+  },
+  "r2/looks/c2/M09.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.485,
+    "bytes": 140742,
+    "sha256": "6210ec66fab146ac40f7060df3d1a0ef10a564e9cc3366382d35fccc1f9d0bd4",
+    "sourceSHA256": "23a69e7cb12a04f25f88ebec600f5058ec1fd9137ecf0fd2cf2aeeba6bf0447d"
+  },
+  "r2/looks/c2/M10.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.825,
+    "bytes": 156128,
+    "sha256": "cb1ca2f186b64df70945999e35a3660b59ab1e3f518b49d9a409f83064406e30",
+    "sourceSHA256": "147ab058458508bc3f9d80b34288970df5114f6518602eefd7a6b0ff388fc83f"
+  },
+  "r2/looks/c2/M11.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.204,
+    "bytes": 170140,
+    "sha256": "9fa6b142c3ec2d40aedeeb91584b49d2fd98c802e8cc951f44838cdd3f088304",
+    "sourceSHA256": "d691d3c4e5d3e0ab8738ec500915c5b35ee5c14ac1338295a0f71d8378c93925"
+  },
+  "r2/looks/c2/M12.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.316,
+    "bytes": 133388,
+    "sha256": "dce30bd744d633674bf0e6c6af67f7e13c4dd06c0cac4969430b668ba8ab3fe9",
+    "sourceSHA256": "fe19122bc41f5ad7eef81862ef7100dcdbfdcc21227d2022fc42be300195fe0d"
+  },
+  "r2/looks/c2/M14.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.134,
+    "bytes": 141240,
+    "sha256": "ada76949a8365d1ecd8ff25ab8beb82d0d75c359a90030352f1ad042578f35a9",
+    "sourceSHA256": "9601243f84f74457aadb4d503be9c1626bab93dba00878da71bb25222c45e80a"
+  },
+  "r2/looks/c2/M15.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.382,
+    "bytes": 144892,
+    "sha256": "0a2857d45c52d0167c90d1c1a40d6c0a4775e3169a2c14aa2d4e5410943ac375",
+    "sourceSHA256": "834dfcfe116f607cdb9b37592ebcb8a429128f894188078e5d3b32f209b469e0"
+  },
+  "r2/looks/c2/M16.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.447,
+    "bytes": 156088,
+    "sha256": "9cce3862b991db4e6a34954707fb41f7e3f591898c0dba8eecad33dc2fb4875c",
+    "sourceSHA256": "445f672a841bb5aaa9232a5c0cb83ab85bf8c8e26ddb5f9387100a23a8d8da24"
+  },
+  "r2/looks/c2/M17.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.579,
+    "bytes": 211862,
+    "sha256": "e1e6d7b90c70ea25e8f69eeab34ba8012278d6718511c03cba0b4bcb00c74a97",
+    "sourceSHA256": "7e26eccb8c509310ac74a3a99c81bf8f5cad7a4a7dbfdcd75375c36f5f002079"
+  },
+  "r2/looks/c2/M19.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 42.661,
+    "bytes": 203184,
+    "sha256": "fce2fc080acd0cd1fbe7c4ba40431396b563a63a5226b8888299fbfe6eaa4aa2",
+    "sourceSHA256": "2bce4909d5c8f599973090ced10e3e292c2ecad8af22b4f95ada394e480cd659"
+  },
+  "r2/looks/c2/M20.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.785,
+    "bytes": 183580,
+    "sha256": "fbfdab29f2a281e31aa3cfb81f7ea08ab2c5cf99f8bfe4cb76e6d7a2467f14be",
+    "sourceSHA256": "069049661d975e157fd9d82b59c2dd65b94256ac59943d1ef8395e64d08959c2"
+  },
+  "r2/looks/c2/M21.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.46,
+    "bytes": 158106,
+    "sha256": "2164e920b4e5e6438962893b70debb0c314078d45a87b2bb2893d154bd2c527e",
+    "sourceSHA256": "687b70df38e72ce8a7c0150fed48b12990b0426a0303dd398c66ca3c1fdfffd2"
+  },
+  "r2/looks/c2/M22.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.751,
+    "bytes": 186342,
+    "sha256": "302c5fcd255817c7749b950c9e6512d493a17eff7979149ba99f4e3b72fadeae",
+    "sourceSHA256": "b657f432c4de05eeb279d13d52588fc2b17d235a30aea8c7dc6e56fd82f10ffd"
+  },
+  "r2/looks/c3/M01.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.182,
+    "bytes": 181518,
+    "sha256": "900cdcd37adc7da49da60b976666a1e6171f01a93e708644e2850ee4b2925459",
+    "sourceSHA256": "948d443c2168915771b85112abf53bbb39a6f4f2e63a126b53023f8859ac955e"
+  },
+  "r2/looks/c3/M03.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.717,
+    "bytes": 130348,
+    "sha256": "2dd88fbf2ac7bd38ab7e43064e02165be65509d2f4cad60c501747a38168ea89",
+    "sourceSHA256": "8ecb5c4d5e620d5b1a348cb5ab6260595783108913ca3fc6431c5962c944ea97"
+  },
+  "r2/looks/c3/M04.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.594,
+    "bytes": 168466,
+    "sha256": "1b385a8682a4eb0e39ac55c473a47be2ebac96667ae6a7ba7376bb2ca64e211b",
+    "sourceSHA256": "dfcb874f107a7304c60f4a7e99150b2f2b6da0c40f84a1488ac4684b6ece8e79"
+  },
+  "r2/looks/c3/M05.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.679,
+    "bytes": 147604,
+    "sha256": "d15af84e0c88135d597f8c5c3a9eedc5ff71a81ff1cbdeeb314ac0c4dd2facf1",
+    "sourceSHA256": "026e2b81719b19e520e481b6a0a3e997d46f3923cff0febc930a905610e96279"
+  },
+  "r2/looks/c3/M06.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.754,
+    "bytes": 191136,
+    "sha256": "e24c55a5e68cf4f06ac82f57564772122aa97cb59af6f2d96179d3f4f6a9c73f",
+    "sourceSHA256": "1c0c64662a5522eddfbe279904cbe2fa99a571e4a02f1d3428ddad86ea175c74"
+  },
+  "r2/looks/c3/M07.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.444,
+    "bytes": 130398,
+    "sha256": "a1994ea5e449eb5412834761e65f9d10ff20b91c6b3d816bc562fdf0412f9a92",
+    "sourceSHA256": "426132195be8c1d80ca968fbb1c966b5be7966e9cef186de548bae241599bbe8"
+  },
+  "r2/looks/c3/M08.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.491,
+    "bytes": 159086,
+    "sha256": "edfc171848d85366f579ad543d6a83cfe90a10a46418417e8a71365117cadb15",
+    "sourceSHA256": "59ee09b61b39fbf9f12bb15e086dfc094f9a3d3be5f6ecf6070443b1e7ec41f9"
+  },
+  "r2/looks/c3/M09.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.067,
+    "bytes": 169212,
+    "sha256": "c51e9d9dab561183e9cc754db38e660eb8be6ffc82f27722cc88165a1337861e",
+    "sourceSHA256": "e6e43c16e1ab6213b974c68fd72f86d15a3fa6f1ee8a7398832838c11368ae3f"
+  },
+  "r2/looks/c3/M10.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.064,
+    "bytes": 164022,
+    "sha256": "8ad296cf4e1b785cb73c240223258844a44a334bb607479db45f278fc7c08236",
+    "sourceSHA256": "ba91d72a9fd6d6680005f9004552c9f45212ce8aea85bdaa8f539db95a17ee6e"
+  },
+  "r2/looks/c3/M11.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.321,
+    "bytes": 135776,
+    "sha256": "578d810243ae99db1f2b623d4618fa0e8fc4815ed42f940f7332402c5393d8a5",
+    "sourceSHA256": "59a092c9e315e3d7f1653b7d774ba444c0ceda5d17f4f26975fba7f3eb36700a"
+  },
+  "r2/looks/c3/M12.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.178,
+    "bytes": 173606,
+    "sha256": "2272cf54c90a94e2847ffaf0efac8fb8e06cd7bc93f67c82dc9635a28e1bc47b",
+    "sourceSHA256": "5d39a79711860dd2579d6f7bd2cca4517d4d27b49b020bcd506f57e986406892"
+  },
+  "r2/looks/c4/M02.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.082,
+    "bytes": 98058,
+    "sha256": "18d6b1c45648a0a0127027e50f6e0ee383ba9cab6c0c88f35ea2cffb44089b78",
+    "sourceSHA256": "120a2db361834346a6b1126221b33a049c41aa461392c7af46319e82f7faee72"
+  },
+  "r2/looks/c4/M03.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.341,
+    "bytes": 113194,
+    "sha256": "28716caf8f52cb73748b71aa328a0f0aa07a935f782500be5f86cc9337e83785",
+    "sourceSHA256": "926e271d034505284cc941a598e1919a62f869da8475c57c864994e57aa01477"
+  },
+  "r2/looks/c4/M04.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.299,
+    "bytes": 126120,
+    "sha256": "1a075ff1cd49b05789fa8c8052faeaa5461185179e1a55535e757e43821274df",
+    "sourceSHA256": "373397df0d395003b1187caf44d8bae1616609038826d266e72a2bfe25fcd7e1"
+  },
+  "r2/looks/c4/M05.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.453,
+    "bytes": 98214,
+    "sha256": "cb95306efda5eb6d12d79c8e57926cb47caefdefacfcddd1de9606971d538bad",
+    "sourceSHA256": "76126e9be3e4da27cb899c2d8db2ebbd02515b48411b558068ffba44391fbc29"
+  },
+  "r2/looks/c4/M06.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 46.264,
+    "bytes": 95470,
+    "sha256": "16712e9cee8739072c839480a2b80ddb19bc68b369edc86493431dea287bd76e",
+    "sourceSHA256": "c9c1e17eb601e8f2695d952fa77cfabd77802304b9279dca018fe45089f26eaf"
+  },
+  "r2/looks/c4/M07.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.68,
+    "bytes": 107110,
+    "sha256": "94377b1d66444f78d597e194ef39ef46d8b108625c6cfb19d90770a50570c36a",
+    "sourceSHA256": "53726e04698d76e6f294ecd3461c87556568f79ed934e2b37dae74458357b321"
+  },
+  "r2/looks/c4/M08.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.651,
+    "bytes": 110178,
+    "sha256": "ede1f7b623b9cf8bb7ecfa595bf84fa159c0b0331a6ef80931df2582644bfd87",
+    "sourceSHA256": "2601b1b9664df6345d6b90b3973c39c23321b9acadc1c398ef623f9918e46abc"
+  },
+  "r2/looks/c4/M08b.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.065,
+    "bytes": 112438,
+    "sha256": "b5e0ec23e5ce0b9c94edb265fcc7d557bdc0971f9f64e01f99fc1d97d5420262",
+    "sourceSHA256": "39adb13c57e1bfd9b35d81bf710a9af5be84819dc4758f09f8d1307fbe9f1e60"
+  },
+  "r2/looks/c4/M09.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.941,
+    "bytes": 165268,
+    "sha256": "dab75a20ae9d823216bef9ff6674e4d1a75c87a5dc456013684a9c176ccd113f",
+    "sourceSHA256": "a32c14e7bd9ad8687603de81383756e1118f70bdef78ba8e71c40b14ea0c3c09"
+  },
+  "r2/looks/c4/M10.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.758,
+    "bytes": 157842,
+    "sha256": "0c65a086300428ba18ae2a79f89f01797866dc318940059a84b56bc6d3e9f890",
+    "sourceSHA256": "4af77bc58270d6d33d02e6759dbfc4e1c17300e34f9a1a6c5a8e0c7c87413df6"
+  },
+  "r2/looks/c4/M11.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.532,
+    "bytes": 108310,
+    "sha256": "af121eafdff448b30fcb4468572e79a48573b84e78c8d77c238c8b6070c5c625",
+    "sourceSHA256": "5c6003aedec75d833ec3e39d1a7872ef37c9be9c7ae13ed7c1a1048c1cd8df1a"
+  },
+  "r2/looks/c4/M12.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.649,
+    "bytes": 117550,
+    "sha256": "3c99db7011457007f1388dfdebcdf4c3e19a52817da184154f4da6785209c0c7",
+    "sourceSHA256": "d8938049ca326845905a7f1573c4e2e54ce29df28411f33f2da0bca943d784c0"
+  },
+  "r2/looks/c4/M13.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.79,
+    "bytes": 161496,
+    "sha256": "8e068a706ef0ec0c1aef81b4c4220e60b33f756f226bca0ca098ed976040dffa",
+    "sourceSHA256": "bb782ee669da215cf03c4eaccf23688bfe91965f16e93f03ca235bb1dade65a3"
+  },
+  "r2/looks/c4/M14.webp": {
+    "width": 1024,
+    "height": 1536,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.394,
+    "bytes": 204618,
+    "sha256": "7f0aeae1a54828c2b047719d99fc157b65a6a0efd5ecd761677d8754814d125a",
+    "sourceSHA256": "f829a8a319dc6ba1874dffcbb1cb4a0ca6e584fb39d82bc059d83c893c600284"
+  },
+  "r2/faces/c1/neutral.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.376,
+    "bytes": 40470,
+    "sha256": "acef8354aac3ddd24629723e8f8d67e68e7936850239d8bbda7f007dae29805c",
+    "sourceSHA256": "86fb63ea0b88f9258fef541b3db2db3ebd43068b250a343b0232b2dd974ff6f2"
+  },
+  "r2/faces/c1/smile.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.321,
+    "bytes": 40280,
+    "sha256": "b4b0983c3ec17c7e4ddc5aafe666c9f537fcd4429e7821ccc623a57ed11d8992",
+    "sourceSHA256": "6360166784c5449f4be55d7cfa092a6367dc730658504c39be82af98f884d000"
+  },
+  "r2/faces/c1/laugh.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.246,
+    "bytes": 41760,
+    "sha256": "191cf1032e94026c6db65a2f060b263b69a5062395e90961a029357d7c9fccaa",
+    "sourceSHA256": "f5c14e4d7f80d8b7dafb8ba46caf9ba6294c0f88f6eb710bfbe5d398bc62e17a"
+  },
+  "r2/faces/c1/proud.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.537,
+    "bytes": 39250,
+    "sha256": "b293b8708a80457e0aaba6de8cdf92afd7d22789e67c4100009e6b358a6b18f0",
+    "sourceSHA256": "4f1587572fcfc3e64d23d2372b32bf77ee62d7b73b71b7e2d525726211ead0dd"
+  },
+  "r2/faces/c1/smirk.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.259,
+    "bytes": 41844,
+    "sha256": "968e9556d6347dd02c3ff3827d3783302ded8710afb87f431163eb227a609246",
+    "sourceSHA256": "c1df10fc022386bce4b991f095a008ceab5ec035f3f27f440ff0159d01d723f6"
+  },
+  "r2/faces/c1/embarrassed.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.14,
+    "bytes": 41652,
+    "sha256": "f9f322039bfde9b60fa010ad032ca115f909cb1b4626b83ffbe360881fc523b8",
+    "sourceSHA256": "fdd6ad8d56d09868aee6252d8b69d6c56d207cca44811d08f684648f5b2059f1"
+  },
+  "r2/faces/c1/focus.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.227,
+    "bytes": 39892,
+    "sha256": "417e3b9814c61676ecd365126e3433b985999696bea659e955c37520a69d6aab",
+    "sourceSHA256": "6a9e36b38e415cb367ca684bc771b9e9e0ee6786cccf508b4fe24b9fb18a6925"
+  },
+  "r2/faces/c1/confused.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.346,
+    "bytes": 39560,
+    "sha256": "35d1619230ee0998a84251df6e92ff80b43bb87fab2ac6824b50463fe3d03b7a",
+    "sourceSHA256": "166fc81b985615b0282ed9a2fea7822c0369b850c863e1feefb16462b9bab936"
+  },
+  "r2/faces/c1/surprise.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.25,
+    "bytes": 39378,
+    "sha256": "915bea1f00969b0c1c12c1be7c10c2c09ee191016304fed0b15f49dc515fb473",
+    "sourceSHA256": "82798ca12f4b35ff8208866105098d2e88edd0425514e0ef186987fe1be35439"
+  },
+  "r2/faces/c1/displeasure.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.959,
+    "bytes": 48478,
+    "sha256": "9a165fb9c0cb9fb6c307dfc34ad3db067bba74e6de0eb9150354a901ec5b1a15",
+    "sourceSHA256": "fe92b00d9114e99095c074eafbe57bc5d806a803b521d05b9e4ae76c16a9e62e"
+  },
+  "r2/faces/c1/anger.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.819,
+    "bytes": 50906,
+    "sha256": "ec1a7838d5e12827edcefc6bf721f2ac1f79cec4caa17f7fd0d2fa1212820799",
+    "sourceSHA256": "4086428998703c489d7be59d8d00d4ff245d42801a99832589af571e49e84fd7"
+  },
+  "r2/faces/c1/sad.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.939,
+    "bytes": 49060,
+    "sha256": "9904ed2aff6772dfce4c730f309d6412c9b8eb903de0fe471552a0c92ff14154",
+    "sourceSHA256": "a11fc06604789e438fe40817c0bd89fb8d3cee2103154c4654c13b658c0d1228"
+  },
+  "r2/faces/c1/holding_tears.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.065,
+    "bytes": 48720,
+    "sha256": "373dd90ab77e8c7f18f8c39f8cca239e3a581f5b705c3480c467718f459c6bf6",
+    "sourceSHA256": "6a6800c8787b393ac3afdfd5c26e76110988ad414a4d2581764c839a47a6d152"
+  },
+  "r2/faces/c1/cry.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.869,
+    "bytes": 51192,
+    "sha256": "02eb982827e195bc1393be1c6a9778813bc42c5f456b2a6683d2837e99460b09",
+    "sourceSHA256": "61d402b1ffc05f6063eeefb780defb43d3ff83ce5a3899413720ff84b94672c2"
+  },
+  "r2/faces/c1/closed_eyes.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.055,
+    "bytes": 48772,
+    "sha256": "6f7102b1b6b60ba84d1e4be01f78b330f862deca8beba98f53d211382536bec8",
+    "sourceSHA256": "7bf33e09b84bdc2617c39cff26cda309e2d16b2b675af08ba00e548cc03c89e0"
+  },
+  "r2/faces/c1/tired.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.019,
+    "bytes": 48932,
+    "sha256": "af0662a1c4e738782b80f0bb55f5d79c7c96a16cf384fee08ff3053a612eb93d",
+    "sourceSHA256": "9a87ddd76c9b7678e1dedc0ac75d8f89a590723118f08f2f7d076246bb2ec010"
+  },
+  "r2/faces/c1/fear.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.839,
+    "bytes": 50742,
+    "sha256": "78bebf553241883952c9073c3af5db48fff81ef53ae9d48171dbbd28a56e969c",
+    "sourceSHA256": "1dc3362fb6285d01523ba02a67910dc41d5df265481ca3778d5570781b1e2ca1"
+  },
+  "r2/faces/c1/disgust.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.948,
+    "bytes": 49784,
+    "sha256": "cc572c1603ad60c268a8238c74dd4b4f43c8729229d65793ffaa9c9226178c66",
+    "sourceSHA256": "dce30ee8c93ddbcd991bc7bccff6b8ad1ae718e217900a4cb309868cc003d820"
+  },
+  "r2/reserved/c1/dazed_a.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.463,
+    "bytes": 37652,
+    "sha256": "8859668b5cd768d2ac03c82d6e795e2db1fd29cc63d929d51d37cdaaed62756c",
+    "sourceSHA256": "47ce2402b1d8bed870997536c30d0a5eaaf15c04c37baf0158eb6107b83c6996"
+  },
+  "r2/reserved/c1/dazed_b.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.528,
+    "bytes": 36970,
+    "sha256": "a3eee64b4ad9fd8e777bd274bd8c775b38facd04277bdcbf7eafae3a69cdd0ed",
+    "sourceSHA256": "d7fb1967a188ce018f1658b708d499d109e57a7cd2bbf0295a2b5529cebaab41"
+  },
+  "r2/reserved/c1/dazed_c.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.643,
+    "bytes": 35730,
+    "sha256": "170fe7eaf2aa7c0f1549bcbd817ed39609a6b0fbdd6f0a19cf6b3036bbc08c00",
+    "sourceSHA256": "c0a5ed26fa8ebdde2828abe52c3176fd18360c8f101c4317af88f6e55da68e15"
+  },
+  "r2/faces/c1/pout.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.681,
+    "bytes": 52136,
+    "sha256": "ff95787ca4079732b8f9f06f5c2442423c9dc130b77768e722ac1d94d8ed24d1",
+    "sourceSHA256": "dc9582a81e610769717e439c62b451f5f69843e30400bbfb345afe2ac4a21816"
+  },
+  "r2/faces/c1/starry_eyes.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.849,
+    "bytes": 51294,
+    "sha256": "ce5509ae51ce2019d1ecf23112a37d0a7c906d044ea20b0ee406e70df0906737",
+    "sourceSHA256": "cf3b6e62f1bdd7a0028bfe015276a570dc419c9fa6cbba73fe312df80abd5cd9"
+  },
+  "r2/faces/c1/teasing.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.764,
+    "bytes": 51196,
+    "sha256": "5f50030abeb4bab202e2229f2727a383139be61397fda1ea32fb5fd37fea45a3",
+    "sourceSHA256": "4a72131b078d6310f509958d0aaf84f69d3abef24310330548c8303a3983cfe6"
+  },
+  "r2/faces/c1/experiment_failed.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.757,
+    "bytes": 53074,
+    "sha256": "6185b0e10d158ecb8a6c33729fbcafb4d5afd3275ae875b4085d4027f28d9dbc",
+    "sourceSHA256": "715345f663711082c43f9c4ef409aad7a18d41faf83896221444049aeb61543d"
+  },
+  "r2/faces/c1/pleading.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.826,
+    "bytes": 51670,
+    "sha256": "0dc95f9a8f8fd4b50934d6015b99d7b11aa7e18ed2b47aae5d4c906e15a445e9",
+    "sourceSHA256": "4dc1de5fe201cf5d100168a29b2ba476d90bf3fa9ca8ba3b40b6f8e4fc15988e"
+  },
+  "r2/faces/c2/neutral.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.924,
+    "bytes": 44526,
+    "sha256": "58ebfc4fe7617fc15ababfc58ae16b745b5b5f5484fc4ba39f8bc944568af7d4",
+    "sourceSHA256": "8dadfbf06847f5d740c94467ea5cb81dcc43dcd00d3af20d04e6dd7e5f515731"
+  },
+  "r2/faces/c2/smile.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.771,
+    "bytes": 46040,
+    "sha256": "7bf5eb16ea7060e0d50924c84d245e4c11582db527bd1d848f65dd7836c79fe3",
+    "sourceSHA256": "57ca97d9440282eac098889b457cb31b899fce8b6e1f7f392289be2af56c0415"
+  },
+  "r2/faces/c2/laugh.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.714,
+    "bytes": 45302,
+    "sha256": "6a203b29565d067d807b48354c65da00c573464c32e08a4acf886889179b7fae",
+    "sourceSHA256": "d9e73188dcf94e288c99463404ead7207f3c96f10879079819810448f2449baa"
+  },
+  "r2/faces/c2/proud.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.856,
+    "bytes": 44840,
+    "sha256": "ca980cd838e0660169cdf99f928e46a21314b20a70c001bef6be094b1dfb7fae",
+    "sourceSHA256": "75b5661661581204ea747e7b186325b92ea10ad2e1ac637a91b1ee5e09b85af2"
+  },
+  "r2/faces/c2/smirk.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.627,
+    "bytes": 48466,
+    "sha256": "6d2f623c87389e29d8c6f08c31b4041f62610f0cf3aef83a9e05a4006f2a4363",
+    "sourceSHA256": "ec9ec52c3f4d9b92b0232b4515b9dbefe2a7cca552ae87e1eba2b2136e6431ae"
+  },
+  "r2/faces/c2/embarrassed.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.782,
+    "bytes": 47034,
+    "sha256": "c4a88417f23beddd98f9dacbdd485b82e4ec75ae5d460eff605be5d8c111daf5",
+    "sourceSHA256": "0ef998138273ea1fd9d321f7b50bdccbdf28f067230175e67317f8b73b0dbb59"
+  },
+  "r2/faces/c2/focus.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.794,
+    "bytes": 46440,
+    "sha256": "edba3fe11e38d9cfba58af54e428b2e13540420a107647867c559bc297fda673",
+    "sourceSHA256": "6cfbd42aeeca4f204955b5e1ef07a64264a822fa8d6202853f37c89cf88b997f"
+  },
+  "r2/faces/c2/confused.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.596,
+    "bytes": 46602,
+    "sha256": "a69f74c99292d13f693905d997ca4855d16495ef8c590528ddf589ab369db591",
+    "sourceSHA256": "656398cd0c19f55cec474b5d68fd5119ed468477e8d2c8b5a4cc2136f9f3bc22"
+  },
+  "r2/faces/c2/surprise.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.695,
+    "bytes": 46410,
+    "sha256": "c9caca7d0f6837c8f63262dce6bdf271078507d8cfdef3ab27e3e5e7456ed667",
+    "sourceSHA256": "fe35dfdf89378f787191e04fe4da0ed43635e79dcb7343e55c562b6b0cf118ab"
+  },
+  "r2/faces/c2/displeasure.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.965,
+    "bytes": 44902,
+    "sha256": "a239f9f07456c104e8687cae1f494477375f57800e1a142c6a3051449c8d2cdb",
+    "sourceSHA256": "3816491b46fe9a4457b2120d160ab829d95b6bb6683cc6a64a7deceb4df653b5"
+  },
+  "r2/faces/c2/anger.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.771,
+    "bytes": 46734,
+    "sha256": "a656783006a5ba0f19bc6cc730a391f8e34a5d2e47f0ab6ffa3ae75ab03a4fdb",
+    "sourceSHA256": "90a6cda13b9f0c9af03f8114b28ec66f35ebe63a8af506cd83a3c0bf1c68c572"
+  },
+  "r2/faces/c2/sad.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.782,
+    "bytes": 44376,
+    "sha256": "344dd3948ee5574d832ab1d6205dd6bf60fb035c7a4cde7651a2294ba8e63999",
+    "sourceSHA256": "14002c62ba7d43649f99166dd2926f2200ab8b28229afe7d0cb8fe1915a2feb7"
+  },
+  "r2/faces/c2/holding_tears.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.711,
+    "bytes": 45462,
+    "sha256": "76f8ebc23347531e563d9dd51f9049630ee4825e2cdbe42894d242ee6e14c822",
+    "sourceSHA256": "fc3427b037ffcd9d8d211f4f049af1c09ab23d73ce67d325006329857872f796"
+  },
+  "r2/faces/c2/cry.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.679,
+    "bytes": 48542,
+    "sha256": "a55b27c2436ddff6db153c824716a9c24d00f6d215b8bdbf84aaccd21faa65ac",
+    "sourceSHA256": "8e848c527c5aaf634853fb3cbf0a3c9a15c5bdc0acc10e61c91bd4740b70e8a8"
+  },
+  "r2/faces/c2/closed_eyes.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.834,
+    "bytes": 46096,
+    "sha256": "1dc460aea7cd33fcb191b37dfe0a9bfedb0d3d34749db39ca5862cc1ea7f4a88",
+    "sourceSHA256": "fca7c664dc3f66097acf7306b5833853c22ce446ae5ab55fba9376c6e3d0f5c4"
+  },
+  "r2/faces/c2/tired.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.896,
+    "bytes": 45754,
+    "sha256": "6c1617a8e0d787e0f7a760bfa6cbd99222fe9da5167179b34b7728fe6f814ab2",
+    "sourceSHA256": "842ebefc50f162561cfc20171c4dd701c591bf6ce771e88e983a80d0e13ace10"
+  },
+  "r2/faces/c2/fear.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.518,
+    "bytes": 47244,
+    "sha256": "b2af75c916b0fb2f63060b09d2db71764b7f2c54945f7eae6cd63f471781ed96",
+    "sourceSHA256": "8dc26aec364f9288a847f2a80cacf63876a7317312534883f767b8629b8960e5"
+  },
+  "r2/faces/c2/disgust.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.69,
+    "bytes": 45014,
+    "sha256": "a0c692e99483c176bb238171eac790f627c81f6cb5c95d944b466d99cf0b79cb",
+    "sourceSHA256": "a907702af9b5580da7ad88199f379e9e48de6829465be56785608897672a9618"
+  },
+  "r2/reserved/c2/dazed_a.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.572,
+    "bytes": 36434,
+    "sha256": "a8fa4a69082d6bbe0ba1d983b04fd85ee2d50398d6d46cf92b8642af02341915",
+    "sourceSHA256": "1b4b739959c22f536547175e91acf0941243e85932c845d40872125a5a2a4ba5"
+  },
+  "r2/reserved/c2/dazed_b.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.571,
+    "bytes": 34844,
+    "sha256": "be34c210e89d1273d165e4109a6c0ddb37ffbeb0002c3d01e67d40bf4b9001b8",
+    "sourceSHA256": "bc9bebcc68586637e07cfb2a642516400c9a872f97a4a1b056e26938a9a8e1b2"
+  },
+  "r2/reserved/c2/dazed_c.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.696,
+    "bytes": 33946,
+    "sha256": "fddd8cca2a2cde4edac66f6aa816670cafbc80f98cd2420f841724945302e279",
+    "sourceSHA256": "6387c9e69782927e413fc8f522f91d04411cde73b94d37d445016bb64d51ee5a"
+  },
+  "r2/faces/c2/listen.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.867,
+    "bytes": 43102,
+    "sha256": "ffa231acf7625d3b9ac8d3ce97eec2cde51fcaa097975510530c00aec2f428c8",
+    "sourceSHA256": "52e5056e8b8323cd6432ca1a38cdcd571a6d8e98ea773f644da230a0c434a54f"
+  },
+  "r2/faces/c2/wink.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.869,
+    "bytes": 43802,
+    "sha256": "3bef8dbd2e62d928d66cd8d35a0e92fa9398a55c84bb3100ec951b1c3e52f152",
+    "sourceSHA256": "4fca6477246da82ba0bb8bd4aa29b7dd662a593f2b87d64c8771b160813648fc"
+  },
+  "r2/faces/c2/flustered.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.82,
+    "bytes": 45058,
+    "sha256": "3f63eb905bc6819087322260d3fdbef908d50b532d298e3ee9aaeb5f68154074",
+    "sourceSHA256": "74e02a7d6aedd3d086ef63b9c2ebfc19398a6b0cece37cd1c3c48dae47c9b761"
+  },
+  "r2/faces/c2/cold.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.834,
+    "bytes": 44192,
+    "sha256": "12c7e76df3c1f9c697c49ff1584281cd1d55ba411f640afdfe8c79d4a34ce271",
+    "sourceSHA256": "4998c5e7a8459af493a39e5ddac1ef85394c53f94e4d0f91d31f8a1a69361890"
+  },
+  "r2/faces/c2/burnt_tongue.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.856,
+    "bytes": 43428,
+    "sha256": "21ff27ac193b7f866097a39ff72be5f6f747ddb4cc9e27ca088ca780832c60b0",
+    "sourceSHA256": "737056fd6ac139d94876e198ffd49ba855f495a27439a119fe503ee928de5200"
+  },
+  "r2/faces/c2/relieved.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.845,
+    "bytes": 42814,
+    "sha256": "a4a28a40a7236a8ebc98505c2f556fb7c1d45684c22c26a45e743518cdad48e7",
+    "sourceSHA256": "8fa2aecf80365505797f7e172f9673761bf75e050cab8aaf84d24ecb74f1df72"
+  },
+  "r2/faces/c3/neutral.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.328,
+    "bytes": 43036,
+    "sha256": "4c1eda9603c74b5e4ff2f6696aa2aa3d0d09c7dc2e074dea3b1f5f732e3cbebc",
+    "sourceSHA256": "328cb2ca3a949874d42608c2b6800816da8dee17e59da50dc7b7e66b75c2dd2c"
+  },
+  "r2/faces/c3/smile.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.249,
+    "bytes": 42890,
+    "sha256": "89d00f7d8df24081335d3a6724de5030747b1dc1ccbe3eabe1a4089eb6d3cf0f",
+    "sourceSHA256": "ad56d0a05b547fdd2a0683a16697fc66cb7c6cd10079b7135c560d8086d78ac6"
+  },
+  "r2/faces/c3/laugh.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.281,
+    "bytes": 42500,
+    "sha256": "a2e44e670a7f3c7dc8dc63614979542d9d0191c9e9669b6b45cfb93fed868845",
+    "sourceSHA256": "490b3e8ad47dbd04e3216452c9cad4b83382cd39bd05708eae4f0d6406105fbd"
+  },
+  "r2/faces/c3/proud.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.302,
+    "bytes": 41442,
+    "sha256": "20918eaa09fb75edde4ce2f8275f8a61a2787f39b13940e7f5fc19309654b1ac",
+    "sourceSHA256": "73d615436cf788f6194b604c2ff34ff924a2bfb562f2e5e90467254dbb32a0df"
+  },
+  "r2/faces/c3/smirk.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.12,
+    "bytes": 42848,
+    "sha256": "c91f0f1b562f0ebc0df200db21e00717109d34c88bf24d2e034eb87ac6376e5b",
+    "sourceSHA256": "e4310d29da755eb0b326d6200ff1a6d386e8229cd4a58bf3d331b8c201e83478"
+  },
+  "r2/faces/c3/embarrassed.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.088,
+    "bytes": 42806,
+    "sha256": "239edbb4ce1c2124c3f175709569a52c47fdcac610b27b67908de5e155cebede",
+    "sourceSHA256": "dbf40c826c9b723b552d9931ef1dcb0463fe4a7445fe03d7a4feff1366ade341"
+  },
+  "r2/faces/c3/focus.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.242,
+    "bytes": 42670,
+    "sha256": "647650e65ccf8fd0181b5a4419ce7e935e172306ad2534c05cd2b9140815baf2",
+    "sourceSHA256": "3429fc7741ea773dbb0777ada1c86b7003cdab8c928160f8abd992c0c1e43060"
+  },
+  "r2/faces/c3/confused.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.36,
+    "bytes": 41518,
+    "sha256": "2d9ade929c49ba712ae042b35b72ee219a6d5238bc6c47b40851934145822800",
+    "sourceSHA256": "41a40695675a1584ac9079acaacf0ee4f0e9a7cd816ad29c791c0b102f0c9dd7"
+  },
+  "r2/faces/c3/surprise.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.227,
+    "bytes": 42340,
+    "sha256": "86f74f6129de53feab3766babba6b0fe0b7424f3ad2ec9b8d4c2a0c1f307414d",
+    "sourceSHA256": "b06b483633301e66402784a99e8d6774347b826fcf4a2dd4965b454cb267ffed"
+  },
+  "r2/faces/c3/displeasure.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.196,
+    "bytes": 41412,
+    "sha256": "b8f52a1603fd99a292db8fd34340cd245ae1569bf521e6d637fb4b038b397b65",
+    "sourceSHA256": "941660906e87c7798df9e51f1e1654d79f40b548f2bff79cf9abacaa3ac49d85"
+  },
+  "r2/faces/c3/anger.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.17,
+    "bytes": 44398,
+    "sha256": "1614a237b7767ac878429881144729e2170a00313c4d6236c7cae595b6dba0d2",
+    "sourceSHA256": "cfee3b9b964c8605fc588af45773cf01e9c91f940975a1cb0471aa234b5ee086"
+  },
+  "r2/faces/c3/sad.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.172,
+    "bytes": 41822,
+    "sha256": "590b4f705b14cf7823a5e7fb95388dadc223e0d555a3390ac09bccb6b6345e33",
+    "sourceSHA256": "fe5929513f82dfa5ae7ec31681e0adc7fa4e1cae88681a374e155ff7bde1162c"
+  },
+  "r2/faces/c3/holding_tears.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.189,
+    "bytes": 41324,
+    "sha256": "ee68a7b5668fa10f45788ead45c277fd658ef5e4b3fad70dee552d4fd1f72080",
+    "sourceSHA256": "21d7602abf9ba8f09c11edd3ff111046dcff965ce02ca808e5e30d14b4c1356b"
+  },
+  "r2/faces/c3/cry.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.135,
+    "bytes": 42300,
+    "sha256": "081e4b84851beffeeeaaa6e6caa5edbd105f4b5914fa62399ce2cfac95970bc7",
+    "sourceSHA256": "9094861a842687299941f22df3987899c9808798bb299d4c75610c0ddbf865b8"
+  },
+  "r2/faces/c3/closed_eyes.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.11,
+    "bytes": 41790,
+    "sha256": "a0978531a828f24b434727d2e2e262d4c153ad7e7794cd037ff985810ff655b9",
+    "sourceSHA256": "ffb7755f7525b5cc4db05861afc116f414685c4cc55f5bdb90c773fe0dc5c625"
+  },
+  "r2/faces/c3/tired.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.246,
+    "bytes": 41122,
+    "sha256": "6173e61b3fdce88a67ce075579f3d5f22528287882d687143c9a69079370e04d",
+    "sourceSHA256": "546ffc9b4e4fa41e27cc0b6ece05f3fdf0aeee5171814050474dd837df0e5296"
+  },
+  "r2/faces/c3/fear.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.403,
+    "bytes": 39726,
+    "sha256": "202ed8eaad43d970b845faf171ea15f2f332d688fd5122462d896b488c7141a8",
+    "sourceSHA256": "ee59e4a396b54c8047f1bba83295f21778ca6a1f2dcbdbb0d7b51aa7d1a95354"
+  },
+  "r2/faces/c3/disgust.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.176,
+    "bytes": 40936,
+    "sha256": "9b5f89eb90d4c16bb289a89cf48cac9b88710154a6ec68bdf4eb0283d2933140",
+    "sourceSHA256": "8474732e9de2571b610ff0677a708abc08c302f9cb6248de419ab9c048c3df52"
+  },
+  "r2/reserved/c3/dazed_a.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.684,
+    "bytes": 35574,
+    "sha256": "cad4785a0d75f58fbd64769c6a609d8a3366eda670215fbc0736e3fcd6ed10ed",
+    "sourceSHA256": "4d1ce87d8dfd3c4b1395d3919d80e79f627affe3d82eba769f74e3f1299cc833"
+  },
+  "r2/reserved/c3/dazed_b.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.723,
+    "bytes": 34718,
+    "sha256": "84107389127a0ecf395057b45823b3e960f4a9f4986d2c0640cd9c5076311ab2",
+    "sourceSHA256": "9e98223d367ec5d29425862433a7bd376e53f94f07eb071cbfde6a868eb63e92"
+  },
+  "r2/reserved/c3/dazed_c.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.703,
+    "bytes": 32966,
+    "sha256": "d97a2080b41b44811de0ac834b91905ea1bac846efb4bd31835642201763d705",
+    "sourceSHA256": "30b936d2d94e6557ea7eec438102047b8dc505c779aa905b5f7dd913f736dabf"
+  },
+  "r2/faces/c3/reassure.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.949,
+    "bytes": 47324,
+    "sha256": "5176e3fcdf90364c0d3917ea55d87fd85deb91bfe453c7f5d9efb077f69e3150",
+    "sourceSHA256": "fb76d99e02bdd4615dedfde6f97cf636c0c7b7251886df54136193e88c3e4a58"
+  },
+  "r2/faces/c3/quiet_warning.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.908,
+    "bytes": 48386,
+    "sha256": "a0fae518449473a5f2ebb9ac0f7c13392e8396c40b68520da0997f5b6a1d8664",
+    "sourceSHA256": "09d29acbb7077e6b774008060531e094cfdf3f8a1eee105c6500e2d48e85aae4"
+  },
+  "r2/faces/c3/poker_face.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.016,
+    "bytes": 46624,
+    "sha256": "134f4eb77d8175121d0a3248165df4cd8edfe03232aa21a1fd32065dc5a88504",
+    "sourceSHA256": "3f2090a05e972df37c4cc6b793403d65443fae594619f8f814beb00fc500bfe3"
+  },
+  "r2/faces/c3/romance.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.988,
+    "bytes": 47718,
+    "sha256": "5fc23efa31659254925c84b47c3ef5dba84f2dffcae6b1107c25ac493dc30354",
+    "sourceSHA256": "de54b5641609bda68a58675dd2bd43c408a3b3135bd1b179bdc7b194e5f6d08b"
+  },
+  "r2/faces/c3/threading.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.859,
+    "bytes": 47876,
+    "sha256": "87e73e977a92b0618d1b4077ecece5b6279460452efecc3c6d0cd71738a116f2",
+    "sourceSHA256": "86730af88a155a7edb5630a530e233c1736aac82bdda627767e5914e31f2912f"
+  },
+  "r2/faces/c3/mischief.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 43.943,
+    "bytes": 47584,
+    "sha256": "904788e0f5bbdca85520f3c15d555a386465d42747c3ba88bd38b4b2a7e2f85d",
+    "sourceSHA256": "0095826b1bcbd525656043ecf580850001d119bdc4e60c426b1bde2bd0ee5dd3"
+  },
+  "r2/faces/c4/neutral.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.974,
+    "bytes": 33506,
+    "sha256": "445bb8570217397f35cdbf1c14cf5ee883b6fb3959c5ce68b1adffa0459ec6e0",
+    "sourceSHA256": "b3a9f08feee0fb668805b758c23c798881e05ef96124e1d2dfb6ff2e72420712"
+  },
+  "r2/faces/c4/smile.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.048,
+    "bytes": 35392,
+    "sha256": "59c71a2180aebe04f1ef0abb88e624ca7f532a36d4d9f9f019c7a5c0729d8f92",
+    "sourceSHA256": "2b2f4dfd3b10c17c3ea557a3daf313ca8556edd661ef80abaa838eaa8ca7ce6d"
+  },
+  "r2/faces/c4/laugh.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.657,
+    "bytes": 32432,
+    "sha256": "884ecad36f20a4f4c953386f50625b78556a854ba2a6fa3cfe02da99197895bc",
+    "sourceSHA256": "c6e4034984b703d328c7ce8c59c1ab8bc8e292891c9c64629f82ce0b82589f6b"
+  },
+  "r2/faces/c4/proud.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.822,
+    "bytes": 34324,
+    "sha256": "2d8b0efe5598995148c222ca4f162840bc2f99265d8eb111465e4bb01bfb3451",
+    "sourceSHA256": "be53ec4fbac0101ccfc158758ebaea3c37182647fb3cc6ddd0b503574f4c8d0d"
+  },
+  "r2/faces/c4/smirk.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.087,
+    "bytes": 34528,
+    "sha256": "dbc78f9ebdb06e08dfc70aa30b05c7878e3995d01001290e14b27654cd7bed24",
+    "sourceSHA256": "c891caeb20cf0292023168aeb7283e8a940f90630e6f95f6929b1b933212c7d6"
+  },
+  "r2/faces/c4/embarrassed.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.944,
+    "bytes": 35214,
+    "sha256": "a25396c46214f7e3e6802bec588760c4e3df2a0ce9a5c9473acd4e5a7e6ccd88",
+    "sourceSHA256": "89dde82f7d35ac18f6ed26e6a5a26daedf137566eff2a1cb4decd9393a3fd575"
+  },
+  "r2/faces/c4/focus.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.809,
+    "bytes": 33424,
+    "sha256": "9fb2450d37b12bdb76630a63581277aa732e48dc247334f83b1555c15f3b27a8",
+    "sourceSHA256": "250dcfdcaa490fd0856da9ea9a3ca989a91d912f13a44589bc6393868021c75c"
+  },
+  "r2/faces/c4/confused.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.992,
+    "bytes": 34634,
+    "sha256": "c04712f4e72f2f80fda381cb281e65828899bf7bcd14c8a5d2ee73e5a4ed70d3",
+    "sourceSHA256": "46e5037964f09f0a6fc595970d1cda9cada4cb423edfb604a7b709b2c965b0e6"
+  },
+  "r2/faces/c4/surprise.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.799,
+    "bytes": 33924,
+    "sha256": "1b30e63709644b830369f0cd1e778173304bec7d9b0ac8f288d785b3b680c89b",
+    "sourceSHA256": "e594a265e210d4f66267865c985e41ed63441cbbcb1472d3025533ac673a9ae6"
+  },
+  "r2/faces/c4/displeasure.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.788,
+    "bytes": 36764,
+    "sha256": "0ea9bf0901190b5ca79009544fae513d0acee22fd7a7c19bf2b6448f6e14a721",
+    "sourceSHA256": "ab0f2556aa7145f5ebc2881e0484e4cc00f5aae9a2ac55ab19f17a6d5e754640"
+  },
+  "r2/faces/c4/anger.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.687,
+    "bytes": 36868,
+    "sha256": "0fe119f0a3a8a4cd51d00f27050693d084792a2df5f61a16d36279de016b7165",
+    "sourceSHA256": "6126b88fb8236de8e5b0b1cfeb34881c4917a63a7bcf5abf8bd7785c1625c39c"
+  },
+  "r2/faces/c4/sad.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.663,
+    "bytes": 34784,
+    "sha256": "e75d28d8fae43fa6b713d1e6100156548e11965e98d411db59c300245a375a20",
+    "sourceSHA256": "46ac1e47ba2d699611b5f5d3f6ee92106f53ecc59415c13f8576ab597542b584"
+  },
+  "r2/faces/c4/holding_tears.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.887,
+    "bytes": 36710,
+    "sha256": "8043dbc082f28c8e8bcd1beb20eb2a80543408dcb629ea5a1d5a7693321fe3f3",
+    "sourceSHA256": "5005ee189d9a3713ecca5d6b2a6a316a5ea2d86f1fba8bdc88ff42fb3b7e1e56"
+  },
+  "r2/faces/c4/cry.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.405,
+    "bytes": 39430,
+    "sha256": "967e98eb076ee018f76d9adf4fa0b4f2afecb5272ded1057a2e165acc4203d3f",
+    "sourceSHA256": "6810cfa7ad6c7dfc2d7eabd65f053b58b96c958c265beb3e7200269b3a05a532"
+  },
+  "r2/faces/c4/closed_eyes.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.074,
+    "bytes": 35432,
+    "sha256": "0d8be23405572e85268ddac1f5aeb5368c0b62958de4a415053015c2405167a9",
+    "sourceSHA256": "b7739023c495cee73b982e4f4461d4f545c53345ccc2b912b1289207da23aee7"
+  },
+  "r2/faces/c4/tired.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.793,
+    "bytes": 35668,
+    "sha256": "fedb456bc765fd6cec75896fe93b6c8bcf63666703b971657f30b0ff952e9d9e",
+    "sourceSHA256": "15302ef4c3f121becef66ecd0649521a0e186f3f9bc1a1948df51d21566ed1fd"
+  },
+  "r2/faces/c4/fear.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.663,
+    "bytes": 37972,
+    "sha256": "8b7636550296ca3ba265e87cc92ed9faf653d80f8183eb569bc1b9f332e00f9a",
+    "sourceSHA256": "6b55380e3b7e6aa2c211ce0b0d8da0ae41d863b35672cc9cd94d56f3e3baa86d"
+  },
+  "r2/faces/c4/disgust.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.589,
+    "bytes": 37712,
+    "sha256": "c0e0507891727777adc064e9ecca3a142d0e5eab5433de8be25021b577ada660",
+    "sourceSHA256": "dc574bc4b0d6d04dce5d125818374633a3947b8bcaf0a766b38407586ebec10b"
+  },
+  "r2/reserved/c4/dazed_a.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.529,
+    "bytes": 27846,
+    "sha256": "d9d0a773f6418da2a9bbfa072146c19e62f0eb45915958c679f0f782a7b15253",
+    "sourceSHA256": "6f472c1e8843fcc174fbe1895f5e42eb3ea2db2ad6784f15e3055cb42a4727bc"
+  },
+  "r2/reserved/c4/dazed_b.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.554,
+    "bytes": 24938,
+    "sha256": "632ab8caec2fe68acb236b1da25c17ae9d136d064a75df4af0e94581ba7fc64f",
+    "sourceSHA256": "00d98499ec55c4c30af6f47f59a011a5107664ca1aad3b279f145af760f7ced8"
+  },
+  "r2/reserved/c4/dazed_c.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.612,
+    "bytes": 24278,
+    "sha256": "afde5c09c17769252a3757ca570de3420e6ba953d078675b9214b7ce5f579b1b",
+    "sourceSHA256": "51b3e34cfd41865aeca947a70ade0aa526b44fc40daa47acd35e31022081cbf2"
+  },
+  "r2/faces/c4/drill_again.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.573,
+    "bytes": 33888,
+    "sha256": "ddd0538948f61fd47f0fc2ccc508784a572b621517c5faa77620376ce6f37085",
+    "sourceSHA256": "0ac03900c7b8a4c738ae05f94632d451b989188c37a5e4f7b65243a2489c4607"
+  },
+  "r2/faces/c4/approval.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.546,
+    "bytes": 34458,
+    "sha256": "e4ee782d136518976ca0d7895e1b553ef17c24bd6189b555ffba6694d83eb1b7",
+    "sourceSHA256": "edd18cb659559270b3da4b59522fa3c3428be3343deb331596c0d07b2fe34c23"
+  },
+  "r2/faces/c4/safe_return.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.986,
+    "bytes": 35044,
+    "sha256": "a709bd7b3ff0b82e43e0bf40dac3204e3e9328a05a742dbb27f49a5dfa386346",
+    "sourceSHA256": "89399951335ff9419d7fbb44a369c4baec108759f07a66a00b8a411e4013821a"
+  },
+  "r2/faces/c4/deadpan.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 45.028,
+    "bytes": 34114,
+    "sha256": "2e3bcba9d35719ebc8a37ce1c6c0b827a7cf7843ea42e50116c084ed3c25c518",
+    "sourceSHA256": "a9dd0fa8732d99ccb9090e1311bd10a61d40154309ef719684adf4fa912caeed"
+  },
+  "r2/faces/c4/taken_with.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.762,
+    "bytes": 35442,
+    "sha256": "72eceab95c7876d98983c53be0e97327db9c5277dde4baf2306aa4adcaac099f",
+    "sourceSHA256": "4906031f2df0b52239c4d07495e191959158e42d414c89707b34278b4f1e0fce"
+  },
+  "r2/faces/c4/await_praise.webp": {
+    "width": 368,
+    "height": 460,
+    "quality": 92,
+    "alphaExact": true,
+    "lumaPSNR": 44.906,
+    "bytes": 35306,
+    "sha256": "56b72259d6085cd5f3259f97cabd71dc55d3f4bcb3042ea6699fd77bbaec6a0e",
+    "sourceSHA256": "2dac8c8d13bb49a9c154b23c276159cf2bed701350951ccc8e9807ceba16c772"
+  }
+}

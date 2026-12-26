@@ -1233,6 +1233,17 @@ OKH.watch = (function () {
 
       /* 5. 当前着装与随身佩具（对齐 W02 画包真源与随楼换装） */
       const outfitCard = _statCard(doc, panePeople, '当前着装', '随身装束', snap.outfit);
+      const options = assets.listLooks && assets.listLooks(who);
+      if (options && options.length && hooks && hooks.onPickLook) {
+        const label = _el(doc, outfitCard.box, 'label', 'okh-look-label', '本景试穿');
+        const select = _el(doc, label, 'select', 'okh-look-select');
+        select.setAttribute('aria-label', '本景试穿');
+        const rows = [{key:'', name:'跟随剧情'}, {key:'base', name:'常服'}].concat(options);
+        for (const row of rows) _el(doc, select, 'option', '', row.name).value = row.key;
+        select.value = hooks.pickedLook(who);
+        select.addEventListener('change', function () { hooks.onPickLook(who, select.value); });
+        _el(doc, outfitCard.box, 'p', 'okh-stat-extra', '只改变立绘，切换场景后恢复。');
+      }
       if (snap.gear) {
         _el(doc, outfitCard.box, 'p', 'okh-stat-extra', '随身佩具：' + snap.gear);
       }

@@ -22,10 +22,10 @@ const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(__dirname, 'src');
 const OUT = path.join(ROOT, 'dist-tmp', 'v03_ui');
 const PUBLISHED_DIST = path.join(ROOT, 'card', 'dist');
-const PYTHON = 'C:\\WINDOWS\\py.exe';
+const PYTHON = process.env.PYTHON || (process.platform === 'win32' ? 'py' : 'python3');
 const CARD_BASENAME = '霜叶谷的初雪_融合界面测试卡';
 const LITE_CARD_BASENAME = '霜叶谷的初雪_图包轻版';
-const OKHP_FILENAME = 'frost_pack_v1.okhp';
+const OKHP_FILENAME = 'frost_pack_v2.okhp';
 const UI_VERSION = '1.1.0';
 
 // 严格按单向依赖拓扑拼接：纯函数推算、场景匹配与台账提取在前，资源、宿主与日记预写执行器居中，渲染组件与扩展交互随后，装配入口殿后
@@ -254,7 +254,7 @@ function _assembleCard(staticCard, bundle, script, stateCompiled, sealedRuntime,
   card.data.first_mes = uiOpening;
   card.data.character_version = UI_VERSION;
   card.data.creator_notes = isLite
-    ? '霜叶谷旅途试作（图包轻版）。体积精简，导入后可直接轻装游玩，亦可在右侧怀表「时间 → 离线美术图包」中导入配套 frost_pack_v1.okhp 获取完整立绘与场景。导入时请允许附带的正则与酒馆助手脚本，并关联内嵌世界书「霜叶谷与旅途」。'
+    ? '霜叶谷旅途试作（图包轻版）。体积精简，导入后可直接轻装游玩，亦可在右侧怀表「时间 → 离线美术图包」中导入配套 frost_pack_v2.okhp 获取完整立绘与场景。导入时请允许附带的正则与酒馆助手脚本，并关联内嵌世界书「霜叶谷与旅途」。'
     : '霜叶谷旅途试作（融合剧场界面离线完整版）。导入时请允许本卡附带的正则与酒馆助手脚本，并关联内嵌世界书「霜叶谷与旅途」。右侧怀表状态栏可查看在场人物、自身旅费、随身物品、沿途收藏与驻留时间。';
   card.creatorcomment = card.data.creator_notes;
   card.talkativeness = '0.5';
@@ -356,6 +356,7 @@ function buildUiCard(opts) {
   const okhpSha256 = crypto.createHash('sha256').update(okhpBuf).digest('hex');
 
   const uiManifest = {
+    artRelease: bundle.packId,
     file: pngFilename,
     name: card.data.name,
     version: UI_VERSION,

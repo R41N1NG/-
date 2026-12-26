@@ -22,7 +22,7 @@ const { buildSealedRuntimePack } = require('../state/build_sealed_pack.cjs');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(__dirname, 'src');
 const PUBLISHED_DIST = path.join(ROOT, 'card', 'dist');
-const PYTHON = 'C:\\WINDOWS\\py.exe';
+const PYTHON = process.env.PYTHON || (process.platform === 'win32' ? 'py' : 'python3');
 
 const AUTHOR_CARD_NAME = '霜叶谷的初雪（作者测试）';
 const AUTHOR_CARD_BASENAME = '霜叶谷的初雪_作者实机测试卡';

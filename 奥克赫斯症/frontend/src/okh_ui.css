@@ -2833,3 +2833,7 @@ body.okh-off-layout #okh-fab-right { display: flex; }
   color: #e9dfc9; font: 11.5px/1.35 var(--okh-ui);
 }
 #okh-dock .okh-prof-chip.is-warn { border-color: rgba(240, 155, 120, .46); color: #ffd4c2; }
+
+#okh-dock .okh-look-label {display:flex;gap:10px;align-items:center;font:inherit;color:var(--okh-gold,#f7d8a3);margin:10px 0 5px;}
+#okh-dock .okh-look-select {font:inherit;flex:1;min-width:0;max-width:100%;padding:7px 6px;color:#ffedce;background:#10233b;border:1px solid #f7d8a35c;border-radius:6px;cursor:pointer}
+#okh-dock .okh-look-select:focus-visible {outline:2px solid #f7d8a3}

@@ -1,0 +1,881 @@
+{
+  "world": "现代",
+  "characters": [
+    {
+      "name": "妮丝",
+      "expressions": [
+        {
+          "id": "01",
+          "key": "neutral",
+          "name": "平静",
+          "group": "通用",
+          "webp": "c1/neutral.webp",
+          "sha256": "acef8354aac3ddd24629723e8f8d67e68e7936850239d8bbda7f007dae29805c"
+        },
+        {
+          "id": "02",
+          "key": "smile",
+          "name": "微笑",
+          "group": "通用",
+          "webp": "c1/smile.webp",
+          "sha256": "b4b0983c3ec17c7e4ddc5aafe666c9f537fcd4429e7821ccc623a57ed11d8992"
+        },
+        {
+          "id": "03",
+          "key": "laugh",
+          "name": "开心",
+          "group": "通用",
+          "webp": "c1/laugh.webp",
+          "sha256": "191cf1032e94026c6db65a2f060b263b69a5062395e90961a029357d7c9fccaa"
+        },
+        {
+          "id": "04",
+          "key": "proud",
+          "name": "得意",
+          "group": "通用",
+          "webp": "c1/proud.webp",
+          "sha256": "b293b8708a80457e0aaba6de8cdf92afd7d22789e67c4100009e6b358a6b18f0"
+        },
+        {
+          "id": "05",
+          "key": "smirk",
+          "name": "坏笑",
+          "group": "通用",
+          "webp": "c1/smirk.webp",
+          "sha256": "968e9556d6347dd02c3ff3827d3783302ded8710afb87f431163eb227a609246"
+        },
+        {
+          "id": "06",
+          "key": "embarrassed",
+          "name": "害羞",
+          "group": "通用",
+          "webp": "c1/embarrassed.webp",
+          "sha256": "f9f322039bfde9b60fa010ad032ca115f909cb1b4626b83ffbe360881fc523b8"
+        },
+        {
+          "id": "07",
+          "key": "focus",
+          "name": "认真",
+          "group": "通用",
+          "webp": "c1/focus.webp",
+          "sha256": "417e3b9814c61676ecd365126e3433b985999696bea659e955c37520a69d6aab"
+        },
+        {
+          "id": "08",
+          "key": "confused",
+          "name": "困惑",
+          "group": "通用",
+          "webp": "c1/confused.webp",
+          "sha256": "35d1619230ee0998a84251df6e92ff80b43bb87fab2ac6824b50463fe3d03b7a"
+        },
+        {
+          "id": "09",
+          "key": "surprise",
+          "name": "惊讶",
+          "group": "通用",
+          "webp": "c1/surprise.webp",
+          "sha256": "915bea1f00969b0c1c12c1be7c10c2c09ee191016304fed0b15f49dc515fb473"
+        },
+        {
+          "id": "10",
+          "key": "displeasure",
+          "name": "不满",
+          "group": "通用",
+          "webp": "c1/displeasure.webp",
+          "sha256": "9a165fb9c0cb9fb6c307dfc34ad3db067bba74e6de0eb9150354a901ec5b1a15"
+        },
+        {
+          "id": "11",
+          "key": "anger",
+          "name": "愤怒",
+          "group": "通用",
+          "webp": "c1/anger.webp",
+          "sha256": "ec1a7838d5e12827edcefc6bf721f2ac1f79cec4caa17f7fd0d2fa1212820799"
+        },
+        {
+          "id": "12",
+          "key": "sad",
+          "name": "难过",
+          "group": "通用",
+          "webp": "c1/sad.webp",
+          "sha256": "9904ed2aff6772dfce4c730f309d6412c9b8eb903de0fe471552a0c92ff14154"
+        },
+        {
+          "id": "13",
+          "key": "holding_tears",
+          "name": "忍泪",
+          "group": "通用",
+          "webp": "c1/holding_tears.webp",
+          "sha256": "373dd90ab77e8c7f18f8c39f8cca239e3a581f5b705c3480c467718f459c6bf6"
+        },
+        {
+          "id": "14",
+          "key": "cry",
+          "name": "哭泣",
+          "group": "通用",
+          "webp": "c1/cry.webp",
+          "sha256": "02eb982827e195bc1393be1c6a9778813bc42c5f456b2a6683d2837e99460b09"
+        },
+        {
+          "id": "15",
+          "key": "closed_eyes",
+          "name": "闭眼",
+          "group": "通用",
+          "webp": "c1/closed_eyes.webp",
+          "sha256": "6f7102b1b6b60ba84d1e4be01f78b330f862deca8beba98f53d211382536bec8"
+        },
+        {
+          "id": "16",
+          "key": "tired",
+          "name": "疲惫",
+          "group": "通用",
+          "webp": "c1/tired.webp",
+          "sha256": "af0662a1c4e738782b80f0bb55f5d79c7c96a16cf384fee08ff3053a612eb93d"
+        },
+        {
+          "id": "17",
+          "key": "fear",
+          "name": "惊恐",
+          "group": "通用",
+          "webp": "c1/fear.webp",
+          "sha256": "78bebf553241883952c9073c3af5db48fff81ef53ae9d48171dbbd28a56e969c"
+        },
+        {
+          "id": "18",
+          "key": "disgust",
+          "name": "嫌弃",
+          "group": "通用",
+          "webp": "c1/disgust.webp",
+          "sha256": "cc572c1603ad60c268a8238c74dd4b4f43c8729229d65793ffaa9c9226178c66"
+        },
+        {
+          "id": "19A",
+          "key": "dazed_a",
+          "name": "失神·咬牙忍耐",
+          "group": "特殊",
+          "webp": "../reserved/c1/dazed_a.webp",
+          "sha256": "8859668b5cd768d2ac03c82d6e795e2db1fd29cc63d929d51d37cdaaed62756c"
+        },
+        {
+          "id": "19B",
+          "key": "dazed_b",
+          "name": "失神·微吐舌",
+          "group": "特殊",
+          "webp": "../reserved/c1/dazed_b.webp",
+          "sha256": "a3eee64b4ad9fd8e777bd274bd8c775b38facd04277bdcbf7eafae3a69cdd0ed"
+        },
+        {
+          "id": "19C",
+          "key": "dazed_c",
+          "name": "失神·O型嘴",
+          "group": "特殊",
+          "webp": "../reserved/c1/dazed_c.webp",
+          "sha256": "170fe7eaf2aa7c0f1549bcbd817ed39609a6b0fbdd6f0a19cf6b3036bbc08c00"
+        },
+        {
+          "id": "20",
+          "key": "pout",
+          "name": "鼓脸赌气",
+          "group": "妮丝专属",
+          "webp": "c1/pout.webp",
+          "sha256": "ff95787ca4079732b8f9f06f5c2442423c9dc130b77768e722ac1d94d8ed24d1"
+        },
+        {
+          "id": "21",
+          "key": "starry_eyes",
+          "name": "星星眼",
+          "group": "妮丝专属",
+          "webp": "c1/starry_eyes.webp",
+          "sha256": "ce5509ae51ce2019d1ecf23112a37d0a7c906d044ea20b0ee406e70df0906737"
+        },
+        {
+          "id": "22",
+          "key": "teasing",
+          "name": "吐舌做鬼脸",
+          "group": "妮丝专属",
+          "webp": "c1/teasing.webp",
+          "sha256": "5f50030abeb4bab202e2229f2727a383139be61397fda1ea32fb5fd37fea45a3"
+        },
+        {
+          "id": "23",
+          "key": "experiment_failed",
+          "name": "实验失败",
+          "group": "妮丝专属",
+          "webp": "c1/experiment_failed.webp",
+          "sha256": "6185b0e10d158ecb8a6c33729fbcafb4d5afd3275ae875b4085d4027f28d9dbc"
+        },
+        {
+          "id": "24",
+          "key": "pleading",
+          "name": "委屈撒娇",
+          "group": "妮丝专属",
+          "webp": "c1/pleading.webp",
+          "sha256": "0dc95f9a8f8fd4b50934d6015b99d7b11aa7e18ed2b47aae5d4c906e15a445e9"
+        }
+      ]
+    },
+    {
+      "name": "伊丝娜",
+      "expressions": [
+        {
+          "id": "01",
+          "key": "neutral",
+          "name": "平静",
+          "group": "通用",
+          "webp": "c2/neutral.webp",
+          "sha256": "58ebfc4fe7617fc15ababfc58ae16b745b5b5f5484fc4ba39f8bc944568af7d4"
+        },
+        {
+          "id": "02",
+          "key": "smile",
+          "name": "微笑",
+          "group": "通用",
+          "webp": "c2/smile.webp",
+          "sha256": "7bf5eb16ea7060e0d50924c84d245e4c11582db527bd1d848f65dd7836c79fe3"
+        },
+        {
+          "id": "03",
+          "key": "laugh",
+          "name": "开心",
+          "group": "通用",
+          "webp": "c2/laugh.webp",
+          "sha256": "6a203b29565d067d807b48354c65da00c573464c32e08a4acf886889179b7fae"
+        },
+        {
+          "id": "04",
+          "key": "proud",
+          "name": "得意",
+          "group": "通用",
+          "webp": "c2/proud.webp",
+          "sha256": "ca980cd838e0660169cdf99f928e46a21314b20a70c001bef6be094b1dfb7fae"
+        },
+        {
+          "id": "05",
+          "key": "smirk",
+          "name": "坏笑",
+          "group": "通用",
+          "webp": "c2/smirk.webp",
+          "sha256": "6d2f623c87389e29d8c6f08c31b4041f62610f0cf3aef83a9e05a4006f2a4363"
+        },
+        {
+          "id": "06",
+          "key": "embarrassed",
+          "name": "害羞",
+          "group": "通用",
+          "webp": "c2/embarrassed.webp",
+          "sha256": "c4a88417f23beddd98f9dacbdd485b82e4ec75ae5d460eff605be5d8c111daf5"
+        },
+        {
+          "id": "07",
+          "key": "focus",
+          "name": "认真",
+          "group": "通用",
+          "webp": "c2/focus.webp",
+          "sha256": "edba3fe11e38d9cfba58af54e428b2e13540420a107647867c559bc297fda673"
+        },
+        {
+          "id": "08",
+          "key": "confused",
+          "name": "困惑",
+          "group": "通用",
+          "webp": "c2/confused.webp",
+          "sha256": "a69f74c99292d13f693905d997ca4855d16495ef8c590528ddf589ab369db591"
+        },
+        {
+          "id": "09",
+          "key": "surprise",
+          "name": "惊讶",
+          "group": "通用",
+          "webp": "c2/surprise.webp",
+          "sha256": "c9caca7d0f6837c8f63262dce6bdf271078507d8cfdef3ab27e3e5e7456ed667"
+        },
+        {
+          "id": "10",
+          "key": "displeasure",
+          "name": "不满",
+          "group": "通用",
+          "webp": "c2/displeasure.webp",
+          "sha256": "a239f9f07456c104e8687cae1f494477375f57800e1a142c6a3051449c8d2cdb"
+        },
+        {
+          "id": "11",
+          "key": "anger",
+          "name": "愤怒",
+          "group": "通用",
+          "webp": "c2/anger.webp",
+          "sha256": "a656783006a5ba0f19bc6cc730a391f8e34a5d2e47f0ab6ffa3ae75ab03a4fdb"
+        },
+        {
+          "id": "12",
+          "key": "sad",
+          "name": "难过",
+          "group": "通用",
+          "webp": "c2/sad.webp",
+          "sha256": "344dd3948ee5574d832ab1d6205dd6bf60fb035c7a4cde7651a2294ba8e63999"
+        },
+        {
+          "id": "13",
+          "key": "holding_tears",
+          "name": "忍泪",
+          "group": "通用",
+          "webp": "c2/holding_tears.webp",
+          "sha256": "76f8ebc23347531e563d9dd51f9049630ee4825e2cdbe42894d242ee6e14c822"
+        },
+        {
+          "id": "14",
+          "key": "cry",
+          "name": "哭泣",
+          "group": "通用",
+          "webp": "c2/cry.webp",
+          "sha256": "a55b27c2436ddff6db153c824716a9c24d00f6d215b8bdbf84aaccd21faa65ac"
+        },
+        {
+          "id": "15",
+          "key": "closed_eyes",
+          "name": "闭眼",
+          "group": "通用",
+          "webp": "c2/closed_eyes.webp",
+          "sha256": "1dc460aea7cd33fcb191b37dfe0a9bfedb0d3d34749db39ca5862cc1ea7f4a88"
+        },
+        {
+          "id": "16",
+          "key": "tired",
+          "name": "疲惫",
+          "group": "通用",
+          "webp": "c2/tired.webp",
+          "sha256": "6c1617a8e0d787e0f7a760bfa6cbd99222fe9da5167179b34b7728fe6f814ab2"
+        },
+        {
+          "id": "17",
+          "key": "fear",
+          "name": "惊恐",
+          "group": "通用",
+          "webp": "c2/fear.webp",
+          "sha256": "b2af75c916b0fb2f63060b09d2db71764b7f2c54945f7eae6cd63f471781ed96"
+        },
+        {
+          "id": "18",
+          "key": "disgust",
+          "name": "嫌弃",
+          "group": "通用",
+          "webp": "c2/disgust.webp",
+          "sha256": "a0c692e99483c176bb238171eac790f627c81f6cb5c95d944b466d99cf0b79cb"
+        },
+        {
+          "id": "19A",
+          "key": "dazed_a",
+          "name": "失神·咬牙忍耐",
+          "group": "特殊",
+          "webp": "../reserved/c2/dazed_a.webp",
+          "sha256": "a8fa4a69082d6bbe0ba1d983b04fd85ee2d50398d6d46cf92b8642af02341915"
+        },
+        {
+          "id": "19B",
+          "key": "dazed_b",
+          "name": "失神·微吐舌",
+          "group": "特殊",
+          "webp": "../reserved/c2/dazed_b.webp",
+          "sha256": "be34c210e89d1273d165e4109a6c0ddb37ffbeb0002c3d01e67d40bf4b9001b8"
+        },
+        {
+          "id": "19C",
+          "key": "dazed_c",
+          "name": "失神·O型嘴",
+          "group": "特殊",
+          "webp": "../reserved/c2/dazed_c.webp",
+          "sha256": "fddd8cca2a2cde4edac66f6aa816670cafbc80f98cd2420f841724945302e279"
+        },
+        {
+          "id": "20",
+          "key": "listen",
+          "name": "循声侧耳",
+          "group": "伊丝娜专属",
+          "webp": "c2/listen.webp",
+          "sha256": "ffa231acf7625d3b9ac8d3ce97eec2cde51fcaa097975510530c00aec2f428c8"
+        },
+        {
+          "id": "21",
+          "key": "wink",
+          "name": "会意眨眼",
+          "group": "伊丝娜专属",
+          "webp": "c2/wink.webp",
+          "sha256": "3bef8dbd2e62d928d66cd8d35a0e92fa9398a55c84bb3100ec951b1c3e52f152"
+        },
+        {
+          "id": "22",
+          "key": "flustered",
+          "name": "反被撩到",
+          "group": "伊丝娜专属",
+          "webp": "c2/flustered.webp",
+          "sha256": "3f63eb905bc6819087322260d3fdbef908d50b532d298e3ee9aaeb5f68154074"
+        },
+        {
+          "id": "23",
+          "key": "cold",
+          "name": "怕冷缩肩",
+          "group": "伊丝娜专属",
+          "webp": "c2/cold.webp",
+          "sha256": "12c7e76df3c1f9c697c49ff1584281cd1d55ba411f640afdfe8c79d4a34ce271"
+        },
+        {
+          "id": "24",
+          "key": "burnt_tongue",
+          "name": "猫舌怕烫",
+          "group": "伊丝娜专属",
+          "webp": "c2/burnt_tongue.webp",
+          "sha256": "21ff27ac193b7f866097a39ff72be5f6f747ddb4cc9e27ca088ca780832c60b0"
+        },
+        {
+          "id": "25",
+          "key": "relieved",
+          "name": "卸下心防",
+          "group": "伊丝娜专属",
+          "webp": "c2/relieved.webp",
+          "sha256": "a4a28a40a7236a8ebc98505c2f556fb7c1d45684c22c26a45e743518cdad48e7"
+        }
+      ]
+    },
+    {
+      "name": "奥罗拉",
+      "expressions": [
+        {
+          "id": "01",
+          "key": "neutral",
+          "name": "平静",
+          "group": "通用",
+          "webp": "c3/neutral.webp",
+          "sha256": "4c1eda9603c74b5e4ff2f6696aa2aa3d0d09c7dc2e074dea3b1f5f732e3cbebc"
+        },
+        {
+          "id": "02",
+          "key": "smile",
+          "name": "微笑",
+          "group": "通用",
+          "webp": "c3/smile.webp",
+          "sha256": "89d00f7d8df24081335d3a6724de5030747b1dc1ccbe3eabe1a4089eb6d3cf0f"
+        },
+        {
+          "id": "03",
+          "key": "laugh",
+          "name": "开心",
+          "group": "通用",
+          "webp": "c3/laugh.webp",
+          "sha256": "a2e44e670a7f3c7dc8dc63614979542d9d0191c9e9669b6b45cfb93fed868845"
+        },
+        {
+          "id": "04",
+          "key": "proud",
+          "name": "得意",
+          "group": "通用",
+          "webp": "c3/proud.webp",
+          "sha256": "20918eaa09fb75edde4ce2f8275f8a61a2787f39b13940e7f5fc19309654b1ac"
+        },
+        {
+          "id": "05",
+          "key": "smirk",
+          "name": "坏笑",
+          "group": "通用",
+          "webp": "c3/smirk.webp",
+          "sha256": "c91f0f1b562f0ebc0df200db21e00717109d34c88bf24d2e034eb87ac6376e5b"
+        },
+        {
+          "id": "06",
+          "key": "embarrassed",
+          "name": "害羞",
+          "group": "通用",
+          "webp": "c3/embarrassed.webp",
+          "sha256": "239edbb4ce1c2124c3f175709569a52c47fdcac610b27b67908de5e155cebede"
+        },
+        {
+          "id": "07",
+          "key": "focus",
+          "name": "认真",
+          "group": "通用",
+          "webp": "c3/focus.webp",
+          "sha256": "647650e65ccf8fd0181b5a4419ce7e935e172306ad2534c05cd2b9140815baf2"
+        },
+        {
+          "id": "08",
+          "key": "confused",
+          "name": "困惑",
+          "group": "通用",
+          "webp": "c3/confused.webp",
+          "sha256": "2d9ade929c49ba712ae042b35b72ee219a6d5238bc6c47b40851934145822800"
+        },
+        {
+          "id": "09",
+          "key": "surprise",
+          "name": "惊讶",
+          "group": "通用",
+          "webp": "c3/surprise.webp",
+          "sha256": "86f74f6129de53feab3766babba6b0fe0b7424f3ad2ec9b8d4c2a0c1f307414d"
+        },
+        {
+          "id": "10",
+          "key": "displeasure",
+          "name": "不满",
+          "group": "通用",
+          "webp": "c3/displeasure.webp",
+          "sha256": "b8f52a1603fd99a292db8fd34340cd245ae1569bf521e6d637fb4b038b397b65"
+        },
+        {
+          "id": "11",
+          "key": "anger",
+          "name": "愤怒",
+          "group": "通用",
+          "webp": "c3/anger.webp",
+          "sha256": "1614a237b7767ac878429881144729e2170a00313c4d6236c7cae595b6dba0d2"
+        },
+        {
+          "id": "12",
+          "key": "sad",
+          "name": "难过",
+          "group": "通用",
+          "webp": "c3/sad.webp",
+          "sha256": "590b4f705b14cf7823a5e7fb95388dadc223e0d555a3390ac09bccb6b6345e33"
+        },
+        {
+          "id": "13",
+          "key": "holding_tears",
+          "name": "忍泪",
+          "group": "通用",
+          "webp": "c3/holding_tears.webp",
+          "sha256": "ee68a7b5668fa10f45788ead45c277fd658ef5e4b3fad70dee552d4fd1f72080"
+        },
+        {
+          "id": "14",
+          "key": "cry",
+          "name": "哭泣",
+          "group": "通用",
+          "webp": "c3/cry.webp",
+          "sha256": "081e4b84851beffeeeaaa6e6caa5edbd105f4b5914fa62399ce2cfac95970bc7"
+        },
+        {
+          "id": "15",
+          "key": "closed_eyes",
+          "name": "闭眼",
+          "group": "通用",
+          "webp": "c3/closed_eyes.webp",
+          "sha256": "a0978531a828f24b434727d2e2e262d4c153ad7e7794cd037ff985810ff655b9"
+        },
+        {
+          "id": "16",
+          "key": "tired",
+          "name": "疲惫",
+          "group": "通用",
+          "webp": "c3/tired.webp",
+          "sha256": "6173e61b3fdce88a67ce075579f3d5f22528287882d687143c9a69079370e04d"
+        },
+        {
+          "id": "17",
+          "key": "fear",
+          "name": "惊恐",
+          "group": "通用",
+          "webp": "c3/fear.webp",
+          "sha256": "202ed8eaad43d970b845faf171ea15f2f332d688fd5122462d896b488c7141a8"
+        },
+        {
+          "id": "18",
+          "key": "disgust",
+          "name": "嫌弃",
+          "group": "通用",
+          "webp": "c3/disgust.webp",
+          "sha256": "9b5f89eb90d4c16bb289a89cf48cac9b88710154a6ec68bdf4eb0283d2933140"
+        },
+        {
+          "id": "19A",
+          "key": "dazed_a",
+          "name": "失神·咬牙忍耐",
+          "group": "特殊",
+          "webp": "../reserved/c3/dazed_a.webp",
+          "sha256": "cad4785a0d75f58fbd64769c6a609d8a3366eda670215fbc0736e3fcd6ed10ed"
+        },
+        {
+          "id": "19B",
+          "key": "dazed_b",
+          "name": "失神·微吐舌",
+          "group": "特殊",
+          "webp": "../reserved/c3/dazed_b.webp",
+          "sha256": "84107389127a0ecf395057b45823b3e960f4a9f4986d2c0640cd9c5076311ab2"
+        },
+        {
+          "id": "19C",
+          "key": "dazed_c",
+          "name": "失神·O型嘴",
+          "group": "特殊",
+          "webp": "../reserved/c3/dazed_c.webp",
+          "sha256": "d97a2080b41b44811de0ac834b91905ea1bac846efb4bd31835642201763d705"
+        },
+        {
+          "id": "20",
+          "key": "reassure",
+          "name": "温声安抚",
+          "group": "奥罗拉专属",
+          "webp": "c3/reassure.webp",
+          "sha256": "5176e3fcdf90364c0d3917ea55d87fd85deb91bfe453c7f5d9efb077f69e3150"
+        },
+        {
+          "id": "21",
+          "key": "quiet_warning",
+          "name": "笑里藏锋",
+          "group": "奥罗拉专属",
+          "webp": "c3/quiet_warning.webp",
+          "sha256": "a0fae518449473a5f2ebb9ac0f7c13392e8396c40b68520da0997f5b6a1d8664"
+        },
+        {
+          "id": "22",
+          "key": "poker_face",
+          "name": "牌局藏招",
+          "group": "奥罗拉专属",
+          "webp": "c3/poker_face.webp",
+          "sha256": "134f4eb77d8175121d0a3248165df4cd8edfe03232aa21a1fd32065dc5a88504"
+        },
+        {
+          "id": "23",
+          "key": "romance",
+          "name": "读到心动",
+          "group": "奥罗拉专属",
+          "webp": "c3/romance.webp",
+          "sha256": "5fc23efa31659254925c84b47c3ef5dba84f2dffcae6b1107c25ac493dc30354"
+        },
+        {
+          "id": "24",
+          "key": "threading",
+          "name": "穿针专注",
+          "group": "奥罗拉专属",
+          "webp": "c3/threading.webp",
+          "sha256": "87e73e977a92b0618d1b4077ecece5b6279460452efecc3c6d0cd71738a116f2"
+        },
+        {
+          "id": "25",
+          "key": "mischief",
+          "name": "带头胡闹",
+          "group": "奥罗拉专属",
+          "webp": "c3/mischief.webp",
+          "sha256": "904788e0f5bbdca85520f3c15d555a386465d42747c3ba88bd38b4b2a7e2f85d"
+        }
+      ]
+    },
+    {
+      "name": "古兰",
+      "expressions": [
+        {
+          "id": "01",
+          "key": "neutral",
+          "name": "平静",
+          "group": "通用",
+          "webp": "c4/neutral.webp",
+          "sha256": "445bb8570217397f35cdbf1c14cf5ee883b6fb3959c5ce68b1adffa0459ec6e0"
+        },
+        {
+          "id": "02",
+          "key": "smile",
+          "name": "微笑",
+          "group": "通用",
+          "webp": "c4/smile.webp",
+          "sha256": "59c71a2180aebe04f1ef0abb88e624ca7f532a36d4d9f9f019c7a5c0729d8f92"
+        },
+        {
+          "id": "03",
+          "key": "laugh",
+          "name": "开心",
+          "group": "通用",
+          "webp": "c4/laugh.webp",
+          "sha256": "884ecad36f20a4f4c953386f50625b78556a854ba2a6fa3cfe02da99197895bc"
+        },
+        {
+          "id": "04",
+          "key": "proud",
+          "name": "得意",
+          "group": "通用",
+          "webp": "c4/proud.webp",
+          "sha256": "2d8b0efe5598995148c222ca4f162840bc2f99265d8eb111465e4bb01bfb3451"
+        },
+        {
+          "id": "05",
+          "key": "smirk",
+          "name": "坏笑",
+          "group": "通用",
+          "webp": "c4/smirk.webp",
+          "sha256": "dbc78f9ebdb06e08dfc70aa30b05c7878e3995d01001290e14b27654cd7bed24"
+        },
+        {
+          "id": "06",
+          "key": "embarrassed",
+          "name": "害羞",
+          "group": "通用",
+          "webp": "c4/embarrassed.webp",
+          "sha256": "a25396c46214f7e3e6802bec588760c4e3df2a0ce9a5c9473acd4e5a7e6ccd88"
+        },
+        {
+          "id": "07",
+          "key": "focus",
+          "name": "认真",
+          "group": "通用",
+          "webp": "c4/focus.webp",
+          "sha256": "9fb2450d37b12bdb76630a63581277aa732e48dc247334f83b1555c15f3b27a8"
+        },
+        {
+          "id": "08",
+          "key": "confused",
+          "name": "困惑",
+          "group": "通用",
+          "webp": "c4/confused.webp",
+          "sha256": "c04712f4e72f2f80fda381cb281e65828899bf7bcd14c8a5d2ee73e5a4ed70d3"
+        },
+        {
+          "id": "09",
+          "key": "surprise",
+          "name": "惊讶",
+          "group": "通用",
+          "webp": "c4/surprise.webp",
+          "sha256": "1b30e63709644b830369f0cd1e778173304bec7d9b0ac8f288d785b3b680c89b"
+        },
+        {
+          "id": "10",
+          "key": "displeasure",
+          "name": "不满",
+          "group": "通用",
+          "webp": "c4/displeasure.webp",
+          "sha256": "0ea9bf0901190b5ca79009544fae513d0acee22fd7a7c19bf2b6448f6e14a721"
+        },
+        {
+          "id": "11",
+          "key": "anger",
+          "name": "愤怒",
+          "group": "通用",
+          "webp": "c4/anger.webp",
+          "sha256": "0fe119f0a3a8a4cd51d00f27050693d084792a2df5f61a16d36279de016b7165"
+        },
+        {
+          "id": "12",
+          "key": "sad",
+          "name": "难过",
+          "group": "通用",
+          "webp": "c4/sad.webp",
+          "sha256": "e75d28d8fae43fa6b713d1e6100156548e11965e98d411db59c300245a375a20"
+        },
+        {
+          "id": "13",
+          "key": "holding_tears",
+          "name": "忍泪",
+          "group": "通用",
+          "webp": "c4/holding_tears.webp",
+          "sha256": "8043dbc082f28c8e8bcd1beb20eb2a80543408dcb629ea5a1d5a7693321fe3f3"
+        },
+        {
+          "id": "14",
+          "key": "cry",
+          "name": "哭泣",
+          "group": "通用",
+          "webp": "c4/cry.webp",
+          "sha256": "967e98eb076ee018f76d9adf4fa0b4f2afecb5272ded1057a2e165acc4203d3f"
+        },
+        {
+          "id": "15",
+          "key": "closed_eyes",
+          "name": "闭眼",
+          "group": "通用",
+          "webp": "c4/closed_eyes.webp",
+          "sha256": "0d8be23405572e85268ddac1f5aeb5368c0b62958de4a415053015c2405167a9"
+        },
+        {
+          "id": "16",
+          "key": "tired",
+          "name": "疲惫",
+          "group": "通用",
+          "webp": "c4/tired.webp",
+          "sha256": "fedb456bc765fd6cec75896fe93b6c8bcf63666703b971657f30b0ff952e9d9e"
+        },
+        {
+          "id": "17",
+          "key": "fear",
+          "name": "惊恐",
+          "group": "通用",
+          "webp": "c4/fear.webp",
+          "sha256": "8b7636550296ca3ba265e87cc92ed9faf653d80f8183eb569bc1b9f332e00f9a"
+        },
+        {
+          "id": "18",
+          "key": "disgust",
+          "name": "嫌弃",
+          "group": "通用",
+          "webp": "c4/disgust.webp",
+          "sha256": "c0e0507891727777adc064e9ecca3a142d0e5eab5433de8be25021b577ada660"
+        },
+        {
+          "id": "19A",
+          "key": "dazed_a",
+          "name": "失神·咬牙忍耐",
+          "group": "特殊",
+          "webp": "../reserved/c4/dazed_a.webp",
+          "sha256": "d9d0a773f6418da2a9bbfa072146c19e62f0eb45915958c679f0f782a7b15253"
+        },
+        {
+          "id": "19B",
+          "key": "dazed_b",
+          "name": "失神·微吐舌",
+          "group": "特殊",
+          "webp": "../reserved/c4/dazed_b.webp",
+          "sha256": "632ab8caec2fe68acb236b1da25c17ae9d136d064a75df4af0e94581ba7fc64f"
+        },
+        {
+          "id": "19C",
+          "key": "dazed_c",
+          "name": "失神·O型嘴",
+          "group": "特殊",
+          "webp": "../reserved/c4/dazed_c.webp",
+          "sha256": "afde5c09c17769252a3757ca570de3420e6ba953d078675b9214b7ce5f579b1b"
+        },
+        {
+          "id": "20",
+          "key": "drill_again",
+          "name": "再练一遍",
+          "group": "古兰专属",
+          "webp": "c4/drill_again.webp",
+          "sha256": "ddd0538948f61fd47f0fc2ccc508784a572b621517c5faa77620376ce6f37085"
+        },
+        {
+          "id": "21",
+          "key": "approval",
+          "name": "颔首认可",
+          "group": "古兰专属",
+          "webp": "c4/approval.webp",
+          "sha256": "e4ee782d136518976ca0d7895e1b553ef17c24bd6189b555ffba6694d83eb1b7"
+        },
+        {
+          "id": "22",
+          "key": "safe_return",
+          "name": "平安就好",
+          "group": "古兰专属",
+          "webp": "c4/safe_return.webp",
+          "sha256": "a709bd7b3ff0b82e43e0bf40dac3204e3e9328a05a742dbb27f49a5dfa386346"
+        },
+        {
+          "id": "23",
+          "key": "deadpan",
+          "name": "一本正经",
+          "group": "古兰专属",
+          "webp": "c4/deadpan.webp",
+          "sha256": "2e3bcba9d35719ebc8a37ce1c6c0b827a7cf7843ea42e50116c084ed3c25c518"
+        },
+        {
+          "id": "24",
+          "key": "taken_with",
+          "name": "一眼相中",
+          "group": "古兰专属",
+          "webp": "c4/taken_with.webp",
+          "sha256": "72eceab95c7876d98983c53be0e97327db9c5277dde4baf2306aa4adcaac099f"
+        },
+        {
+          "id": "25",
+          "key": "await_praise",
+          "name": "等你夸我",
+          "group": "古兰专属",
+          "webp": "c4/await_praise.webp",
+          "sha256": "56b72259d6085cd5f3259f97cabd71dc55d3f4bcb3042ea6699fd77bbaec6a0e"
+        }
+      ]
+    }
+  ]
+}

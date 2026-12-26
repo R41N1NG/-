@@ -1,0 +1,91 @@
+{
+  "name": "妮丝",
+  "outfit": "霜叶谷冬装",
+  "outfitDesc": "孔雀蓝长袖冬裙、宝蓝金叶绣边、象牙白金叶绣绒边短披肩、暗红格纹流苏围巾、棕皮腰带与旧黄铜怀表、斜挎棕皮包、深棕厚连裤袜与白毛边棕皮系带冬靴",
+  "outfitKey": "winter",
+  "poses": [
+    {
+      "id": "01",
+      "key": "daily",
+      "name": "日常",
+      "action": "右手轻拢红格围巾，含笑露单侧小虎牙",
+      "suggestedBubbleKeys": [
+        "neutral",
+        "smile",
+        "confused",
+        "closed_eyes"
+      ],
+      "webp": "c1/daily.webp",
+      "sha256": "d4f4dac1c7e0990b4da45ec8678282e5296e82ce6683baad2cf90dfb93b241cb"
+    },
+    {
+      "id": "02",
+      "key": "playful",
+      "name": "俏皮",
+      "action": "微探身右手背身，左手挥手俏皮浅笑",
+      "suggestedBubbleKeys": [
+        "laugh",
+        "proud",
+        "smirk",
+        "starry_eyes",
+        "teasing"
+      ],
+      "webp": "c1/playful.webp",
+      "sha256": "6145ada78d314156e18385d00abf7630e68a416ff2fc11f886e393e955ed786b"
+    },
+    {
+      "id": "03",
+      "key": "shy",
+      "name": "羞涩",
+      "action": "双手拢住红格围巾，微低头斜眸躲开视线",
+      "suggestedBubbleKeys": [
+        "embarrassed"
+      ],
+      "webp": "c1/shy.webp",
+      "sha256": "b21d2b2edfacbc220a565cc65b67be0d8c2179b28dfc77f299aaab571ecd2c3b"
+    },
+    {
+      "id": "04",
+      "key": "serious",
+      "name": "认真",
+      "action": "扶稳挎包带，竖起食指认真讲解",
+      "suggestedBubbleKeys": [
+        "focus",
+        "surprise",
+        "fear"
+      ],
+      "webp": "c1/serious.webp",
+      "sha256": "654fb39cbd7ac04fa1978231a8448eb8f00b7eda59419ffb8c30f62d0572f96d"
+    },
+    {
+      "id": "05",
+      "key": "displeased",
+      "name": "不满",
+      "action": "单手叉腰，皱眉鼓脸斜睨赌气",
+      "suggestedBubbleKeys": [
+        "displeasure",
+        "anger",
+        "disgust",
+        "pout"
+      ],
+      "webp": "c1/displeased.webp",
+      "sha256": "79bdefe4f39de45b6f016f892ecc1e1c418c2a2b00a2ff6f1de7fe0ba3378509"
+    },
+    {
+      "id": "06",
+      "key": "downcast",
+      "name": "低落",
+      "action": "低头垂眸，身前轻握另一侧手腕袖口",
+      "suggestedBubbleKeys": [
+        "sad",
+        "holding_tears",
+        "cry",
+        "tired",
+        "experiment_failed",
+        "pleading"
+      ],
+      "webp": "c1/downcast.webp",
+      "sha256": "41a037c787d998f5711d145868a5e2d674c059979b1ae87fa5340f5c94a79818"
+    }
+  ]
+}

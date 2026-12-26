@@ -23,7 +23,7 @@ const { AUTHOR_CARD_BASENAME } = require('./build_author_test_card.cjs');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(__dirname, 'src');
 const DIST = path.join(ROOT, 'card', 'dist');
-const PYTHON = 'C:\\WINDOWS\\py.exe';
+const PYTHON = process.env.PYTHON || (process.platform === 'win32' ? 'py' : 'python3');
 
 const SPOILER_RE = /奥克赫斯症|西幻|现代|两界通用|双界|另一世界|医院|病房|管床|守夜|昏迷|衰退|病程|退稿|退了稿|换界|切幕/;
 const MODERN_CURRENCY_RE = /人民币|生活费|¥/;

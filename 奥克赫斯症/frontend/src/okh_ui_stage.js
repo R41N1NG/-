@@ -198,8 +198,18 @@ OKH.stage = (function () {
         _showFallback(actor, who, poseKey, normOutfit);
         return;
       }
-      const cacheKey = realmTag + ':' + (normOutfit ? (normOutfit + ':' + poseKey) : poseKey);
+      const single = normOutfit && normOutfit !== 'winter';
+      const cacheKey = realmTag + ':' + (single ? normOutfit : (normOutfit ? (normOutfit + ':' + poseKey) : poseKey));
+      actor.box.dataset.pose = poseKey;
       if (actor.pose !== cacheKey || actor.box.classList.contains('is-fallback')) {
+        // Keep only the current special outfit in the decoded image cache.
+        for (const old of Object.keys(actor.imgs)) {
+          if (old !== cacheKey && (old.indexOf(realmTag + ':') !== 0 || /^r[12]:[WM][0-9]/.test(old))) {
+            actor.imgs[old].onerror = null;
+            actor.imgs[old].remove();
+            delete actor.imgs[old];
+          }
+        }
         let img = actor.imgs[cacheKey];
         if (!img) {
           img = _el(doc, actor.box, 'img');

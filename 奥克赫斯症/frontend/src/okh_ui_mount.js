@@ -44,6 +44,8 @@ OKH.mount = function mount() {
   let held = null;
   let pinnedWho = '';
   let readingEl = null;
+  let previewLooks = Object.create(null);
+  let previewScope = '';
   let peopleSig = '';
   let statusSig = '';
   let appliedSceneKey = '';
@@ -946,6 +948,7 @@ OKH.mount = function mount() {
     if (target === activeRealm && !(target === 'r2' && !OKH.scene.listScenes('r2').some(function (s) { return s.realm === 'r2'; }))) {
       return false;
     }
+    previewScope = '';
     activeRealm = target;
     if (assets && typeof assets.setActiveRealm === 'function') {
       const r2Defs = assets.setActiveRealm(target);
@@ -1496,11 +1499,22 @@ OKH.mount = function mount() {
     }
 
     state = { lines: lines, idx: (held && currentLine) ? lines.indexOf(currentLine) : idx };
+    const nextScope = JSON.stringify([host.chatKey(), activeRealm, sceneObj.id]);
+    if (previewScope !== nextScope) {
+      previewScope = nextScope;
+      peopleSig = '';
+      previewLooks = Object.create(null);
+    }
     const stageOutfits = {};
     for (const cCode in aggregated.charStates) {
       if (aggregated.charStates[cCode] && aggregated.charStates[cCode].outfitKey) {
         stageOutfits[cCode] = aggregated.charStates[cCode].outfitKey;
       }
+    }
+    for (const code of Object.keys(previewLooks)) {
+      const chosen = previewLooks[code];
+      if (chosen === 'base') delete stageOutfits[code];
+      else if (assets.hasOutfit(code, chosen)) stageOutfits[code] = chosen;
     }
     view.stage.render(shot, {
       hasPrev: state.idx > 0,
@@ -1778,6 +1792,13 @@ OKH.mount = function mount() {
       onStageResume: _stageResumeExport,
       onOpenResumeModal: function () { if (view && view.resumeModal) view.resumeModal.open(); },
       onOpenZero: _openZeroManual,
+      pickedLook: function (who) { return previewLooks[who] || ''; },
+      onPickLook: function (who, key) {
+        if (key && key !== 'base' && !assets.hasOutfit(who, key)) return;
+        if (key) previewLooks[who] = key;
+        else delete previewLooks[who];
+        _schedule();
+      },
       onImportPack: _importArtPack,
       onClearPack: _clearArtPack
     });
@@ -1942,6 +1963,7 @@ OKH.mount = function mount() {
   }
 
   async function _clearArtPack() {
+    previewScope = '';
     if (!assets || typeof assets.clearCachedPack !== 'function') return null;
     const st = await assets.clearCachedPack();
     _injectStyle(true);
@@ -2058,6 +2080,8 @@ OKH.mount = function mount() {
       view.fabLeft.remove();
       view.fabRight.remove();
     }
+    previewScope = '';
+    previewLooks = Object.create(null);
     view = null;
     const styleEl = hostDoc.getElementById('okh-ui-style');
     if (styleEl) styleEl.remove();

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import io
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -123,10 +124,10 @@ WATCH_SCALE_WIDTH = 648
 INLAY_SCALE_WIDTH = 440
 INLAY_EXT_WIDTH = 360
 TILE_SCALE_WIDTH = 360
-Q_WATCH = 88
-Q_INLAY = 86
-Q_INLAY_EXT = 82
-Q_TILE = 76
+Q_WATCH = 92
+Q_INLAY = 92
+Q_INLAY_EXT = 92
+Q_TILE = 90
 Q_POSE = 84
 Q_POSE_ALPHA = 96
 # 640 = r2 全画幅竖图缩放宽度（640×960），兼顾肖像卡高清细腻度与整卡/图包轻量化
@@ -186,8 +187,8 @@ R2_SCENE_SPECS = [
 ]
 
 # 现代透明立绘与现代气泡头像索引真源
-R2_SPRITE_DIR = ASSETS / "立绘" / "常服情绪" / "现代"
-R2_BUB_DIR = ASSETS / "气泡头像" / "现代"
+R2_SPRITE_DIR = ASSETS / "运行美术" / "r2" / "poses"
+R2_BUB_DIR = ASSETS / "运行美术" / "r2" / "faces"
 R2_NAME_TO_CODE = {"妮丝": "c1", "伊丝娜": "c2", "奥罗拉": "c3", "古兰": "c4"}
 
 R2_DEFAULT_ITEMS = [
@@ -230,7 +231,7 @@ R2_CHAR_OVERRIDES = {
         "rank": "数理系休学优等生",
         "relation": "妹妹 · 第七特护病房",
         "recordTitle": "演算草稿本与日记夹页",
-        "outfit": "淡蓝条纹病号服、米白柔软针织开衫与浅白发带双马尾",
+        "outfit": "蓝白条纹病号服与低侧马尾",
         "gear": "数理演算本、签字笔、床头小黄铜怀表",
         "vitalLabel": "住院与精力",
         "vitalState": "神智清醒 · 留意作息",
@@ -240,7 +241,7 @@ R2_CHAR_OVERRIDES = {
         "rank": "夜班检验技师",
         "relation": "院区同事 · 检验科",
         "recordTitle": "手机私密相册与随手便签",
-        "outfit": "圣白桦检验科白大褂、酒红高领内搭与挂绳工牌",
+        "outfit": "检验科白大褂、深色高领针织衫与长裤",
         "gear": "检验科工牌、热咖啡纸杯、随身手机",
         "vitalLabel": "作息与班次",
         "vitalState": "夜班机敏",
@@ -286,7 +287,7 @@ def _seal_json_str(obj: dict, prefix: str, seed: int) -> str:
     return prefix + base64.b64encode(masked).decode("ascii")
 
 
-def _webp_uri(img: Image.Image, quality: int, alpha_quality: int = 90) -> str:
+def _webp_uri(img: Image.Image, quality: int, alpha_quality: int = 100) -> str:
     buf = io.BytesIO()
     img.save(buf, format="WEBP", quality=quality, alpha_quality=alpha_quality, method=4)
     return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
@@ -308,6 +309,34 @@ def _resized(path: Path, width: int, mode: str = "RGBA") -> Image.Image:
         converted = im.convert(mode)
         height = round(converted.height * width / converted.width)
         return converted.resize((width, height), Image.Resampling.LANCZOS)
+
+
+ART = ASSETS / "运行美术"
+PACK_ID = "frost_pack_v2"
+ART_INDEX = json.loads((ART / "quality.json").read_text(encoding="utf-8"))
+
+def _art_uri(realm, group, code, key):
+    rel = f"{realm}/{group}/{code}/{key}.webp"
+    file = ART / rel
+    if hashlib.sha256(file.read_bytes()).hexdigest() != ART_INDEX[rel]["sha256"]:
+        raise ValueError("美术文件与清单不一致 " + rel)
+    return _webp_file_uri(file)
+
+def _looks(realm):
+    labels, variants = {}, {}
+    for row in Path(__file__).with_name("looks.txt").read_text(encoding="utf-8").splitlines():
+        if row.startswith("["):
+            side, code = row[1:-1].split()
+        elif row.strip() and side == realm:
+            key, label, *aliases = row.split()
+            if key in variants.get(code, {}):
+                raise ValueError(key)
+            labels.setdefault(code, {})[key] = [label, *aliases]
+            variants.setdefault(code, {})[key] = {"daily": _art_uri(realm, "looks", code, key)}
+    expected = {p for p in ART_INDEX if p.startswith(realm + "/looks/")}
+    if expected != {f"{realm}/looks/{c}/{key}.webp" for c in labels for key in labels[c]}:
+        raise ValueError("服装编号与实际图册不一致")
+    return labels, variants
 
 
 def _load_r2_avatars(bub_root: Path) -> dict:
@@ -338,7 +367,9 @@ def _load_r2_avatars(bub_root: Path) -> dict:
             png_rel = expr.get("png", "")
             webp_path = (bub_root / webp_rel) if webp_rel else None
             png_path = (bub_root / png_rel) if png_rel else None
-            if webp_path and webp_path.exists():
+            if bub_root == R2_BUB_DIR:
+                char_map[key] = _art_uri("r2", "faces", code, key)
+            elif webp_path and webp_path.exists():
                 char_map[key] = _webp_file_uri(webp_path)
             elif png_path and png_path.exists():
                 char_map[key] = _webp_uri(_resized(png_path, 176, "RGB"), 82)
@@ -379,16 +410,15 @@ def _build_r2_sealed_payload(r2_bub_dir: Path | None = None) -> tuple[str, dict]
         r2_poses[code] = {}
         r2_pose_actions[code] = {}
         for pose_item in ch_item["poses"]:
-            full_path = R2_SPRITE_DIR / pose_item["png"]
-            assert full_path.exists(), f"缺失现代透明立绘原图: {full_path}"
-            with Image.open(full_path) as pim:
-                r2_poses[code][pose_item["key"]] = _webp_uri(pim.convert("RGBA"), Q_POSE, Q_POSE_ALPHA)
+            r2_poses[code][pose_item["key"]] = _art_uri("r2", "poses", code, pose_item["key"])
             r2_pose_actions[code][pose_item["key"]] = pose_item.get("action", "")
 
     r2_avatars = _load_r2_avatars(r2_bub_dir if r2_bub_dir is not None else R2_BUB_DIR)
 
+    labels, variants = _looks("r2")
     payload = {
         "schema": "okh_r2_visual_v3",
+        "looks": labels, "outfitPoses": variants,
         "transparentPoses": True,
         "defaultScene": "s14",
         "userRank": "管床医师 · 课题组成员",
@@ -420,14 +450,14 @@ def _build_r2_sealed_payload(r2_bub_dir: Path | None = None) -> tuple[str, dict]
 
 def build(out_dir: Path, r2_bub_dir: Path | None = None) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
-    pose_root = ASSETS / "立绘" / "常服情绪" / "西幻"
-    bub_root = ASSETS / "气泡头像" / "西幻"
+    pose_root = ART / "r1" / "poses"
+    bub_root = ART / "r1" / "faces"
     pose_idx = json.loads((pose_root / "四人索引.json").read_text(encoding="utf-8"))
     bub_idx = json.loads((bub_root / "四人索引.json").read_text(encoding="utf-8"))
     pose_by_name = {c["name"]: c for c in pose_idx["characters"]}
     bub_by_name = {c["name"]: c for c in bub_idx["characters"]}
     outfit_pose_specs = [
-        ("c1", "winter", pose_root / "妮丝_霜叶谷冬装" / "索引.json"),
+        ("c1", "winter", ART / "r1" / "winter" / "索引.json"),
     ]
 
     meta_chars, poses, pose_actions, avatars, avatars_lite, emo_alias, pose_of_emo = [], {}, {}, {}, {}, {}, {}
@@ -444,12 +474,7 @@ def build(out_dir: Path, r2_bub_dir: Path | None = None) -> dict:
         pose_actions[code] = {}
         pose_of_emo[code] = {}
         for pose_item in pose_by_name[idx_name]["poses"]:
-            png_rel = pose_item.get("png")
-            if png_rel and (pose_root / png_rel).exists():
-                with Image.open(pose_root / png_rel) as pim:
-                    poses[code][pose_item["key"]] = _webp_uri(pim.convert("RGBA"), Q_POSE, Q_POSE_ALPHA)
-            else:
-                poses[code][pose_item["key"]] = _webp_file_uri(pose_root / pose_item["webp"])
+            poses[code][pose_item["key"]] = _art_uri("r1", "poses", code, pose_item["key"])
             pose_actions[code][pose_item["key"]] = pose_item.get("action", "")
             for bubble_key in pose_item.get("suggestedBubbleKeys", []):
                 pose_of_emo[code].setdefault(bubble_key, pose_item["key"])
@@ -460,8 +485,8 @@ def build(out_dir: Path, r2_bub_dir: Path | None = None) -> dict:
         for expr in bub_by_name[idx_name]["expressions"]:
             if expr["group"] == "特殊":
                 continue
-            ava_path = bub_root / expr["webp"]
-            avatars[code][expr["key"]] = _webp_file_uri(ava_path)
+            ava_path = ART / "r1" / "faces" / code / (expr["key"] + ".webp")
+            avatars[code][expr["key"]] = _art_uri("r1", "faces", code, expr["key"])
             avatars_lite[code][expr["key"]] = _webp_uri(_resized(ava_path, 144, "RGB"), 76)
             emo_alias[code][expr["key"]] = expr["key"]
             emo_alias[code][expr["name"]] = expr["key"]
@@ -479,12 +504,7 @@ def build(out_dir: Path, r2_bub_dir: Path | None = None) -> dict:
         oidx = json.loads(idx_file.read_text(encoding="utf-8"))
         variant_poses, variant_actions = {}, {}
         for pose_item in oidx.get("poses", []):
-            png_rel = pose_item.get("png")
-            if png_rel and (pose_root / png_rel).exists():
-                with Image.open(pose_root / png_rel) as pim:
-                    variant_poses[pose_item["key"]] = _webp_uri(pim.convert("RGBA"), Q_POSE, Q_POSE_ALPHA)
-            elif pose_item.get("webp") and (pose_root / pose_item["webp"]).exists():
-                variant_poses[pose_item["key"]] = _webp_file_uri(pose_root / pose_item["webp"])
+            variant_poses[pose_item["key"]] = _art_uri("r1", "winter", code, pose_item["key"])
             variant_actions[pose_item["key"]] = pose_item.get("action", "")
         if variant_poses:
             outfit_poses.setdefault(code, {})[outfit_key] = variant_poses
@@ -492,6 +512,9 @@ def build(out_dir: Path, r2_bub_dir: Path | None = None) -> dict:
             if oidx.get("outfitDesc"):
                 outfit_descs.setdefault(code, {})[outfit_key] = oidx["outfitDesc"]
 
+    labels, new_poses = _looks("r1")
+    for code, variants in new_poses.items():
+        outfit_poses.setdefault(code, {}).update(variants)
     wp_dir = FOUR_SCENES_PREVIEW / "wp"
     watch_root = ASSETS / "怀表" / "本体与分层"
     watch = {}
@@ -522,11 +545,14 @@ def build(out_dir: Path, r2_bub_dir: Path | None = None) -> dict:
         wp_tile = wp_dir / f"{tile_id}.webp"
         tile_src = wp_tile if wp_tile.exists() else (tile_root / full_name)
         assert tile_src.exists(), f"缺失怀表底纹原图: {tile_src}"
-        tiles[tile_id] = _webp_uri(_resized(tile_src, TILE_SCALE_WIDTH, "RGB"), Q_TILE)
+        tiles[tile_id] = _webp_file_uri(wp_tile) if wp_tile.exists() else _webp_uri(_resized(tile_src, TILE_SCALE_WIDTH, "RGB"), Q_TILE)
 
+    grain = io.BytesIO()
+    with Image.open(wp_dir / "grain.jpg") as source:
+        source.save(grain, format="WEBP", lossless=True)
     decor = {
-        "grain": _raw_uri(FOUR_SCENES_PREVIEW / "wp" / "grain.jpg", "image/jpeg"),
-        "leaf": _raw_uri(FOUR_SCENES_PREVIEW / "wp" / "leaf.svg", "image/svg+xml"),
+        "grain": "data:image/webp;base64," + base64.b64encode(grain.getvalue()).decode("ascii"),
+        "leaf": _webp_file_uri(ART / "leaf.webp"),
     }
 
     zero = {
@@ -559,16 +585,20 @@ def build(out_dir: Path, r2_bub_dir: Path | None = None) -> dict:
 
     sealed_r2, r2_stats = _build_r2_sealed_payload(r2_bub_dir)
 
+    if r2_bub_dir is None and r2_stats["r2Avatars"] != 95:
+        raise ValueError("现代日常头像应为 95 张")
+
     # 1. 完整离线版资源包（全量内嵌 + 密封 r2）
     bundle_full = {
         "schema": "frost_ui_assets_v3",
         "packMode": "full",
-        "packId": "frost_pack_v1",
+        "packId": PACK_ID,
         "chars": meta_chars,
         "emoAlias": emo_alias,
         "poseOfEmo": pose_of_emo,
         "poseActions": pose_actions,
         "poses": poses,
+        "looks": labels,
         "outfitPoses": outfit_poses,
         "outfitPoseActions": outfit_pose_actions,
         "outfitDescs": outfit_descs,
@@ -590,7 +620,7 @@ def build(out_dir: Path, r2_bub_dir: Path | None = None) -> dict:
     bundle_lite = {
         "schema": "frost_ui_assets_v3",
         "packMode": "lite",
-        "packId": "frost_pack_v1",
+        "packId": PACK_ID,
         "chars": meta_chars,
         "emoAlias": emo_alias,
         "poseOfEmo": pose_of_emo,
@@ -613,11 +643,13 @@ def build(out_dir: Path, r2_bub_dir: Path | None = None) -> dict:
     raw_lite = json.dumps(bundle_lite, ensure_ascii=False, separators=(",", ":"))
     (out_dir / "ui_assets_lite.json").write_text(raw_lite, encoding="utf-8")
 
-    # 3. 去语义加密单文件图包（frost_pack_v1.okhp：普通相册与文件管理器不可预览任何单图，供轻版一键导入持久化至 IndexedDB）
+    # 3. 去语义加密单文件图包（frost_pack_v2.okhp：普通相册与文件管理器不可预览任何单图，供轻版一键导入持久化至 IndexedDB）
     ext_pack_obj = {
-        "packId": "frost_pack_v1",
+        "packId": PACK_ID,
         "schema": "okhp_v1",
         "poses": poses,
+        "avatars": avatars,
+        "looks": labels,
         "outfitPoses": outfit_poses,
         "scenes": scenes,
         "inlays": inlays,
@@ -626,7 +658,7 @@ def build(out_dir: Path, r2_bub_dir: Path | None = None) -> dict:
     }
     ext_raw = json.dumps(ext_pack_obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     okhp_bytes = OKHP_MAGIC + _stream_mask_bytes(ext_raw, OKHP_STREAM_SEED)
-    (out_dir / "frost_pack_v1.okhp").write_bytes(okhp_bytes)
+    (out_dir / "frost_pack_v2.okhp").write_bytes(okhp_bytes)
 
     return {
         "bytes": len(raw_full.encode("utf-8")),

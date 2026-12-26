@@ -1,0 +1,253 @@
+{
+  "world": "西幻",
+  "characters": [
+    {
+      "name": "妮丝",
+      "outfits": [
+        {
+          "id": "W02",
+          "name": "法师校服",
+          "webp": "c1/W02.webp",
+          "sha256": "ffbf7a79f7340055d80f41464bdd9ad185d67cdee1025613773201be2df6d502"
+        },
+        {
+          "id": "W03",
+          "name": "旅行服",
+          "webp": "c1/W03.webp",
+          "sha256": "5eee1f7d20d13a413eb1156134b5fa237db1c802bca3d59295b4d89ff1b60a96"
+        },
+        {
+          "id": "W04",
+          "name": "清晨寝衣",
+          "webp": "c1/W04.webp",
+          "sha256": "98983b52c4bc7dbb31e2c39675ef087bb0c99511d4b2db5d28092fcf3e9b7c72"
+        },
+        {
+          "id": "W05",
+          "name": "法术研究服",
+          "webp": "c1/W05.webp",
+          "sha256": "1e3e863d972649f93047d2f72d5613f008d1543a2917f4d51efaf5564cb0e5f5"
+        },
+        {
+          "id": "W06",
+          "name": "草药学",
+          "webp": "c1/W06.webp",
+          "sha256": "55444d70a40391a45d2fd3ce4f748cf56fe16b959f5952adbaacc5b2d7099161"
+        },
+        {
+          "id": "W07",
+          "name": "夏日果园",
+          "webp": "c1/W07.webp",
+          "sha256": "9a3999fdd307f85a74bed2c5700fc29ce72bef5feb706009f9bd7a92208617e0"
+        },
+        {
+          "id": "W08A",
+          "name": "舞会礼服_双马尾",
+          "webp": "c1/W08A.webp",
+          "sha256": "f9637bb6cc01791a88b67918eba7624edfcf4df72370546d0b5fa77db2d842a6"
+        },
+        {
+          "id": "W09",
+          "name": "庆典服",
+          "webp": "c1/W09.webp",
+          "sha256": "4e7b1aae4d48e510c1697a72f23621ce27a11442202710a1b8211b0986efa92b"
+        },
+        {
+          "id": "W10",
+          "name": "夜读",
+          "webp": "c1/W10.webp",
+          "sha256": "b08d65ab74beb20c1e6be7a028c52274e034a1a37547ca150acdd52dca2c5350"
+        },
+        {
+          "id": "W11",
+          "name": "雨天出行",
+          "webp": "c1/W11.webp",
+          "sha256": "7a3a3ed595ab3a25ecce703ea73bdd94d3706b0ede8ce330ad18d5c347d87d8f"
+        },
+        {
+          "id": "W12",
+          "name": "战地服",
+          "webp": "c1/W12.webp",
+          "sha256": "2f99308e002bc865c33830ea8be973cb6438b89aabed8f91c468d01272994474"
+        },
+        {
+          "id": "W14",
+          "name": "海边白裙",
+          "webp": "c1/W14.webp",
+          "sha256": "b62fbebbadf5061b7da2b43c1cf964cb627930bb5d3b8638be5650108a373f86"
+        },
+        {
+          "id": "W15",
+          "name": "海边泳装",
+          "webp": "c1/W15.webp",
+          "sha256": "9d61cb30e9cd7e8609693722920e1846614d696033a5a4afab5deed40766fdaa"
+        }
+      ]
+    },
+    {
+      "name": "伊丝娜",
+      "outfits": [
+        {
+          "id": "W03",
+          "name": "市集约会",
+          "webp": "c2/W03.webp",
+          "sha256": "3491948b315ae636f2296dd4537d62b8780f7c5200feb69b7438e6782e0e611e"
+        },
+        {
+          "id": "W04",
+          "name": "睡醒",
+          "webp": "c2/W04.webp",
+          "sha256": "6d0bbb4c83b20d10045c2e10fcd781dcf1484557145903e8238a0ad4429cde61"
+        },
+        {
+          "id": "W05",
+          "name": "冬日驿站",
+          "webp": "c2/W05.webp",
+          "sha256": "f144ce5e4d5845ed2fe0f5e28c46eb15f977bcb6734d1fc67e81e9af9d4f9da3"
+        },
+        {
+          "id": "W06",
+          "name": "暮潮",
+          "webp": "c2/W06.webp",
+          "sha256": "9a55f6aa1712ce114f04ba6738c8c176f4997e6d4be132906232b147c37a6b23"
+        },
+        {
+          "id": "W07",
+          "name": "初穿礼裙",
+          "webp": "c2/W07.webp",
+          "sha256": "e3a3b5458eb16bb9bd6ec6d1a489189a3e12b9ba7c09e9c430abced8792454d2"
+        }
+      ]
+    },
+    {
+      "name": "奥罗拉",
+      "outfits": [
+        {
+          "id": "W03",
+          "name": "布市挑缎带",
+          "webp": "c3/W03.webp",
+          "sha256": "7fcbfc8e9530135002fa1af8ff770c47dbe41752fce036e5a891d2cf7a4c2fd5"
+        },
+        {
+          "id": "W04",
+          "name": "麦穗勿忘我",
+          "webp": "c3/W04.webp",
+          "sha256": "b6ab8d4d50d9bdb61f5518422f3b3006e9cd7ed7acfee909b8ff793df60f99ef"
+        },
+        {
+          "id": "W05",
+          "name": "月夜书页",
+          "webp": "c3/W05.webp",
+          "sha256": "7b84a1cd3e6085c8a6e5cc826969d3639a21815bb44208903d0dc613ac216300"
+        },
+        {
+          "id": "W06",
+          "name": "破晓守灯",
+          "webp": "c3/W06.webp",
+          "sha256": "a6ecadacccd20c1902e648dac35bc55c0f90012228de5175568f4ce31047a676"
+        },
+        {
+          "id": "W07",
+          "name": "山路岔口",
+          "webp": "c3/W07.webp",
+          "sha256": "b9dfb113be7befc41d13abdfec0c4a4e91230d19f05754cdda5d1e29a73b946a"
+        },
+        {
+          "id": "W08",
+          "name": "初雪",
+          "webp": "c3/W08.webp",
+          "sha256": "6d98ad8e87841318170edc34a7d2aa87ec7f29d40c05778f77978c36328d25ee"
+        },
+        {
+          "id": "W09",
+          "name": "果园",
+          "webp": "c3/W09.webp",
+          "sha256": "d5a19a71a808d95d63d2857dd6c1d0deffc364b10c00127f459ff38ed1b7d897"
+        },
+        {
+          "id": "W10",
+          "name": "雾蓝约会",
+          "webp": "c3/W10.webp",
+          "sha256": "bda8c0f930761d3298717ee0e9ebd5fa655d545fad2293a88ddff8074947c2ed"
+        },
+        {
+          "id": "W11",
+          "name": "石榴花约会",
+          "webp": "c3/W11.webp",
+          "sha256": "7a705203ed764804dd63e34ae2d672590e7b8586f4c7b10b33cdbf34f3c3a3cb"
+        },
+        {
+          "id": "W12",
+          "name": "第一支舞",
+          "webp": "c3/W12.webp",
+          "sha256": "c4165999322204fc976825626f0a1ffd07e3461ff84535f32d8cdb562f299f4f"
+        },
+        {
+          "id": "W13",
+          "name": "夏日海湾",
+          "webp": "c3/W13.webp",
+          "sha256": "fbe9729adb70983a06e6c6c5ca24fb7d7bdc1a5f0b5e20a76a4fd74bbcfa0032"
+        }
+      ]
+    },
+    {
+      "name": "古兰",
+      "outfits": [
+        {
+          "id": "W04",
+          "name": "兔子袖口",
+          "webp": "c4/W04.webp",
+          "sha256": "2268a0732b81339ed77314fbe823db06d4c472221a5a6de72da539093aaa1384"
+        },
+        {
+          "id": "W05",
+          "name": "山口远眺",
+          "webp": "c4/W05.webp",
+          "sha256": "8ca57707b5073df30e9de158ebebdc75411a482187e1b8f7e5be2a0f0f52f60a"
+        },
+        {
+          "id": "W06",
+          "name": "草莓披肩",
+          "webp": "c4/W06.webp",
+          "sha256": "2763369bd781d07b7dfa1a693461f6c52f5a85f0997f576b6be9d07c51387847"
+        },
+        {
+          "id": "W07",
+          "name": "垂耳兔领针",
+          "webp": "c4/W07.webp",
+          "sha256": "b251126d149c3db8016d301018e9f9cdc1f687298ee7c2e1d3cb073dddff2efd"
+        },
+        {
+          "id": "W08",
+          "name": "樱桃格纹包",
+          "webp": "c4/W08.webp",
+          "sha256": "401a7d47d38894c0d03ac57038a06106e0520d25aa0aa94e8da45ccf189549a6"
+        },
+        {
+          "id": "W09",
+          "name": "初夏碎花裙",
+          "webp": "c4/W09.webp",
+          "sha256": "9be97ffca1c6bc2e43ab43d1bdf10dd6f7668ad7a95bc0bf05b02b8235c1d7c6"
+        },
+        {
+          "id": "W10",
+          "name": "蔷薇洋裙",
+          "webp": "c4/W10.webp",
+          "sha256": "798b9e9f53f94f3636721749c4d4bc6109c4ae580fa7167217b99d84cb810a8b"
+        },
+        {
+          "id": "W11",
+          "name": "暮桥之约",
+          "webp": "c4/W11.webp",
+          "sha256": "e2b27aa87786a714bc9ccd932ecdcb872f3a02cbfd81a34fab499bb8f79de1b4"
+        },
+        {
+          "id": "W12",
+          "name": "授剑礼",
+          "webp": "c4/W12.webp",
+          "sha256": "9b4e1c315b639d1ba5141ff519dbc4311bafc337b5db2453c55f3c92c9ab6116"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,415 @@
+{
+  "world": "现代",
+  "characters": [
+    {
+      "name": "妮丝",
+      "outfits": [
+        {
+          "id": "M01",
+          "name": "春日常服",
+          "webp": "c1/M01.webp",
+          "sha256": "e7a5e38b6a8075f0f183e7b46c67a661ab31f9c97a3590df87cca5b3aee3bba3"
+        },
+        {
+          "id": "M02",
+          "name": "夏日常服",
+          "webp": "c1/M02.webp",
+          "sha256": "af11fe7c3643a4f692ae9d081506259c6d349a6cdf370c1e5bf7d8c458b57404"
+        },
+        {
+          "id": "M03",
+          "name": "秋日常服",
+          "webp": "c1/M03.webp",
+          "sha256": "e2f34835c7c77288e1d047becee504d47ace4557824bb744a423fb6a88c2b229"
+        },
+        {
+          "id": "M04",
+          "name": "冬日常服",
+          "webp": "c1/M04.webp",
+          "sha256": "ebd4ad9e43860309b34754bc44791395a7d2aa1e8839adf3b65d62d9a5dc349d"
+        },
+        {
+          "id": "M05",
+          "name": "居家便服",
+          "webp": "c1/M05.webp",
+          "sha256": "c5b842ff2987c98ec605239fa5f3f764edb7c46869507e4b5e4e4a8c014454df"
+        },
+        {
+          "id": "M06",
+          "name": "睡前",
+          "webp": "c1/M06.webp",
+          "sha256": "11f4d1944cc9a2048ed42f9b64e79013f82c4f9aa84dde4e9ed6af73a1ced95f"
+        },
+        {
+          "id": "M07",
+          "name": "早八",
+          "webp": "c1/M07.webp",
+          "sha256": "1cfa53f7ea1dd4fd7c9ce6558d09a4025feb638212ffd7f907ab41a264387293"
+        },
+        {
+          "id": "M08",
+          "name": "自习",
+          "webp": "c1/M08.webp",
+          "sha256": "e2aa2bafde231df0ed017360d3365e23baf9864e816a1dcddeb3dae83ce4913f"
+        },
+        {
+          "id": "M09",
+          "name": "答辩",
+          "webp": "c1/M09.webp",
+          "sha256": "d9096dc2471ec80a5a338f71fe48f324b55f53986197fd4786a5559664b5fefc"
+        },
+        {
+          "id": "M10",
+          "name": "运动",
+          "webp": "c1/M10.webp",
+          "sha256": "35098f980d4436eabbd1ec514fa670c01d288ef1f5727d1a92baf6fd63a7cd74"
+        },
+        {
+          "id": "M11",
+          "name": "春日出游",
+          "webp": "c1/M11.webp",
+          "sha256": "407d060aaecc399f025587a8cb8c6a35bea2475fffc98c24b4b8880e4e7bd378"
+        },
+        {
+          "id": "M13",
+          "name": "轻熟约会",
+          "webp": "c1/M13.webp",
+          "sha256": "abedbf0315d26ad2afe023ed77637d19246f26c8382dada4a53f11f1d9f97de0"
+        },
+        {
+          "id": "M14",
+          "name": "游乐园",
+          "webp": "c1/M14.webp",
+          "sha256": "94699cfbd47c16aa7bd2690a970b6a976370ab827724d16c028463deff1d1edc"
+        },
+        {
+          "id": "M15",
+          "name": "海边泳装",
+          "webp": "c1/M15.webp",
+          "sha256": "a55500a6c8aa6bc94a3564b7d15ae9fba45ba6f6f6b690326107b05641563a22"
+        },
+        {
+          "id": "M16",
+          "name": "圣诞约会",
+          "webp": "c1/M16.webp",
+          "sha256": "c02a3caa544d74225c35a0b29633c28f5fe75afcd7805585f80f10057b38d34f"
+        },
+        {
+          "id": "M17",
+          "name": "正式晚宴",
+          "webp": "c1/M17.webp",
+          "sha256": "046426bc51a497bca9839383ca78f9dc9822eec46650ddc7d4c6aaf9a0fcb6a7"
+        },
+        {
+          "id": "M19",
+          "name": "病房日常",
+          "webp": "c1/M19.webp",
+          "sha256": "9ca19e1691780ee11b45679f73ee0618dc5493dae6c8a47ca7fc5f71b2aca1a4"
+        },
+        {
+          "id": "M20",
+          "name": "医院散步",
+          "webp": "c1/M20.webp",
+          "sha256": "2b1c68c377a6dac2978aca07cfc81ccd0c511ad47db117b954f4a28fb4b2d8f8"
+        },
+        {
+          "id": "M21",
+          "name": "短暂外出",
+          "webp": "c1/M21.webp",
+          "sha256": "2b1eb61fde820d6274c74f4a0a6263575e58a22b7a152c78b4fc965c03c21dea"
+        },
+        {
+          "id": "M22",
+          "name": "康复纪念_张嘴笑",
+          "webp": "c1/M22.webp",
+          "sha256": "c569bd3222e4225c7f0fab9d7bac9e96f77880af0a80c0c22188c4e6babb0d2c"
+        }
+      ]
+    },
+    {
+      "name": "伊丝娜",
+      "outfits": [
+        {
+          "id": "M01",
+          "name": "唱片店",
+          "webp": "c2/M01.webp",
+          "sha256": "da79284816c79282705495b0fd3879cf334c1cc8a216f9d934551c1ec1eacbde"
+        },
+        {
+          "id": "M02",
+          "name": "桥上盛夏",
+          "webp": "c2/M02.webp",
+          "sha256": "05094505a26bf81b67bf3c2452b831de50b6cfee5e5d89b7ff61006c53a22e88"
+        },
+        {
+          "id": "M03",
+          "name": "起风的站台",
+          "webp": "c2/M03.webp",
+          "sha256": "e53eddaf2e2185af6d788c874a4a01fe334da0ec5b3733f4051b66a9013b3482"
+        },
+        {
+          "id": "M04",
+          "name": "烫嘴的红薯",
+          "webp": "c2/M04.webp",
+          "sha256": "1ff8ac448b1b9f3f0c064bedb23616a25c353c2227db323ac5a070e8722d09b7"
+        },
+        {
+          "id": "M05",
+          "name": "抱毯",
+          "webp": "c2/M05.webp",
+          "sha256": "3bd4869ad7c6b2e34b95718fdae0b5d1dc24a02ba88ea8556a6c6d41ef60f13c"
+        },
+        {
+          "id": "M06",
+          "name": "刚睡醒",
+          "webp": "c2/M06.webp",
+          "sha256": "271a4b2b1d6d73ac9b2f92e9405c47b885bf17bf6ad5df0309df2db3fb28e6c6"
+        },
+        {
+          "id": "M07",
+          "name": "晨跑",
+          "webp": "c2/M07.webp",
+          "sha256": "4ea4fb0b5ba77937a7adf152daa8f089e6911472a7bd09f97fe1a055f0c22581"
+        },
+        {
+          "id": "M08",
+          "name": "雨夜",
+          "webp": "c2/M08.webp",
+          "sha256": "b987fecf9e7cfef10bc8dbe1956a6b0a4b864ebc3d48c72c6fb53741fb72bee8"
+        },
+        {
+          "id": "M09",
+          "name": "电影票",
+          "webp": "c2/M09.webp",
+          "sha256": "6210ec66fab146ac40f7060df3d1a0ef10a564e9cc3366382d35fccc1f9d0bd4"
+        },
+        {
+          "id": "M10",
+          "name": "抓娃娃",
+          "webp": "c2/M10.webp",
+          "sha256": "cb1ca2f186b64df70945999e35a3660b59ab1e3f518b49d9a409f83064406e30"
+        },
+        {
+          "id": "M11",
+          "name": "海边",
+          "webp": "c2/M11.webp",
+          "sha256": "9fa6b142c3ec2d40aedeeb91584b49d2fd98c802e8cc951f44838cdd3f088304"
+        },
+        {
+          "id": "M12",
+          "name": "小黑裙",
+          "webp": "c2/M12.webp",
+          "sha256": "dce30bd744d633674bf0e6c6af67f7e13c4dd06c0cac4969430b668ba8ab3fe9"
+        },
+        {
+          "id": "M14",
+          "name": "检验交接",
+          "webp": "c2/M14.webp",
+          "sha256": "ada76949a8365d1ecd8ff25ab8beb82d0d75c359a90030352f1ad042578f35a9"
+        },
+        {
+          "id": "M15",
+          "name": "夜班以后",
+          "webp": "c2/M15.webp",
+          "sha256": "0a2857d45c52d0167c90d1c1a40d6c0a4775e3169a2c14aa2d4e5410943ac375"
+        },
+        {
+          "id": "M16",
+          "name": "班车",
+          "webp": "c2/M16.webp",
+          "sha256": "9cce3862b991db4e6a34954707fb41f7e3f591898c0dba8eecad33dc2fb4875c"
+        },
+        {
+          "id": "M17",
+          "name": "旧物集市",
+          "webp": "c2/M17.webp",
+          "sha256": "e1e6d7b90c70ea25e8f69eeab34ba8012278d6718511c03cba0b4bcb00c74a97"
+        },
+        {
+          "id": "M19",
+          "name": "圣诞夜",
+          "webp": "c2/M19.webp",
+          "sha256": "fce2fc080acd0cd1fbe7c4ba40431396b563a63a5226b8888299fbfe6eaa4aa2"
+        },
+        {
+          "id": "M20",
+          "name": "音乐节",
+          "webp": "c2/M20.webp",
+          "sha256": "fbfdab29f2a281e31aa3cfb81f7ea08ab2c5cf99f8bfe4cb76e6d7a2467f14be"
+        },
+        {
+          "id": "M21",
+          "name": "生日",
+          "webp": "c2/M21.webp",
+          "sha256": "2164e920b4e5e6438962893b70debb0c314078d45a87b2bb2893d154bd2c527e"
+        },
+        {
+          "id": "M22",
+          "name": "河畔夏夜",
+          "webp": "c2/M22.webp",
+          "sha256": "302c5fcd255817c7749b950c9e6512d493a17eff7979149ba99f4e3b72fadeae"
+        }
+      ]
+    },
+    {
+      "name": "奥罗拉",
+      "outfits": [
+        {
+          "id": "M01",
+          "name": "花店门前",
+          "webp": "c3/M01.webp",
+          "sha256": "900cdcd37adc7da49da60b976666a1e6171f01a93e708644e2850ee4b2925459"
+        },
+        {
+          "id": "M03",
+          "name": "周日晨光",
+          "webp": "c3/M03.webp",
+          "sha256": "2dd88fbf2ac7bd38ab7e43064e02165be65509d2f4cad60c501747a38168ea89"
+        },
+        {
+          "id": "M04",
+          "name": "睡前梳妆",
+          "webp": "c3/M04.webp",
+          "sha256": "1b385a8682a4eb0e39ac55c473a47be2ebac96667ae6a7ba7376bb2ca64e211b"
+        },
+        {
+          "id": "M05",
+          "name": "玛德琳",
+          "webp": "c3/M05.webp",
+          "sha256": "d15af84e0c88135d597f8c5c3a9eedc5ff71a81ff1cbdeeb314ac0c4dd2facf1"
+        },
+        {
+          "id": "M06",
+          "name": "电车午后",
+          "webp": "c3/M06.webp",
+          "sha256": "e24c55a5e68cf4f06ac82f57564772122aa97cb59af6f2d96179d3f4f6a9c73f"
+        },
+        {
+          "id": "M07",
+          "name": "银杏树下",
+          "webp": "c3/M07.webp",
+          "sha256": "a1994ea5e449eb5412834761e65f9d10ff20b91c6b3d816bc562fdf0412f9a92"
+        },
+        {
+          "id": "M08",
+          "name": "冬日暖杯",
+          "webp": "c3/M08.webp",
+          "sha256": "edfc171848d85366f579ad543d6a83cfe90a10a46418417e8a71365117cadb15"
+        },
+        {
+          "id": "M09",
+          "name": "轮到我拍你了",
+          "webp": "c3/M09.webp",
+          "sha256": "c51e9d9dab561183e9cc754db38e660eb8be6ffc82f27722cc88165a1337861e"
+        },
+        {
+          "id": "M10",
+          "name": "音乐厅外",
+          "webp": "c3/M10.webp",
+          "sha256": "8ad296cf4e1b785cb73c240223258844a44a334bb607479db45f278fc7c08236"
+        },
+        {
+          "id": "M11",
+          "name": "正式入席",
+          "webp": "c3/M11.webp",
+          "sha256": "578d810243ae99db1f2b623d4618fa0e8fc4815ed42f940f7332402c5393d8a5"
+        },
+        {
+          "id": "M12",
+          "name": "浪花正好",
+          "webp": "c3/M12.webp",
+          "sha256": "2272cf54c90a94e2847ffaf0efac8fb8e06cd7bc93f67c82dc9635a28e1bc47b"
+        }
+      ]
+    },
+    {
+      "name": "古兰",
+      "outfits": [
+        {
+          "id": "M02",
+          "name": "校内授课",
+          "webp": "c4/M02.webp",
+          "sha256": "18d6b1c45648a0a0127027e50f6e0ee383ba9cab6c0c88f35ea2cffb44089b78"
+        },
+        {
+          "id": "M03",
+          "name": "学术会议",
+          "webp": "c4/M03.webp",
+          "sha256": "28716caf8f52cb73748b71aa328a0f0aa07a935f782500be5f86cc9337e83785"
+        },
+        {
+          "id": "M04",
+          "name": "下班路上",
+          "webp": "c4/M04.webp",
+          "sha256": "1a075ff1cd49b05789fa8c8052faeaa5461185179e1a55535e757e43821274df"
+        },
+        {
+          "id": "M05",
+          "name": "美术馆",
+          "webp": "c4/M05.webp",
+          "sha256": "cb95306efda5eb6d12d79c8e57926cb47caefdefacfcddd1de9606971d538bad"
+        },
+        {
+          "id": "M06",
+          "name": "初冬檐下",
+          "webp": "c4/M06.webp",
+          "sha256": "16712e9cee8739072c839480a2b80ddb19bc68b369edc86493431dea287bd76e"
+        },
+        {
+          "id": "M07",
+          "name": "露台咖啡",
+          "webp": "c4/M07.webp",
+          "sha256": "94377b1d66444f78d597e194ef39ef46d8b108625c6cfb19d90770a50570c36a"
+        },
+        {
+          "id": "M08",
+          "name": "海豹手机壳",
+          "webp": "c4/M08.webp",
+          "sha256": "ede1f7b623b9cf8bb7ecfa595bf84fa159c0b0331a6ef80931df2582644bfd87"
+        },
+        {
+          "id": "M08b",
+          "name": "海岸列车",
+          "webp": "c4/M08b.webp",
+          "sha256": "b5e0ec23e5ce0b9c94edb265fcc7d557bdc0971f9f64e01f99fc1d97d5420262"
+        },
+        {
+          "id": "M09",
+          "name": "古兰式的古兰",
+          "webp": "c4/M09.webp",
+          "sha256": "dab75a20ae9d823216bef9ff6674e4d1a75c87a5dc456013684a9c176ccd113f"
+        },
+        {
+          "id": "M10",
+          "name": "山湖晨钓",
+          "webp": "c4/M10.webp",
+          "sha256": "0c65a086300428ba18ae2a79f89f01797866dc318940059a84b56bc6d3e9f890"
+        },
+        {
+          "id": "M11",
+          "name": "守着泡芙",
+          "webp": "c4/M11.webp",
+          "sha256": "af121eafdff448b30fcb4468572e79a48573b84e78c8d77c238c8b6070c5c625"
+        },
+        {
+          "id": "M12",
+          "name": "海豹睡衣",
+          "webp": "c4/M12.webp",
+          "sha256": "3c99db7011457007f1388dfdebcdf4c3e19a52817da184154f4da6785209c0c7"
+        },
+        {
+          "id": "M13",
+          "name": "音乐会门票",
+          "webp": "c4/M13.webp",
+          "sha256": "8e068a706ef0ec0c1aef81b4c4220e60b33f756f226bca0ca098ed976040dffa"
+        },
+        {
+          "id": "M14",
+          "name": "最重要的是太阳帽",
+          "webp": "c4/M14.webp",
+          "sha256": "7f0aeae1a54828c2b047719d99fc157b65a6a0efd5ecd761677d8754814d125a"
+        }
+      ]
+    }
+  ]
+}

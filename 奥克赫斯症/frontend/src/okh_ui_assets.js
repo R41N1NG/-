@@ -22,7 +22,10 @@ OKH.assets = (function () {
 
   function _base64ToBytes(b64) {
     const clean = String(b64 || '').replace(/[^A-Za-z0-9+/=]/g, '');
-    const out = [];
+    if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(clean);
+    // Keep memory bounded in older WebViews.
+    const out = new Uint8Array(Math.ceil(clean.length * .75));
+    let at = 0;
     for (let i = 0; i < clean.length; i += 4) {
       const c0 = BASE64_ABC.indexOf(clean[i]);
       const c1 = BASE64_ABC.indexOf(clean[i + 1]);
@@ -30,11 +33,11 @@ OKH.assets = (function () {
       const c3 = clean[i + 3] === '=' ? -1 : BASE64_ABC.indexOf(clean[i + 3]);
       if (c0 < 0 || c1 < 0) break;
       const triple = (c0 << 18) | (c1 << 12) | ((c2 > 0 ? c2 : 0) << 6) | (c3 > 0 ? c3 : 0);
-      out.push((triple >>> 16) & 0xff);
-      if (c2 >= 0) out.push((triple >>> 8) & 0xff);
-      if (c3 >= 0) out.push(triple & 0xff);
+      out[at++] = (triple >>> 16) & 0xff;
+      if (c2 >= 0) out[at++] = (triple >>> 8) & 0xff;
+      if (c3 >= 0) out[at++] = triple & 0xff;
     }
-    return new Uint8Array(out);
+    return out.subarray(0, at);
   }
 
   function _unmaskBytes(bytes, seed) {
@@ -182,7 +185,10 @@ OKH.assets = (function () {
     }
 
     function _applyExternalPackObj(packObj) {
-      if (!packObj || typeof packObj !== 'object') return false;
+      if (!packObj || typeof packObj !== 'object' || packMode !== 'lite' || packObj.packId !== packId) return false;
+      if (packId === 'frost_pack_v2' && (!packObj.avatars || !packObj.looks || !packObj.outfitPoses || !packObj.sealedR2)) return false;
+      if (packObj.avatars) data.avatars = packObj.avatars;
+      if (packObj.looks) data.looks = packObj.looks;
       if (packObj.poses) data.poses = packObj.poses;
       if (packObj.outfitPoses) data.outfitPoses = packObj.outfitPoses;
       if (packObj.scenes) data.scenes = packObj.scenes;
@@ -260,7 +266,7 @@ OKH.assets = (function () {
     async function importExternalPack(rawBuffer) {
       const parsed = _decodeOkhpBuffer(rawBuffer);
       if (!parsed.ok) return parsed;
-      _applyExternalPackObj(parsed.pack);
+      if (!_applyExternalPackObj(parsed.pack)) return { ok: false, reason: '请导入与此卡配套的图包' };
       const cached = await _idbPut(winRef, packId, rawBuffer instanceof Uint8Array ? rawBuffer.slice() : new Uint8Array(rawBuffer));
       return { ok: true, cached: cached, status: packStatus() };
     }
@@ -277,6 +283,8 @@ OKH.assets = (function () {
     async function clearCachedPack() {
       await _idbDelete(winRef, packId);
       if (packMode === 'lite') {
+        data.avatars = bundle.avatars;
+        data.looks = {};
         data.poses = {};
         data.outfitPoses = {};
         data.scenes = {};
@@ -335,18 +343,48 @@ OKH.assets = (function () {
       }
       return '';
     }
-    function hasOutfit(who, outfitKey) {
-      if (activeRealm === 'r2') return false;
-      return Boolean(outfitKey && data.outfitPoses && data.outfitPoses[who] && data.outfitPoses[who][outfitKey]);
+    function lookData() {
+      return activeRealm === 'r2' ? (_ensureR2Decoded() || {}) : data;
+    }
+    function variantOf(who, key) {
+      if (!key) return null;
+      const m = lookData().outfitPoses;
+      const set = m && m[who];
+      return set && Object.prototype.hasOwnProperty.call(set, key) ? set[key] : null;
+    }
+    function hasOutfit(who, key) { return !!variantOf(who, key); }
+    function listLooks(who) {
+      const catalog = lookData().looks;
+      const map = (catalog && catalog[who]) || {};
+      const rows = Object.keys(map).filter(function (key) { return hasOutfit(who, key); })
+        .map(function (key) { return { key: key, name: map[key][0] }; });
+      if (hasOutfit(who, 'winter')) rows.unshift({key:'winter', name:'霜叶谷冬装'});
+      return rows;
     }
     function outfitDesc(who, outfitKey) {
-      if (activeRealm === 'r2') return '';
-      if (!outfitKey || !data.outfitDescs || !data.outfitDescs[who]) return '';
-      return data.outfitDescs[who][outfitKey] || '';
+      const info = lookData();
+      const looks = info.looks && info.looks[who];
+      if (looks && hasOutfit(who, outfitKey) && looks[outfitKey]) return looks[outfitKey][0];
+      return (info.outfitDescs && info.outfitDescs[who] && info.outfitDescs[who][outfitKey]) || '';
     }
     function resolveOutfitKey(who, sceneObj, explicitOutfitText) {
-      if (activeRealm === 'r2' || !hasOutfit(who, 'winter')) return '';
       const text = String(explicitOutfitText || '').trim();
+      if (text) {
+        if (/^(?:换回|穿回|恢复)?(?:默认|日常|原来[的那套]*)?(?:常服|原装|默认装束)$/.test(text)) return '';
+        const map = (lookData().looks || {})[who] || {};
+        let best = '', size = 0;
+        for (const k of Object.keys(map)) {
+          if (!hasOutfit(who, k)) continue;
+          if (text.toLowerCase() === k.toLowerCase()) return k;
+          for (const word of map[k]) {
+            const pos = text.lastIndexOf(word);
+            if (pos < 0 || /(?:脱下|脱掉|换下|收起|未穿|没穿|不穿|褪去)(?:了|那件)?$/.test(text.slice(0, pos))) continue;
+            if (word.length > size) { best = k; size = word.length; }
+          }
+        }
+        if (best) return best;
+      }
+      if (activeRealm === 'r2' || !hasOutfit(who, 'winter')) return '';
       if (text) {
         if (/白裙|象牙白连衣裙|象牙白立领|荷叶短披肩|纯白连裤袜|白连裤袜|脱下(?:外衣|大衣|披肩|冬装|围巾)|换回白裙/.test(text)) {
           return '';
@@ -358,14 +396,12 @@ OKH.assets = (function () {
       return (sceneObj && sceneObj.outdoor) ? 'winter' : '';
     }
     function pose(who, poseKey, outfitKey) {
+      const chosen = variantOf(who, outfitKey);
+      if (chosen && (chosen[poseKey] || chosen.daily)) return chosen[poseKey] || chosen.daily;
       if (activeRealm === 'r2') {
         const dec = _ensureR2Decoded();
         const r2Set = (dec && dec.poses && dec.poses[who]) || {};
         return r2Set[poseKey] || r2Set.daily || '';
-      }
-      if (outfitKey && data.outfitPoses && data.outfitPoses[who] && data.outfitPoses[who][outfitKey]) {
-        const variant = data.outfitPoses[who][outfitKey];
-        if (variant[poseKey] || variant.daily) return variant[poseKey] || variant.daily;
       }
       const set = (data.poses && data.poses[who]) || {};
       return set[poseKey] || set.daily || '';
@@ -379,6 +415,7 @@ OKH.assets = (function () {
       downcast: '垂下目光，安静沉默着'
     };
     function poseAction(who, poseKey, outfitKey) {
+      if (outfitKey && outfitKey !== 'winter' && hasOutfit(who, outfitKey)) return outfitDesc(who, outfitKey);
       if (activeRealm === 'r2') {
         const dec = _ensureR2Decoded();
         const r2Act = dec && dec.poseActions && dec.poseActions[who];
@@ -530,6 +567,7 @@ OKH.assets = (function () {
       emoKey: emoKey,
       emoName: emoName,
       avatar: avatar,
+      listLooks: listLooks,
       hasOutfit: hasOutfit,
       outfitDesc: outfitDesc,
       resolveOutfitKey: resolveOutfitKey,
