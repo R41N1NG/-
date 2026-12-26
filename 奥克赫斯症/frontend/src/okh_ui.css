@@ -2141,3 +2141,695 @@ body.okh-off-layout #okh-fab-right { display: flex; }
 #okh-dock .okh-bond-card.is-over .okh-stat-v {color:#ffabb7}
 #okh-dock .okh-bond-pill.is-over {white-space:nowrap;flex-wrap:nowrap}
 #okh-dock .okh-bond-card.is-over .okh-bond-head {margin-left:auto}
+
+/* v0.2 B02 · D71 记忆与约定校准面板及个人收藏批注编辑 */
+#okh-dock .okh-mem-fold {margin-top:14px}
+#okh-dock .okh-mem-body {
+  margin-top:10px;padding-top:10px;border-top:1px solid var(--hair);
+  display:flex;flex-direction:column;gap:8px;
+}
+#okh-dock .okh-mem-search,#okh-dock .okh-mem-input {
+  width:100%;box-sizing:border-box;padding:8px 10px;border-radius:9px;
+  border:1px solid rgba(247,216,163,.3);background:rgba(8,19,35,.72);
+  color:var(--okh-paper);font:12.5px/1.4 var(--okh-ui);
+}
+#okh-dock .okh-mem-search::placeholder,#okh-dock .okh-mem-input::placeholder {color:#8ea1ba}
+#okh-dock .okh-mem-tools {display:flex;flex-wrap:wrap;gap:7px}
+#okh-dock .okh-mem-tools .okh-action-btn {flex:1 1 120px;margin-top:0;min-height:36px;padding:6px 10px;font-size:12.5px}
+#okh-dock .okh-mem-feedback {
+  margin:0;padding:6px 9px;border-radius:8px;
+  background:rgba(247,216,163,.12);border:1px solid rgba(247,216,163,.28);
+  color:#ffe6b5;font:12px/1.5 var(--okh-ui);
+}
+#okh-dock .okh-mem-editor,#okh-dock .okh-mark-edit-box {
+  display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:9px;
+  background:rgba(7,17,32,.66);border:1px solid rgba(247,216,163,.26);
+}
+#okh-dock .okh-mem-editor[hidden],#okh-dock .okh-mem-feedback[hidden],#okh-dock .okh-mem-undo[hidden] {display:none}
+#okh-dock .okh-mem-editor-head {font:600 12.5px/1.4 var(--okh-ui);color:var(--okh-gold)}
+#okh-dock .okh-mem-sync {
+  display:flex;align-items:center;gap:6px;font:12px/1.4 var(--okh-ui);color:#cbd7e7;cursor:pointer;
+}
+#okh-dock .okh-mem-sync input {accent-color:#e6bc77}
+#okh-dock .okh-mem-preview {
+  display:flex;flex-direction:column;gap:3px;padding:8px 9px;border-radius:8px;
+  background:rgba(15,31,54,.68);border:1px dashed rgba(247,216,163,.25);
+  font:11.5px/1.55 var(--okh-ui);color:#c5d2e3;
+}
+#okh-dock .okh-mem-preview b {color:#ffe3ad;font-size:12px}
+#okh-dock .okh-mem-preview .okh-mem-after {color:#f5ebd6}
+#okh-dock .okh-mem-actions {margin:2px 0 0}
+#okh-dock .okh-mem-actions .okh-action-btn {min-height:36px;padding:6px 10px;font-size:12.5px}
+#okh-dock .okh-mem-actions .okh-action-btn:disabled {opacity:.45;cursor:not-allowed}
+#okh-dock .okh-mem-list {display:flex;flex-direction:column;gap:6px}
+#okh-dock .okh-mem-item {
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+  padding:8px 9px;border-radius:8px;background:rgba(9,21,38,.52);
+  border:1px solid rgba(189,205,224,.14);
+}
+#okh-dock .okh-mem-item.is-done {opacity:.82}
+#okh-dock .okh-mem-main {flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#okh-dock .okh-mem-badges {display:flex;flex-wrap:wrap;gap:5px}
+#okh-dock .okh-mem-tag {
+  font:11px/1.4 var(--okh-ui);padding:1px 6px;border-radius:5px;
+  background:rgba(247,216,163,.16);color:var(--okh-gold);
+}
+#okh-dock .okh-mem-tag.is-sub {background:rgba(166,198,235,.14);color:#c9dbf0}
+#okh-dock .okh-mem-text {margin:0;font:12.5px/1.55 var(--okh-ui);color:#eef3fa}
+#okh-dock .okh-mem-edit-btn,#okh-dock .okh-mark-edit {
+  flex:none;padding:4px 8px;border-radius:7px;
+  border:1px solid rgba(247,216,163,.26);background:rgba(14,29,50,.72);
+  color:#ffe3ae;font:11.5px/1.3 var(--okh-ui);cursor:pointer;
+}
+#okh-dock .okh-mem-edit-btn:hover,#okh-dock .okh-mark-edit:hover {border-color:var(--okh-gold);background:rgba(26,49,80,.88)}
+#okh-dock .okh-mark-card {border-bottom:1px solid rgba(189,205,224,.12);padding-bottom:4px}
+#okh-dock .okh-mark-card .okh-mark-item {border-bottom:0}
+#okh-dock .okh-mark-edit-box {margin:2px 2px 6px}
+
+/* v0.2 B03 · D36 跨聊天续玩面板与零楼恢复弹窗 */
+#okh-dock .okh-resume-fold {margin-top:12px}
+#okh-resume-modal {
+  position:fixed;inset:0;z-index:3250;display:grid;place-items:center;
+  padding:16px;background:rgba(5,14,28,.76);backdrop-filter:blur(6px);
+  font-family:var(--okh-ui,system-ui,sans-serif);color:var(--okh-paper,#f6efdf);
+}
+#okh-resume-modal[hidden] {display:none !important}
+#okh-resume-modal .okh-resume-dialog {
+  width:min(100%,460px);max-height:88dvh;overflow-y:auto;box-sizing:border-box;
+  padding:18px 18px 16px;border-radius:16px;
+  background:linear-gradient(160deg,#10233f,#0a172b);
+  border:1px solid rgba(247,216,163,.42);
+  box-shadow:0 18px 52px rgba(2,8,18,.75);
+  display:flex;flex-direction:column;gap:12px;
+}
+#okh-resume-modal .okh-resume-head {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+#okh-resume-modal .okh-resume-head h3 {
+  margin:0;font:600 17px/1.35 var(--okh-book,serif);color:var(--okh-gold,#f7d8a3);letter-spacing:.06em;
+}
+#okh-resume-modal .okh-resume-warn {
+  margin:0;padding:8px 10px;border-radius:9px;
+  background:rgba(235,168,96,.14);border:1px solid rgba(235,168,96,.36);
+  color:#ffdcb0;font-size:12.5px;line-height:1.55;
+}
+#okh-resume-modal .okh-resume-warn[hidden],#okh-resume-modal .okh-mem-feedback[hidden] {display:none}
+#okh-resume-modal .okh-resume-slot {
+  display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:11px;
+  background:rgba(15,32,56,.66);border:1px solid rgba(247,216,163,.24);
+}
+#okh-resume-modal .okh-resume-slot .okh-resume-k {font-size:11.5px;color:#aebfd6}
+#okh-resume-modal .okh-resume-slot strong {font:600 15px/1.4 var(--okh-book,serif);color:#ffe7ba}
+#okh-resume-modal .okh-resume-slot p {margin:0;font-size:12.5px;line-height:1.6;color:#d6e0ee}
+#okh-resume-modal .okh-resume-slot small {font-size:11.5px;line-height:1.5;color:#b8c8dc}
+#okh-resume-modal .okh-resume-actions {display:flex;flex-direction:column;gap:7px}
+#okh-resume-modal .okh-action-btn {
+  width:100%;min-height:40px;padding:8px 12px;border-radius:10px;
+  border:1px solid rgba(247,216,163,.34);background:rgba(16,33,56,.78);
+  color:var(--okh-gold,#f7d8a3);font:13px var(--okh-ui,sans-serif);letter-spacing:.05em;cursor:pointer;
+}
+#okh-resume-modal .okh-action-btn:hover:not(:disabled) {background:rgba(28,52,84,.9)}
+#okh-resume-modal .okh-action-btn:disabled {opacity:.46;cursor:not-allowed}
+#okh-resume-modal .okh-gold-btn {
+  background:linear-gradient(145deg,rgba(255,232,184,.95),rgba(226,178,108,.95));
+  color:#102036;font-weight:600;border-color:transparent;
+}
+#okh-resume-modal .okh-mem-feedback {
+  margin:0;padding:8px 10px;border-radius:9px;
+  background:rgba(247,216,163,.12);border:1px solid rgba(247,216,163,.3);
+  color:#ffe5b4;font-size:12.5px;line-height:1.55;
+}
+
+/* v0.5 · 满画幅竖版肖像画框模式（data-framed="1"）、无图/断图安全降级占位与手机短视口软键盘兜底 */
+#okh-stage .okh-actor[data-framed="1"] {
+  --okh-size: min(76cqh, 118cqw);
+  --okh-y: max(74px, 11cqh);
+  border-radius: 16px;
+}
+#okh-stage .okh-actors.duo .okh-actor[data-framed="1"] {
+  --okh-base: min(64cqh, 68cqw);
+  --okh-size: var(--okh-base);
+  --okh-y: max(76px, 16cqh);
+  top: var(--okh-y);
+}
+#okh-stage .okh-actors.duo .okh-actor[data-framed="1"][data-who="c1"],
+#okh-stage .okh-actors.duo .okh-actor[data-framed="1"][data-who="c4"] {
+  --okh-size: var(--okh-base);
+  top: var(--okh-y);
+}
+#okh-stage .okh-actors.duo .okh-actor[data-framed="1"][data-slot="left"] { --okh-x: 27%; }
+#okh-stage .okh-actors.duo .okh-actor[data-framed="1"][data-slot="right"] { --okh-x: 73%; }
+#okh-dock .okh-ledger.is-single { grid-template-columns: 1fr; }
+#okh-stage .okh-actor[data-framed="1"].speak {
+  transform: translateX(-50%) scale(1.025);
+}
+#okh-stage .okh-actor[data-framed="1"].listen {
+  transform: translateX(-50%) scale(.96);
+  filter: brightness(.66) saturate(.74);
+}
+#okh-stage .okh-actor[data-framed="1"] img {
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1.5px solid rgba(247, 216, 163, .42);
+  box-shadow: 0 18px 42px rgba(3, 9, 20, .62), 0 0 0 1px rgba(255, 246, 226, .16);
+  filter: none;
+}
+#okh-stage .okh-actor[data-framed="1"]::after,
+#okh-stage .okh-actor.is-fallback::after {
+  display: none;
+}
+@media (max-width: 1000px) {
+  #okh-stage .okh-actors:not(.duo) .okh-actor[data-framed="1"] {
+    --okh-size: min(78cqh, 76cqw);
+    --okh-y: max(54px, 10cqh);
+  }
+  #okh-stage .okh-actors.duo .okh-actor[data-framed="1"] {
+    --okh-base: min(72cqh, 62cqw);
+    --okh-y: max(54px, 12cqh);
+  }
+}
+
+#okh-stage .okh-actor.is-fallback {
+  --okh-size: auto;
+  height: auto;
+  aspect-ratio: auto;
+  top: 50%;
+  transform: translate(-50%, -52%);
+  width: min(210px, 44cqw);
+}
+#okh-stage .okh-actor-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(247, 216, 163, .38);
+  background: linear-gradient(155deg, rgba(16, 32, 56, .88), rgba(9, 20, 36, .92));
+  box-shadow: 0 12px 28px rgba(3, 10, 22, .52);
+  text-align: center;
+}
+#okh-stage .okh-actor-fallback[hidden] { display: none; }
+#okh-stage .okh-fb-ava {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(247, 216, 163, .62);
+  background: #1b2a40 center 32% / cover no-repeat;
+  display: grid;
+  place-items: center;
+  font: 700 24px/1 var(--okh-book);
+  color: var(--okh-gold);
+}
+#okh-stage .okh-fb-name {
+  font: 600 16px/1.3 var(--okh-book);
+  letter-spacing: .1em;
+  color: #fff3da;
+}
+#okh-stage .okh-fb-sub {
+  font: 12px/1.5 var(--okh-ui);
+  color: #c4d1e3;
+}
+.okh-inside img.okh-picture.is-broken,
+.okh-clock img.is-broken {
+  opacity: 0;
+}
+#okh-dock .okh-pack-fold { margin-top: 10px; }
+#okh-dock .okh-pack-fold[hidden] { display: none; }
+
+/* v0.7 · 专项款摘要与私人记录只读浏览、自动预写开关 */
+#okh-dock .okh-money-delta {
+  margin: 6px 0 0;
+  font: 12px/1.45 var(--okh-ui);
+  color: #f4d69c;
+}
+#okh-dock .okh-money-delta[hidden],
+#okh-dock .okh-special-funds[hidden],
+#okh-dock .okh-diary-fold[hidden],
+#okh-dock .okh-diary-filters[hidden] {
+  display: none;
+}
+#okh-dock .okh-special-funds {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--hair);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#okh-dock .okh-sf-head {
+  font: 11.5px/1.35 var(--okh-ui);
+  color: var(--pale);
+}
+#okh-dock .okh-sf-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font: 12.5px/1.45 var(--okh-ui);
+  color: #dbe5f2;
+}
+#okh-dock .okh-sf-row b {
+  flex: none;
+  font: 600 13px/1.35 var(--okh-book);
+  color: var(--okh-gold);
+}
+#okh-dock .okh-diary-fold { margin-top: 12px; }
+#okh-dock .okh-diary-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#okh-dock .okh-diary-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(247, 216, 163, .28);
+  background: rgba(10, 22, 40, .68);
+  color: #cdd9ea;
+  font: 11.5px/1.3 var(--okh-ui);
+  cursor: pointer;
+}
+#okh-dock .okh-diary-pill.on {
+  border-color: var(--okh-gold);
+  background: rgba(247, 216, 163, .18);
+  color: #ffe8bc;
+  font-weight: 600;
+}
+#okh-dock .okh-diary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#okh-dock .okh-diary-page {
+  border-radius: 8px;
+  background: rgba(9, 21, 38, .54);
+  border: 1px solid rgba(189, 205, 224, .16);
+  overflow: hidden;
+}
+#okh-dock .okh-diary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  list-style: none;
+  cursor: pointer;
+}
+#okh-dock .okh-diary-head::-webkit-details-marker { display: none; }
+#okh-dock .okh-diary-head-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#okh-dock .okh-diary-title {
+  font: 600 13px/1.45 var(--okh-book);
+  color: #f6ebd6;
+}
+#okh-dock .okh-diary-content {
+  margin: 0 10px;
+  padding: 8px 0 10px;
+  border-top: 1px solid var(--hair);
+  font: 12.5px/1.68 var(--okh-book);
+  color: #e4ebf5;
+  white-space: pre-wrap;
+}
+#okh-dock .okh-diary-ctrl {
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--hair);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#okh-dock .okh-diary-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#okh-dock .okh-diary-ctrl-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#okh-dock .okh-diary-status {
+  font: 11px/1.3 var(--okh-ui);
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(99, 216, 159, .16);
+  color: #9de8c2;
+}
+#okh-dock .okh-diary-status.is-off {
+  background: rgba(244, 178, 114, .18);
+  color: #f9d1a2;
+}
+#okh-dock .okh-diary-consent[hidden],
+#okh-dock .okh-diary-pending[hidden],
+#okh-dock .okh-diary-runner-tip[hidden] {
+  display: none;
+}
+#okh-dock .okh-diary-consent {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: rgba(24, 42, 68, .66);
+  border: 1px solid rgba(247, 216, 163, .36);
+}
+#okh-dock .okh-diary-consent-head {
+  font: 600 12.5px/1.35 var(--okh-ui);
+  color: var(--okh-gold);
+}
+#okh-dock .okh-diary-pending {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px;
+  border-radius: 9px;
+  background: rgba(11, 24, 43, .62);
+  border: 1px dashed rgba(247, 216, 163, .26);
+}
+#okh-dock .okh-diary-pending-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#okh-dock .okh-diary-pending-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+#okh-dock .okh-diary-pending-info b {
+  font: 600 12px/1.35 var(--okh-book);
+  color: #f6ebd6;
+}
+#okh-dock .okh-diary-pending-info small {
+  font: 11px/1.3 var(--okh-ui);
+  color: var(--pale);
+}
+#okh-dock .okh-diary-runner-tip {
+  margin: 0;
+  font: 11.5px/1.45 var(--okh-ui);
+  color: #c5d4e8;
+}
+
+/* 手机端短视口（如软键盘弹起 390x460）自动收起上方舞台，保障正文可读与输入框始终可见且零横向溢出 */
+@media (max-width: 1000px) and (max-height: 540px) {
+  body.okh-on { --okh-stage-h: 0px; }
+  body.okh-on #okh-stage { display: none !important; }
+  body.okh-on #chat {
+    padding-left: 12px;
+    padding-right: 12px;
+    overflow-x: hidden;
+  }
+  body.okh-on #form_sheld {
+    padding: 3px 8px 6px;
+  }
+}
+
+#okh-dock .okh-seg-note {
+  margin: -2px 0 6px;
+  font: 11.5px/1.45 var(--okh-ui);
+  color: var(--pale);
+}
+
+/* 1.1.0 文末角色心声原生折叠卡（独立于 .mes_text 之外，兼容多段承上启下排版与宿主净化环境） */
+.okh-whisper-card {
+  margin: 10px 0 4px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(245, 206, 135, .52);
+  background: linear-gradient(135deg, rgba(245, 206, 135, .14), rgba(13, 27, 48, .88));
+  box-shadow: 0 3px 14px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 232, 186, .16);
+  overflow: hidden;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.okh-whisper-card.is-open {
+  border-color: rgba(247, 216, 163, .76);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .36), 0 0 14px rgba(245, 206, 135, .16);
+}
+.okh-whisper-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  border: 0;
+  background: transparent;
+  color: var(--okh-gold);
+  font: 600 13px/1.4 var(--okh-ui);
+  letter-spacing: .05em;
+  text-align: left;
+  cursor: pointer;
+}
+.okh-whisper-head:hover { background: rgba(245, 206, 135, .09); }
+.okh-whisper-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.okh-whisper-ava {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  border-radius: 50%;
+  background: #1b2a40 center 28% / cover no-repeat;
+  border: 1.5px solid rgba(247, 216, 163, .78);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+}
+.okh-whisper-ava[data-who="c1"], .okh-whisper-seg[data-who="c1"] { --okh-who: var(--okh-c1); }
+.okh-whisper-ava[data-who="c2"], .okh-whisper-seg[data-who="c2"] { --okh-who: var(--okh-c2); }
+.okh-whisper-ava[data-who="c3"], .okh-whisper-seg[data-who="c3"] { --okh-who: var(--okh-c3); }
+.okh-whisper-ava[data-who="c4"], .okh-whisper-seg[data-who="c4"] { --okh-who: var(--okh-c4); }
+.okh-whisper-ava[data-who] { border-color: var(--okh-who); }
+.okh-whisper-title { color: #ffe8bc; font-weight: 600; }
+.okh-whisper-hint {
+  flex: none;
+  font: 500 12px/1.3 var(--okh-ui);
+  color: rgba(247, 216, 163, .92);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(245, 206, 135, .14);
+  border: 1px solid rgba(245, 206, 135, .36);
+}
+.okh-whisper-panel {
+  padding: 10px 14px 12px;
+  border-top: 1px dashed rgba(245, 206, 135, .3);
+  background: rgba(9, 20, 38, .66);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.okh-whisper-panel[hidden] { display: none !important; }
+.okh-whisper-seg { display: flex; flex-direction: column; gap: 5px; }
+.okh-whisper-who {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(245, 206, 135, .14);
+  border: 1px solid var(--okh-who, rgba(245, 206, 135, .45));
+  color: var(--okh-who, var(--okh-gold));
+  font: 600 12px/1.4 var(--okh-ui);
+  letter-spacing: .06em;
+}
+.okh-whisper-text {
+  margin: 0;
+  font: 14px/1.78 var(--okh-book);
+  color: #f3e8d4;
+  white-space: pre-wrap;
+  letter-spacing: .02em;
+}
+
+/* 1.1.0 D93 可选起笔「灵感」高辨识暖金收起条（默认折叠、避让右侧怀表绝不被遮挡） */
+#okh-sparks-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 5px 4px 6px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#okh-sparks-bar[hidden] { display: none !important; }
+#okh-sparks-bar.is-float {
+  position: fixed;
+  right: calc(var(--okh-right, 0px) + 20px);
+  bottom: 86px;
+  z-index: 3020;
+  max-width: min(440px, calc(100vw - var(--okh-right, 0px) - 32px));
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(24, 42, 70, .97), rgba(11, 23, 42, .97));
+  border: 1.5px solid rgba(248, 214, 146, .82);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .52), 0 0 18px rgba(245, 206, 135, .24);
+}
+@media (max-width: 1000px) {
+  #okh-sparks-bar.is-float {
+    left: 12px;
+    right: 12px;
+    bottom: 72px;
+    max-width: calc(100vw - 24px);
+  }
+}
+#okh-sparks-bar .okh-sparks-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#okh-sparks-bar .okh-sparks-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(248, 214, 146, .9);
+  background: linear-gradient(135deg, rgba(242, 200, 120, .32), rgba(26, 48, 82, .96));
+  box-shadow: 0 4px 16px rgba(245, 206, 135, .30), 0 4px 12px rgba(0, 0, 0, .44);
+  color: #fff2d4;
+  font: 600 13.5px/1.35 var(--okh-ui);
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .18s ease, border-color .18s ease;
+}
+#okh-sparks-bar .okh-sparks-toggle:hover {
+  transform: translateY(-1px);
+  border-color: #ffe8b3;
+  box-shadow: 0 6px 20px rgba(245, 206, 135, .4), 0 4px 14px rgba(0, 0, 0, .46);
+}
+#okh-sparks-bar.is-fresh .okh-sparks-toggle { animation: okh-spark-pulse 1.4s ease-out 1; }
+@keyframes okh-spark-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(248, 214, 146, .72), 0 4px 16px rgba(245, 206, 135, .36); }
+  65% { box-shadow: 0 0 0 10px rgba(248, 214, 146, 0), 0 4px 18px rgba(245, 206, 135, .42); }
+  100% { box-shadow: 0 4px 16px rgba(245, 206, 135, .28), 0 4px 12px rgba(0, 0, 0, .42); }
+}
+#okh-sparks-bar .okh-sparks-badge { flex: none; color: #ffe7b0; letter-spacing: .04em; }
+#okh-sparks-bar .okh-sparks-preview {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+  font-size: 12.5px;
+  color: #f6e7c8;
+  opacity: .95;
+}
+#okh-sparks-bar .okh-sparks-undo {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(190, 216, 245, .62);
+  background: rgba(24, 48, 82, .94);
+  color: #eef5ff;
+  font: 600 12px/1.35 var(--okh-ui);
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .32);
+}
+#okh-sparks-bar .okh-sparks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(12, 26, 48, .95);
+  border: 1px solid rgba(248, 214, 146, .42);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .4);
+}
+#okh-sparks-bar .okh-sparks-list[hidden] { display: none !important; }
+#okh-sparks-bar .okh-sparks-tip { font: 11.5px/1.4 var(--okh-ui); color: #d8c7a2; letter-spacing: .03em; }
+#okh-sparks-bar .okh-spark-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(248, 214, 146, .4);
+  background: linear-gradient(135deg, rgba(242, 200, 120, .14), rgba(18, 37, 66, .92));
+  color: var(--okh-paper);
+  font: 13px/1.45 var(--okh-book);
+  text-align: left;
+  cursor: pointer;
+}
+#okh-sparks-bar .okh-spark-chip:hover { border-color: #ffe8b3; background: linear-gradient(135deg, rgba(242, 200, 120, .24), rgba(30, 54, 90, .95)); }
+#okh-sparks-bar .okh-spark-num {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(248, 214, 146, .24);
+  border: 1px solid rgba(248, 214, 146, .75);
+  color: #ffe7b0;
+  font: 700 11.5px/1 var(--okh-ui);
+  margin-top: 1px;
+}
+#okh-sparks-bar .okh-spark-txt { flex: 1; min-width: 0; }
+@media (max-width: 1000px) and (max-height: 540px) {
+  #okh-sparks-bar { padding: 2px 2px 3px; gap: 4px; }
+  #okh-sparks-bar .okh-sparks-toggle { min-height: 0; padding: 4px 10px; font-size: 12px; gap: 5px; }
+  #okh-sparks-bar .okh-sparks-preview { max-width: 46vw; font-size: 11px; }
+  #okh-sparks-bar .okh-sparks-list { max-height: 78px; overflow-y: auto; padding: 5px 7px; }
+  #okh-sparks-bar.is-float { bottom: 56px; }
+}
+
+/* 1.1.0 怀表故事流转卡、尾声弹窗、风景夹入与历练亲近笔记 */
+#okh-dock .okh-story-bridge { display: flex; flex-direction: column; gap: 8px; }
+#okh-dock .okh-sb-sec { display: flex; flex-direction: column; gap: 6px; }
+#okh-dock .okh-sb-sec.is-urgent { padding: 7px 9px; border-radius: 8px; border: 1px solid rgba(245, 190, 110, .52); background: rgba(74, 42, 22, .34); }
+#okh-dock .okh-sb-urgent { font: 600 12px/1.4 var(--okh-ui); color: #ffd48a; }
+#okh-dock .okh-sb-still { margin: 0; font: italic 12.5px/1.55 var(--okh-book); color: #d7cab2; }
+#okh-epilogue-modal {
+  position: fixed; inset: 0; z-index: 3200;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(6, 14, 28, .72);
+}
+#okh-epilogue-modal[hidden] { display: none !important; }
+#okh-epilogue-modal .okh-epilogue-dialog {
+  width: min(100%, 420px); padding: 16px 18px; border-radius: 14px;
+  border: 1px solid rgba(245, 206, 135, .36);
+  background: linear-gradient(180deg, rgba(16, 33, 58, .97), rgba(10, 22, 40, .98));
+  color: var(--okh-paper); box-sizing: border-box;
+}
+#okh-epilogue-modal .okh-epilogue-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+#okh-epilogue-modal .okh-epilogue-head h3 { margin: 0; font: 600 16px/1.3 var(--okh-book); color: var(--okh-gold); }
+#okh-epilogue-modal .okh-epilogue-body { margin: 0 0 8px; font: 13.5px/1.65 var(--okh-book); color: #efe4cf; }
+
+#okh-dock .okh-scenery-item {
+  display: flex; flex-direction: column; justify-content: space-between;
+  gap: 6px; padding: 8px; cursor: default;
+}
+#okh-dock .okh-scenery-meta { display: flex; flex-direction: column; gap: 2px; }
+#okh-dock .okh-scenery-acts { display: flex; gap: 4px; flex-wrap: wrap; position: relative; z-index: 2; }
+#okh-dock .okh-scenery-btn {
+  padding: 2px 7px; border-radius: 6px;
+  border: 1px solid rgba(245, 206, 135, .34);
+  background: rgba(9, 21, 38, .82); color: #eadfc9;
+  font: 11px/1.35 var(--okh-ui); cursor: pointer;
+}
+#okh-dock .okh-scenery-btn.on { border-color: var(--okh-gold); color: var(--okh-gold); background: rgba(45, 37, 22, .85); }
+#okh-dock .okh-mark-row.has-thumb { display: flex; align-items: flex-start; gap: 8px; }
+#okh-dock .okh-mark-thumb {
+  flex: 0 0 46px; width: 46px; height: 34px; border-radius: 6px;
+  background: rgba(18, 35, 62, .7) center/cover no-repeat;
+  border: 1px solid rgba(245, 206, 135, .28);
+}
+#okh-dock .okh-mark-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+#okh-dock .okh-prof-group { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+#okh-dock .okh-prof-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+#okh-dock .okh-prof-chip {
+  padding: 2px 7px; border-radius: 6px;
+  background: rgba(24, 46, 78, .66); border: 1px solid rgba(189, 205, 224, .24);
+  color: #e9dfc9; font: 11.5px/1.35 var(--okh-ui);
+}
+#okh-dock .okh-prof-chip.is-warn { border-color: rgba(240, 155, 120, .46); color: #ffd4c2; }

@@ -1,125 +1,96 @@
 /**
  * @module      okh_ui_scene
- * @updated     2026-12-24 20:10
+ * @updated     2026-12-25 19:22
  * @status      active
- * @reason      为五处场景补充默认天象与行程基准文案，供怀表状态栏在无外部天气标签时呈现完整的天象与行程信息
- * @provides    { SCENES, listScenes, getScene, glowDataUri, detectSingleText, detectSceneFromTexts, extractClockFromText }
+ * @reason      加固多模型与多预设场景/时钟提取：剥离 Claude/DeepSeek/Gemini 各类思考块（含流式未闭合）与代码围栏并解包 content，防思考区地名时间污染怀表场景
+ * @provides    { SCENES, listScenes, getScene, registerDynamicScenes, clearDynamicScenes, glowDataUri, detectSingleText, detectSingleTextInRealm, detectSceneFromTexts, detectInlayOverride, extractClockFromText }
  */
 OKH.scene = (function () {
   'use strict';
 
-  // 五景参数严格对齐第一幕四景试演定稿；坐标基于 1536×1024 母版画布
   const SCENES = Object.freeze({
     s01: {
-      id: 's01',
-      place: '霜叶谷',
-      period: '初雪',
-      label: '初雪上午',
-      dialTime: '09:15',
-      outdoor: true,
-      snow: true,
-      night: false,
-      focus: 38,
-      inlay: 'i01',
-      tile: '',
+      id: 's01', realm: 'r1', place: '霜叶谷', period: '初雪', label: '初雪上午', dialTime: '09:15',
+      outdoor: true, snow: true, night: false, focus: 38, inlay: 'i01', tile: '',
       tint: 'rgba(24,44,74,.18)',
       rim: 'linear-gradient(180deg,rgba(205,222,255,.9),rgba(140,160,200,.42) 50%,rgba(30,45,80,.78))',
-      rimA: 0.42,
-      activity: '在霜叶谷松林空地配合妮丝调试延时留影晶片。',
-      weather: '初雪微风',
-      todo: '在霜叶谷协助妮丝完成延时留影术试拍',
-      glow: null
+      rimA: 0.42, activity: '在霜叶谷松林空地配合妮丝调试延时留影晶片。',
+      weather: '初雪微风', todo: '在霜叶谷协助妮丝完成延时留影术试拍', glow: null
     },
     s02: {
-      id: 's02',
-      place: '旅店大堂',
-      period: '雪夜',
-      label: '谷口驿镇',
-      dialTime: '18:45',
-      outdoor: false,
-      snow: false,
-      night: true,
-      focus: 39,
-      inlay: 'i07',
-      tile: 't07',
+      id: 's02', realm: 'r1', place: '旅店大堂', period: '雪夜', label: '谷口驿镇', dialTime: '18:45',
+      outdoor: false, snow: false, night: true, focus: 39, inlay: 'i07', tile: 't07',
       tint: 'rgba(6,14,30,.42)',
       rim: 'linear-gradient(90deg,rgba(255,150,60,.95),rgba(255,175,100,.38) 38%,rgba(25,35,75,.72) 85%)',
-      rimA: 0.58,
-      activity: '在谷口驿镇石木旅店一层大堂炉火旁歇脚。',
-      weather: '雪夜风清',
-      todo: '在石木旅店大堂炉火旁歇脚，同伙伴休整叙话',
+      rimA: 0.58, activity: '在谷口驿镇石木旅店一层大堂炉火旁歇脚。',
+      weather: '雪夜风清', todo: '在石木旅店大堂炉火旁歇脚，同伙伴休整叙话',
       glow: [[385, 640, 250, 1], [440, 365, 80, 0.7], [70, 290, 120, 0.8], [1475, 300, 120, 0.8]]
     },
     s03: {
-      id: 's03',
-      place: '旅店客房',
-      period: '夜深',
-      label: '旅店二楼',
-      dialTime: '21:08',
-      outdoor: false,
-      snow: false,
-      night: true,
-      focus: 49,
-      inlay: 'i07',
-      tile: 't07',
+      id: 's03', realm: 'r1', place: '旅店客房', period: '夜深', label: '旅店二楼', dialTime: '21:08',
+      outdoor: false, snow: false, night: true, focus: 49, inlay: 'i07', tile: 't07',
       // .54 = 客房母版墙面明度较高（41.89%），单独加深夜间叠层使光线聚焦于床头油灯与壁炉余烬
       tint: 'rgba(6,14,30,.54)',
       rim: 'linear-gradient(100deg,rgba(255,165,80,.9),rgba(140,100,80,.35) 40%,rgba(20,28,60,.82))',
-      rimA: 0.56,
-      activity: '在石木旅店二楼闩好木闩的客房内休整。',
-      weather: '夜雪渐歇',
-      todo: '在旅店二楼客房休整行装，查看留影晶片与笔记',
+      rimA: 0.56, activity: '在石木旅店二楼闩好木闩的客房内休整。',
+      weather: '夜雪渐歇', todo: '在旅店二楼客房休整行装，查看留影晶片与笔记',
       glow: [[312, 470, 170, 1], [1490, 665, 230, 0.9]]
     },
     s04: {
-      id: 's04',
-      place: '谷口驿镇',
-      period: '清晨',
-      label: '青石街早集',
-      dialTime: '08:10',
-      outdoor: true,
-      snow: false,
-      night: false,
-      focus: 59,
-      inlay: 'i13',
-      tile: 't13',
+      id: 's04', realm: 'r1', place: '谷口驿镇', period: '清晨', label: '青石街早集', dialTime: '08:10',
+      outdoor: true, snow: false, night: false, focus: 59, inlay: 'i13', tile: 't13',
       tint: 'rgba(24,44,74,.18)',
       rim: 'linear-gradient(180deg,rgba(215,228,255,.85),rgba(120,140,180,.38) 50%,rgba(35,50,85,.72))',
-      rimA: 0.38,
-      activity: '在谷口驿镇顺山势铺开的青石主街与商摊间穿行。',
-      weather: '冬晨晴冷',
-      todo: '在谷口驿镇青石街市打听行情、添置旅途所需',
-      glow: null
+      rimA: 0.38, activity: '在谷口驿镇顺山势铺开的青石主街与商摊间穿行。',
+      weather: '冬晨晴冷', todo: '在谷口驿镇青石街市打听行情、添置旅途所需', glow: null
     },
     s05: {
-      id: 's05',
-      place: '家中',
-      period: '雪夜',
-      label: '炉火旁',
-      dialTime: '19:26',
-      outdoor: false,
-      snow: false,
-      night: true,
-      focus: 47,
-      inlay: 's05',
-      tile: '',
+      id: 's05', realm: 'r1', place: '家中', period: '雪夜', label: '炉火旁', dialTime: '19:26',
+      outdoor: false, snow: false, night: true, focus: 47, inlay: 's05', tile: '',
       tint: 'rgba(6,14,30,.42)',
       rim: 'linear-gradient(270deg,rgba(255,170,90,.9),rgba(150,115,95,.35) 45%,rgba(55,85,150,.68))',
-      rimA: 0.54,
-      activity: '在家中暖灯与壁炉旁同家人伙伴相聚。',
-      weather: '雪夜暖炉',
-      todo: '在家中壁炉旁同家人伙伴相聚闲谈',
+      rimA: 0.54, activity: '在家中暖灯与壁炉旁同家人伙伴相聚。',
+      weather: '雪夜暖炉', todo: '在家中壁炉旁同家人伙伴相聚闲谈',
       glow: [[1065, 430, 170, 1], [75, 355, 100, 0.8]]
     }
   });
 
   const ORDER = ['s01', 's02', 's03', 's04', 's05'];
+  let dynamicScenes = {};
+  let dynamicOrder = [];
 
-  function listScenes() {
+  function registerDynamicScenes(sceneMap) {
+    dynamicScenes = {};
+    dynamicOrder = [];
+    if (!sceneMap || typeof sceneMap !== 'object') return;
+    const keys = Object.keys(sceneMap);
+    for (let i = 0; i < keys.length; i++) {
+      const id = keys[i];
+      const def = sceneMap[id];
+      if (!def || typeof def !== 'object') continue;
+      dynamicScenes[id] = Object.assign({}, def, { id: id });
+      dynamicOrder.push(id);
+    }
+  }
+
+  function clearDynamicScenes() {
+    dynamicScenes = {};
+    dynamicOrder = [];
+  }
+
+  function listScenes(realm) {
+    if (realm === 'r2' && dynamicOrder.length) {
+      return dynamicOrder.map(function (id) { return dynamicScenes[id]; });
+    }
     return ORDER.map(function (id) { return SCENES[id]; });
   }
 
-  function getScene(id) {
+  function getScene(id, realm) {
+    if (realm === 'r2') {
+      if (dynamicScenes[id]) return dynamicScenes[id];
+      if (dynamicOrder.length) return dynamicScenes[dynamicOrder[0]];
+    }
+    if (dynamicScenes[id]) return dynamicScenes[id];
     return SCENES[id] || SCENES.s01;
   }
 
@@ -136,17 +107,25 @@ OKH.scene = (function () {
     return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
   }
 
-  /**
-   * 剥除 HTML 注释、思维链与所有引号内台词，仅保留客观旁白用于地点识别（落实 D77“提及地名不换景”）
-   */
+  const THOUGHT_TAGS_RE = /<(wave_plan|wave_weather|think|thinking|antThinking|thought|reasoning|scratchpad|inner_monologue|reflection|cot|details|Memory|status_bar|UpdateVariable|JSONPatch|okh_whisper|okh_sparks)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi;
+  const FENCED_THOUGHT_RE = /(?:\x60{3}|~{3})(?:think|thinking|thought|reasoning|cot|plan|json|xml|yaml|js|javascript|status|var|update)\b[\s\S]*?(?:\x60{3}|~{3}|$)/gi;
+  const WRAPPER_TAG_RE = /<\/?(?:content|response|story|output)\b[^>]*>/gi;
+  const PROSE_FENCE_RE = /(?:\x60{3}|~{3})(?:markdown|md|text)[ \t]*\r?\n([\s\S]*?)\r?\n(?:\x60{3}|~{3})/gi;
+  const GENERIC_FENCE_RE = /~{3}[\s\S]*?(?:~{3}|$)|\x60{3}[\s\S]*?(?:\x60{3}|$)/g;
+
   function _narrationOnly(raw) {
     return String(raw || '')
-      .replace(/\x3c!--[\s\S]*?--\x3e/g, ' ')
-      .replace(/<(?:wave_plan|wave_weather|think|thinking|Memory|status_bar)\b[\s\S]*?<\/(?:wave_plan|wave_weather|think|thinking|Memory|status_bar)>/gi, ' ')
+      .replace(THOUGHT_TAGS_RE, ' ')
+      .replace(FENCED_THOUGHT_RE, ' ')
+      .replace(WRAPPER_TAG_RE, '\n')
+      .replace(PROSE_FENCE_RE, '$1')
+      .replace(GENERIC_FENCE_RE, ' ')
+      .replace(/\x3c!--[\s\S]*?(?:--\x3e|$)/g, ' ')
       .replace(/“[^”\n]*”/g, ' ')
       .replace(/"[^"\n]*"/g, ' ')
       .replace(/「[^」\n]*」/g, ' ')
-      .replace(/『[^』\n]*』/g, ' ');
+      .replace(/『[^』\n]*』/g, ' ')
+      .trim();
   }
 
   function _matchHeaderLoc(loc) {
@@ -169,16 +148,10 @@ OKH.scene = (function () {
     return last;
   }
 
-  /**
-   * 检查单段旁白中是否出现明确的当场空间锚点；未命中返回 null 以维持上一楼所在场景
-   * @param {string} rawText
-   * @returns {string|null}
-   */
   function detectSingleText(rawText) {
     const cleaned = _narrationOnly(rawText);
     if (!cleaned.trim()) return null;
 
-    // 1. 优先识别显式状态头：从右向左扫描“｜ 片段”，使“→ 止：… ｜ 地点”胜过起点，且不被末尾“｜ 小雪/常态”干扰
     const headerMatches = cleaned.slice(0, 320).match(/[｜|]\s*([^\s\n｜|→，。]{2,22})/g);
     if (headerMatches && headerMatches.length) {
       for (let idx = headerMatches.length - 1; idx >= 0; idx--) {
@@ -187,7 +160,6 @@ OKH.scene = (function () {
       }
     }
 
-    // 2. 旁白到场锚点：排除远指计划句与“离开/走出某处”离场句，并按同楼叙事先后取最后抵达的地点
     const withoutFuture = cleaned
       .replace(/(?:通往|前往|赶往|去往|准备回|打算回|等回|回到?了?[^，。！？\n]{0,4}之前|离|距离)[^，。！？\n]{0,12}/g, ' ')
       .replace(/(?:走出|离开|迈出|退回|辞别)[^，。！？\n]{0,8}(?:客房|大堂|旅店|客栈|驿镇|家中)/g, ' ')
@@ -213,34 +185,74 @@ OKH.scene = (function () {
     return bestScene;
   }
 
+  function detectSingleTextInRealm(rawText, realm) {
+    if (realm !== 'r2') return detectSingleText(rawText);
+    const cleaned = _narrationOnly(rawText);
+    if (!cleaned.trim() || !dynamicOrder.length) return null;
+    let bestId = null;
+    let bestPos = -1;
+    for (let i = 0; i < dynamicOrder.length; i++) {
+      const def = dynamicScenes[dynamicOrder[i]];
+      if (!def || !def.pattern) continue;
+      try {
+        const pos = _lastMatchIndex(cleaned, new RegExp(def.pattern, 'g'));
+        if (pos > bestPos) { bestPos = pos; bestId = def.id; }
+      } catch (err) { /* ignore */ }
+    }
+    return bestId;
+  }
+
   /**
-   * 沿有效消息列表顺序推算当前阅读楼层所处场景
-   * @param {string[]} texts  从第 0 楼到当前阅读楼层的旁白原文本
-   * @param {string} [fallbackId='s01']
-   * @returns {string}
+   * D78 全 21 幅怀表内盖情境路由：在 r1 五大舞台场景之外细分面包铺/溪木桥/温泉/庆典/学院/灯塔/研究室/公会/教堂/营地；
+   * 庆典散场或恢复日常时自动退回日常地点景，不滞留节日画面
    */
-  function detectSceneFromTexts(texts, fallbackId) {
-    let current = SCENES[fallbackId] ? fallbackId : 's01';
+  const R1_INLAY_RULES = [
+    ['i02', 't02', /面包铺|烤炉边|面包店|出炉的面包/g],
+    ['i03', 't03', /溪木桥|木桥上|跨过小溪/g],
+    ['i04', 't04', /雪夜温泉|露天温泉|温泉池/g],
+    ['i05', 't05', /冬日庆典|庆典广场|庆典彩灯|焰火广场/g],
+    ['i06', 't06', /魔法学院|学院塔楼|学院回廊/g],
+    ['i08', 't08', /海边灯塔|灯塔下|海岸礁石|暖海港/g],
+    ['i09', 't09', /术式研究室|法术研究室|实验桌案/g],
+    ['i10', 't10', /冒险者公会|公会大厅|委托木板/g],
+    ['i11', 't11', /教堂|礼拜堂|彩窗钟楼/g],
+    ['i12', 't12', /林间营地|篝火营地|野外扎营/g]
+  ];
+  const FESTIVAL_ENDED_RE = /庆典(?:已经|早已)?(?:结束|散场|落幕)|撤掉(?:了)?彩灯|恢复(?:了)?往常|平日的广场/;
+
+  function detectInlayOverride(rawText, sceneObj, realm) {
+    if (realm === 'r2') return null;
+    const cleaned = _narrationOnly(rawText);
+    if (!cleaned.trim()) return null;
+    let best = null;
+    let bestPos = -1;
+    for (let i = 0; i < R1_INLAY_RULES.length; i++) {
+      const rule = R1_INLAY_RULES[i];
+      if (rule[0] === 'i05' && FESTIVAL_ENDED_RE.test(cleaned)) continue;
+      const pos = _lastMatchIndex(cleaned, rule[2]);
+      if (pos > bestPos) {
+        bestPos = pos;
+        best = { inlay: rule[0], tile: rule[1] };
+      }
+    }
+    return best;
+  }
+
+  function detectSceneFromTexts(texts, fallbackId, realm) {
+    const defFallback = (realm === 'r2' && dynamicOrder.length) ? dynamicOrder[0] : (SCENES[fallbackId] ? fallbackId : 's01');
+    let current = defFallback;
     if (!Array.isArray(texts)) return current;
     for (const txt of texts) {
-      const hit = detectSingleText(txt);
+      const hit = detectSingleTextInRealm(txt, realm || 'r1');
       if (hit) current = hit;
     }
     return current;
   }
 
-  /**
-   * 从消息头部提取明确的故事时刻（如 09:42 或 10:18:00）；正文未声明具体钟点时返回空串，绝不凭空编造数字时刻
-   * @param {string} rawText
-   * @returns {string}
-   */
   function extractClockFromText(rawText) {
-    // 先剥除台词引号与注释块，确保角色台词提及“09:15”不会误改怀表钟点
     const head = _narrationOnly(rawText).slice(0, 320);
-    // 1. 若状态头含“止：…”或“→ …”，优先取箭头/止点后的落幕时刻（兼容半角与全角冒号）
     const endMatch = /(?:止[：:\s]*|→)[^\n→]*?(?:^|[^\d])([01]?\d|2[0-3])[：:]([0-5]\d)(?:[：:][0-5]\d)?(?!\d)/.exec(head);
     if (endMatch) return endMatch[1].padStart(2, '0') + ':' + endMatch[2];
-    // 2. 匹配显式时钟标记或带月日/竖线的顶部状态头
     const clockTag = /(?:🕰|⏰|时间[：:]|(?:霜月|\d{1,2}月)[^，。\n]{1,8}日|[【\[][^】\]\n]{0,24})[^\n]*?(?:^|[^\d])([01]?\d|2[0-3])[：:]([0-5]\d)(?:[：:][0-5]\d)?(?!\d)/.exec(head);
     if (clockTag) return clockTag[1].padStart(2, '0') + ':' + clockTag[2];
     return '';
@@ -250,9 +262,13 @@ OKH.scene = (function () {
     SCENES: SCENES,
     listScenes: listScenes,
     getScene: getScene,
+    registerDynamicScenes: registerDynamicScenes,
+    clearDynamicScenes: clearDynamicScenes,
     glowDataUri: glowDataUri,
     detectSingleText: detectSingleText,
+    detectSingleTextInRealm: detectSingleTextInRealm,
     detectSceneFromTexts: detectSceneFromTexts,
+    detectInlayOverride: detectInlayOverride,
     extractClockFromText: extractClockFromText
   };
 })();

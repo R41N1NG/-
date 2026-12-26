@@ -1,9 +1,9 @@
 /**
  * @module      okh_ui_parse
- * @updated     2026-12-25 00:06
+ * @updated     2026-12-25 19:22
  * @status      active
- * @reason      接入 A03 后台留影状态（pending/captured/sealed/failed）与 D74 阅读/已揭示双游标覆盖层分离，保证回看旧楼时现场时空不串入后文状态
- * @provides    { bondSource, DEFAULT_ITEMS, PRICE_GUIDE, parseFloorSnapshot, aggregateTimelineState }
+ * @reason      加固多模型与多预设兼容：全面剥离 Claude/DeepSeek/Gemini 思考块与围栏代码防污染台账/好感/地名/时间/金额与对白说话人，解包 content/Markdown 围栏与粗体/无空格冒号对白
+ * @provides    { bondSource, stripHiddenBlocks, extractDialogueSpeakers, DEFAULT_ITEMS, PRICE_GUIDE, parseFloorSnapshot, aggregateTimelineState }
  */
 OKH.parse = (function () {
   'use strict';
@@ -81,10 +81,39 @@ OKH.parse = (function () {
     return Number.isSafeInteger(n) && n >= 0 ? n : null;
   }
 
+  const CUTAWAY_ZONE_RE = /\x3c!--\s*cutaway:reader_only\s*--\x3e[\s\S]*?(?:\x3c!--\s*\/cutaway\s*--\x3e|$)/gi;
+  const THOUGHT_BLOCK_RE = /<(wave_plan|think|thinking|antThinking|thought|reasoning|scratchpad|inner_monologue|reflection|cot|details|okh_whisper|okh_sparks)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi;
+  const META_BLOCK_RE = /<(Memory|wave_weather|status_bar|UpdateVariable|JSONPatch|okh_whisper|okh_sparks)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi;
+  const FENCED_NOISE_RE = /(?:\x60{3}|~{3})(?:think|thinking|thought|reasoning|cot|plan|json|xml|yaml|js|javascript|ts|python|status|var|update)\b[\s\S]*?(?:\x60{3}|~{3}|$)/gi;
+  const PROSE_FENCE_UNWRAP_RE = /(?:\x60{3}|~{3})(?:markdown|md|text)[ \t]*\r?\n([\s\S]*?)\r?\n(?:\x60{3}|~{3})/gi;
+  const CONTENT_WRAP_RE = /<\/?(?:content|response|story|output)\b[^>]*>/gi;
+
+  /**
+   * 剥离 Claude/DeepSeek/Gemini 思维链、旁场标签与代码围栏并解包预设正文容器（纯函数，不改原存档）
+   */
+  function stripHiddenBlocks(raw, opts) {
+    const o = (opts && typeof opts === 'object') ? opts : {};
+    let txt = String(raw || '')
+      .replace(THOUGHT_BLOCK_RE, ' ')
+      .replace(CUTAWAY_ZONE_RE, ' ')
+      .replace(FENCED_NOISE_RE, ' ')
+      .replace(CONTENT_WRAP_RE, '\n');
+    if (o.stripMeta) {
+      txt = txt.replace(META_BLOCK_RE, ' ').replace(/\x3c!--[\s\S]*?(?:--\x3e|$)/g, ' ');
+    }
+    if (o.stripCodeFences) {
+      txt = txt.replace(PROSE_FENCE_UNWRAP_RE, '$1').replace(/~{3}[\s\S]*?(?:~{3}|$)|\x60{3}[\s\S]*?(?:\x60{3}|$)/g, ' ');
+    }
+    return txt;
+  }
+
   function evidenceLines(raw) {
     return String(raw || '')
-      .replace(/<(wave_plan|think|thinking|memory|status_bar|wave_weather|details|pre|code)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi, ' ')
-      .replace(/<\/?content\b[^>]*>/gi, '\n')
+      .replace(/<(wave_plan|think|thinking|antThinking|thought|reasoning|scratchpad|inner_monologue|reflection|cot|memory|status_bar|UpdateVariable|JSONPatch|wave_weather|okh_whisper|okh_sparks|details|pre|code)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi, ' ')
+      .replace(FENCED_NOISE_RE, ' ')
+      .replace(CONTENT_WRAP_RE, '\n')
+      .replace(PROSE_FENCE_UNWRAP_RE, '$1')
+      .replace(CUTAWAY_ZONE_RE, ' ')
       .replace(/\x3c!--[\s\S]*?(?:--\x3e|$)/g, ' ')
       .replace(/~{3}[\s\S]*?(?:~{3}|$)|\x60{3}[\s\S]*?(?:\x60{3}|$)/g, ' ')
       .split(/\r?\n/)
@@ -209,8 +238,9 @@ OKH.parse = (function () {
     const tag = /(?:^|\n)[ \t]*\x3c!--\s*结缘\s*\|\s*([^|\r\n<>]+?)\s*\|\s*相恋\s*\|\s*([^|\r\n<>]+?)\s*\|\s*([^|\r\n<>]+?)\s*--\x3e/.exec(raw);
     if (!tag) return row;
     const tail = raw.slice(tag.index + tag[0].length)
-      .replace(/<\/content\s*>/gi, ' ')
-      .replace(/<(Memory|status_bar)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ')
+      .replace(/<\/?(?:content|response|story|output)\s*>/gi, ' ')
+      .replace(/(?:\x60{3}|~{3})[ \t]*$/gm, ' ')
+      .replace(/<(Memory|wave_weather|status_bar|UpdateVariable|JSONPatch)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ')
       .trim();
     if (tail) return row;
     const body = raw.slice(0, tag.index);
@@ -236,8 +266,26 @@ OKH.parse = (function () {
   }
 
   function _stripHiddenThoughts(raw) {
-    return String(raw || '')
-      .replace(/<(?:wave_plan|think|thinking)\b[\s\S]*?<\/(?:wave_plan|think|thinking)>/gi, ' ');
+    return stripHiddenBlocks(raw, { stripMeta: false, stripCodeFences: false });
+  }
+
+  const VISIBLE_DIALOGUE_LINE_RE = /^[ \t\u3000]*(?:>[ \t\u3000]*)?\*{0,2}([^：:*\r\n]{1,18})\*{0,2}[ \t\u3000]*[：:]\*{0,2}[ \t\u3000]*(?:\*{0,2}[\[【][^\]】\r\n]{1,20}[\]】]\*{0,2}[ \t\u3000]*)?(?:\*{1,2})?(?:[（(][^）)\r\n]{1,24}[）)](?:\*{1,2})?[ \t\u3000]*)?(?:\*{1,2})?[“"「『＂«]/;
+
+  /**
+   * 从已清洗思考块与台账块的可见正文中提取真实出场对白说话人编码列表（防思考区角色名污染已揭示名单）
+   */
+  function extractDialogueSpeakers(raw, speakerCodeOf) {
+    if (typeof speakerCodeOf !== 'function' || !raw) return [];
+    const visible = stripHiddenBlocks(raw, { stripMeta: true, stripCodeFences: true });
+    const lines = visible.split(/\r?\n/);
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      const m = VISIBLE_DIALOGUE_LINE_RE.exec(lines[i]);
+      if (!m) continue;
+      const code = speakerCodeOf(m[1]);
+      if (code && out.indexOf(code) < 0) out.push(code);
+    }
+    return out;
   }
 
   function _cleanTodoItem(raw) {
@@ -270,9 +318,11 @@ OKH.parse = (function () {
     }
 
     const headSlice = cleaned
-      .replace(/\x3c!--[\s\S]*?--\x3e/g, '\n')
-      .replace(/<(?:wave_weather|Memory|status_bar)\b[\s\S]*?<\/(?:wave_weather|Memory|status_bar)>/gi, '\n')
-      .slice(0, 380);
+      .replace(/\x3c!--[\s\S]*?(?:--\x3e|$)/g, '\n')
+      .replace(META_BLOCK_RE, '\n')
+      .replace(PROSE_FENCE_UNWRAP_RE, '$1')
+      .trim()
+      .slice(0, 420);
     const lines = headSlice.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
     const headerLine = lines.find(function (l) {
       return /(?:🕰|⏰|起[：:]|止[：:]|→|[｜|])/.test(l) && /\d{1,2}[：:]\d{2}|月.{1,6}日/.test(l);
@@ -301,10 +351,11 @@ OKH.parse = (function () {
   }
 
   /**
-   * 提取 <wave_weather> 四日天气栏
+   * 提取 <wave_weather> 四日天气栏（先剥离思考块，防思考区草稿污染实况天气）
    */
   function _parseWeatherBlock(raw) {
-    const match = /<wave_weather>([\s\S]*?)<\/wave_weather>/i.exec(raw);
+    const cleaned = _stripHiddenThoughts(raw);
+    const match = /<wave_weather\b[^>]*>([\s\S]*?)<\/wave_weather\s*>/i.exec(cleaned);
     if (!match) return null;
     const block = match[1];
     function pick(label) {
@@ -344,12 +395,17 @@ OKH.parse = (function () {
   }
 
   /**
-   * 解析消息尾部的 <Memory> 结构化台账块（主线摘要、角色档案、角色状态、物品追踪）
+   * 解析消息尾部的 <Memory> 结构化台账块（先剥离思考块与围栏，防思考区草稿好感或金额污染台账）
    */
   function _parseMemoryTag(raw, speakerCodeOf) {
-    const match = /<Memory>([\s\S]*?)<\/Memory>/i.exec(raw);
+    const cleaned = _stripHiddenThoughts(raw);
+    const match = /<Memory\b[^>]*>([\s\S]*?)<\/Memory\s*>/i.exec(cleaned);
     if (!match) return null;
-    const inner = match[1].replace(/\x3c!--/g, '').replace(/--\x3e/g, '');
+    const inner = match[1]
+      .replace(/\x3c!--/g, '')
+      .replace(/--\x3e/g, '')
+      .replace(/(?:\x60{3}|~{3})[a-zA-Z0-9_-]*[ \t]*\r?\n?/g, '')
+      .replace(/\*\*([^*]+)\*\*/g, '$1');
     const lines = inner.split(/\r?\n/);
 
     let section = '';
@@ -410,18 +466,50 @@ OKH.parse = (function () {
   }
 
   /**
-   * 零标签轻量里程碑感知：即便宿主未启用 <Memory> 插件，也可从已发生的客观正文同步第一幕关键法器与术式命名状态
+   * 零标签轻量里程碑感知：对齐 sm_crystal.js，区分待定、已显影待封存、已封存成片与试拍未成四态，
+   * 识别看完投影后断魔收起描写（不误判 failed）、已成 sealed 时禁止被软 failed 降级，并剥除反事实警告与愿望句防误判
    */
+  function _detectProseCrystalOutcome(visible) {
+    const counterTailRe = /(?:[，,；;]\s*)?(?:要是不|若不|如果不|如不|倘若不|不然的话|不然|否则)[^。！？!?\r\n]*/g;
+    const unrealPreRe = /(?:^|[，,；;\s“"「『])(?:要是|如果|假如|倘若|但愿|希望|盼着|真想|一旦|只要|除非|万一|等(?:到|把|我|咱们|我们|回|拍)|待会儿|稍后|接下来先|得赶紧|必须先|先得)/;
+    const unrealSufRe = /(?:就好了|才好|该多好|多好啊|多好|再说吧|也不迟)[”"」』]?$/;
+    const qRe = /(?:[?？]$|有没有|成没成|拍到了吗|拍成了吗|封存了吗|能不能|要不要)/;
+    const negSealRe = /(?:还没|尚未|未曾|没来得及|没能|未能|无法|不能|难以|怎么|如何)[^，。！？；\n]{0,12}(?:封存|锁影|咬合|保存|留住)/;
+    const negShotRe = /(?:还没|尚未|未曾|没来得及)[^，。！？；\n]{0,12}(?:触发|拍下|显影|拍摄|闪光)/;
+    const pausedRe = /(?:散去|收起|停下|撤去|按住)[^。！？\n]{0,16}(?:引信|倒数|术式|晶片)[^。！？\n]{0,18}(?:还没|尚未|未曾|没来得及)(?:触发|拍摄|闪)/;
+    const projDismissRe = /(?:断魔|魔力一断|断开魔力|切断魔力|停下魔力|停止(?:输入|注入|输送)?魔力|收回(?:魔力|手|指尖)|撤去魔力|移开(?:手|指尖)|松开(?:手|晶片)|看完|收起(?:成片|晶片|投影))[^。！？\n]{0,28}(?:光影|投影|画面|影像|虚影|人影|白光|晶面)[^。！？\n]{0,24}(?:消散|散去|淡去|隐去|褪去|熄灭|恢复通透|变回|归于平静|沉寂|薄冰片|安静下来)|(?:空中|上方|浮动|投出)?(?:投影|光影|虚影)[^。！？\n]{0,18}(?:随(?:着)?(?:断魔|魔力(?:一)?断|收手|停止输入)?(?:消散|散去|淡去|隐去)|消散(?:后|不见)[^。！？\n]{0,20}(?:恢复通透|薄冰片|通透|揣回|收进|放进|安静))|恢复(?:了)?通透[^。！？\n]{0,16}薄冰片/;
+    const hardFailRe = /(?:没拍成|没能拍成|未能拍成|试拍失败|拍摄失败|拍糊了|拍废了|报废|空片|没能留下|未能留下|什么也没留下)/;
+    const failedRe = /(?:没拍成|没能拍成|未能拍成|试拍失败|拍摄失败|拍糊了|拍废了)|(?:留影|试拍|画面|影像|光影|银丝|银色丝线|导魔回路|术式|魔力膜)[^，。！？；\n]{0,18}(?:散架|溃散|散逸殆尽|消散|全散了|散掉了|全没了|冲散|报废|落空|没能留下|未能留下|什么也没留下)|(?:打断|中断|散去|掐断|撤去)[^，。！？；\n]{0,14}(?:留影|倒数|术式)[^，。！？；\n]{0,16}(?:没拍成|作罢|失败)/;
+    const sealedRe = /(?:成片|画面|影像|留影|光影|身影|银色丝线|银线|纹路|金纹|银纹|晶片|冰晶)[^。！？\n]{0,24}(?:顺利|成功|稳稳|妥善|已经|已)?(?:(?:封存|锁入|封入|锁进|沉入)(?:进了|入了|在了|进|入|在)(?:冰晶|晶石|晶片|晶面|里面|内部|深处)|(?:封存|锁入|定格封存)(?:了)?(?:进去|完成|完毕|好了|妥当|下来|住)|封进去|沉入晶)|(?:稳住|顺利|成功|妥善)封存|(?:封存|锁影)(?:术式)?[^。！？\n]{0,14}(?:顺利完成|成功咬合|稳稳锁住|封存成功|加固完成|顺利落定)|(?:短咏唱|修正术式)[^。！？\n]{0,14}稳住[^。！？\n]{0,12}(?:导魔)?(?:纹路|银丝|银色丝线|银线|封存)|(?:亲手|注入[^。！？\n]{0,14}魔力[^。！？\n]{0,18})?点亮[^。！？\n]{0,18}(?:看看|查看|重看)?(?:刚才的?)?(?:成片|刚才拍下|并肩|画面|影像|留影)/;
+    const capturedRe = /(?:成功触发拍下|拍下画面|触发拍摄|捕获[^。！？\n]{0,10}(?:画面|影像|光影))|(?:影像|画面|光影|银色丝线)[^。！？\n]{0,18}(?:暂时浮在|仅浮在|浮在|流转在)[^。！？\n]{0,14}(?:晶片|晶面|晶石|魔力膜)|(?:晶片|晶石)(?:中心)?[^。！？\n]{0,14}(?:迸出|闪过|亮起)[^。！？\n]{0,12}白光|白光一闪[^。！？\n]{0,20}敛入晶/;
+
+    const sentences = visible.split(/[。！？!?；;\r\n]+/);
+    let running = '';
+    for (let i = 0; i < sentences.length; i++) {
+      const s = sentences[i].replace(counterTailRe, '').trim();
+      if (!s || qRe.test(s) || unrealPreRe.test(s) || unrealSufRe.test(s)) continue;
+      if (pausedRe.test(s)) { if (running !== 'sealed') running = ''; }
+      else if (projDismissRe.test(s)) continue;
+      else if (failedRe.test(s)) { if (hardFailRe.test(s) || running !== 'sealed') running = 'failed'; }
+      else if (!negSealRe.test(s) && sealedRe.test(s)) running = 'sealed';
+      else if (!negSealRe.test(s) && !negShotRe.test(s) && capturedRe.test(s)) { if (running !== 'sealed') running = 'captured'; }
+    }
+    return running;
+  }
+
   function _parseStoryMilestones(raw) {
-    const visible = _stripHiddenThoughts(raw)
-      .replace(/\x3c!--[\s\S]*?--\x3e/g, ' ')
-      .replace(/<(?:Memory|status_bar|wave_weather)\b[\s\S]*?<\/(?:Memory|status_bar|wave_weather)>/gi, ' ');
-    const crystalSealed = /(?:成片|画面|影像|留影|银色丝线|光斑)[^。！？\n]{0,24}(?:顺利|成功|稳稳)?封存|(?:封存|加固)[^。！？\n]{0,16}(?:留影|晶片|成功)/.test(visible);
+    const withoutThought = _stripHiddenThoughts(raw);
+    const visible = withoutThought
+      .replace(/\x3c!--[\s\S]*?(?:--\x3e|$)/g, ' ')
+      .replace(META_BLOCK_RE, ' ')
+      .replace(PROSE_FENCE_UNWRAP_RE, '$1');
+    const crystalOutcome = _detectProseCrystalOutcome(visible);
+    const crystalSealed = crystalOutcome === 'sealed';
     const namedSpell = /阿格莉式自主留影术/.test(visible);
     let watchState = '';
-    const watchMatch = /怀表[：:]\s*(走针平稳|表壳微温|指针卡停|指针卡顿)/.exec(raw);
+    const watchMatch = /怀表[：:]\s*(走针平稳|表壳微温|指针卡停|指针卡顿)/.exec(withoutThought);
     if (watchMatch) watchState = watchMatch[1];
-    return { crystalSealed: crystalSealed, namedSpell: namedSpell, watchState: watchState };
+    return { crystalOutcome: crystalOutcome, crystalSealed: crystalSealed, namedSpell: namedSpell, watchState: watchState };
   }
 
   /**
@@ -451,6 +539,7 @@ OKH.parse = (function () {
       weather: weather,
       headerWeather: head.headerWeather,
       memory: memory,
+      crystalOutcome: mile.crystalOutcome || '',
       crystalSealed: mile.crystalSealed,
       namedSpell: mile.namedSpell,
       watchState: mile.watchState
@@ -504,17 +593,18 @@ OKH.parse = (function () {
   }
 
   function _applyCrystalAuthorityToCard(card, crystalState, mvuCrystalStatus) {
-    if (mvuCrystalStatus === 'failed') {
+    const eff = mvuCrystalStatus || crystalState;
+    if (eff === 'failed') {
       card.state = '试拍未成';
       card.desc = '本轮延时留影未能成功定格画面，需重新调整导魔回路或另取练习晶片再试。';
       return;
     }
-    if (mvuCrystalStatus === 'captured') {
+    if (eff === 'captured') {
       card.state = '已显影待封存';
       card.desc = '晶片表层已捕获倒数显影的魔力光影，需尽快施展封存术式以免画面散逸。';
       return;
     }
-    if (crystalState === 'sealed') {
+    if (eff === 'sealed') {
       if (mvuCrystalStatus === 'sealed' || !card.state || /^(?:完好|调试中|正常)$/.test(card.state)) {
         card.state = '已封存留影';
       }
@@ -524,65 +614,106 @@ OKH.parse = (function () {
     }
   }
 
-  function _buildMergedItems(rawItems, crystalState, mvuCrystalStatus, watchState, moneyText, mvuItems) {
-    if (Array.isArray(mvuItems) && mvuItems.length) {
-      return mvuItems.map(function (it) {
-        if (typeof it === 'string') return { name: it, kind: '随身', holder: '', state: '', desc: '' };
-        return {
-          name: it.name || '随身物件',
-          kind: it.kind || it.state || '随身',
-          holder: it.holder || '',
-          state: it.state || '',
-          desc: it.desc || ''
-        };
+  const R1_ONLY_ITEM_RE = /留影(?:冰)?晶(?:片|石)|留影水晶|法术笔记|共同旅行钱袋|北境防寒行装|防寒行装|红晶石.*法杖|阔刃重剑|冒险者|导魔冰晶/;
+
+  function _normalizeMvuItem(it, idx) {
+    if (typeof it === 'string') {
+      const nm = it.trim();
+      return nm ? { key: 'mvu_' + idx, name: nm, kind: '随身', holder: '', state: '随身', desc: '' } : null;
+    }
+    if (!it || typeof it !== 'object') return null;
+    const nm = String(it.name || '').trim();
+    if (!nm) return null;
+    return {
+      key: String(it.key || ('mvu_' + idx)),
+      name: nm,
+      kind: String(it.kind || it.state || '随身'),
+      holder: String(it.holder || '').replace(/^阿格莉·/, ''),
+      state: String(it.state || '随身'),
+      desc: String(it.desc || it.note || '')
+    };
+  }
+
+  function _mergeOneItemIntoList(list, item, isR2, keyPrefix, idx) {
+    if (!item || !item.name) return;
+    if (isR2 && R1_ONLY_ITEM_RE.test(item.name)) return;
+    const cleanHolder = item.holder ? item.holder.replace(/^阿格莉·/, '') : '';
+    const descParts = [];
+    if (item.desc) descParts.push(item.desc);
+    if (item.location && (!cleanHolder || item.location.indexOf(cleanHolder) < 0)) {
+      descParts.push('位置：' + item.location.replace(/^阿格莉·/, ''));
+    }
+    const mergedDesc = descParts.join('　');
+    if (!isR2 && /留影(?:冰)?晶(?:片|石)|留影水晶/.test(item.name) && list[0] && list[0].key === 'crystal') {
+      list[0].name = item.name;
+      if (cleanHolder) list[0].holder = cleanHolder;
+      if (item.state) list[0].state = item.state;
+      if (mergedDesc) list[0].desc = mergedDesc;
+      return;
+    }
+    if (/怀表/.test(item.name)) {
+      const wCard = list.find(function (x) { return x.key === 'watch'; });
+      if (wCard) {
+        if (cleanHolder) wCard.holder = cleanHolder;
+        if (item.state) wCard.state = item.state;
+        if (mergedDesc) wCard.desc = mergedDesc;
+      }
+      return;
+    }
+    const existIdx = list.findIndex(function (x) { return x.name === item.name || (item.key && x.key === item.key); });
+    if (existIdx >= 0) {
+      const prev = list[existIdx];
+      list[existIdx] = {
+        key: prev.key || item.key || (keyPrefix + idx),
+        name: item.name,
+        kind: item.kind || prev.kind || '物件',
+        holder: cleanHolder || prev.holder || '',
+        state: item.state || prev.state || '',
+        desc: mergedDesc || prev.desc || ''
+      };
+    } else {
+      list.push({
+        key: item.key || (keyPrefix + idx),
+        name: item.name,
+        kind: item.kind || item.state || '物件',
+        holder: cleanHolder,
+        state: item.state || '',
+        desc: mergedDesc || item.note || (isR2 ? '随身记录在册的日常物件。' : '旅途中记录在册的随身物件。')
       });
     }
+  }
 
-    const list = DEFAULT_ITEMS.map(function (base) { return Object.assign({}, base); });
-    list[1].state = watchState || '走针平稳';
-    list[3].state = moneyText || '12 金 00 银';
+  function _buildMergedItems(rawItems, crystalState, mvuCrystalStatus, watchState, moneyText, mvuItems, realm, assets) {
+    const isR2 = realm === 'r2';
+    let list;
+    if (isR2) {
+      const sealedBase = (assets && typeof assets.defaultItems === 'function') ? assets.defaultItems() : null;
+      list = (Array.isArray(sealedBase) && sealedBase.length)
+        ? sealedBase.map(function (base) { return Object.assign({}, base); })
+        : [{ key: 'watch', name: '旧黄铜怀表', kind: '随身', holder: '妮丝', state: watchState || '走针平稳', desc: '表盖右下缘留有一道月牙形旧磕痕。' }];
+      for (let bi = 0; bi < list.length; bi++) {
+        if (list[bi].key === 'watch') list[bi].state = watchState || list[bi].state || '走针平稳';
+        if (list[bi].key === 'purse' && moneyText) list[bi].state = moneyText;
+      }
+    } else {
+      list = DEFAULT_ITEMS.map(function (base) { return Object.assign({}, base); });
+      list[1].state = watchState || '走针平稳';
+      list[3].state = moneyText || '12 金 00 银';
+    }
 
+    const baseLen = list.length;
     for (let i = 0; i < rawItems.length; i++) {
-      const cur = rawItems[i];
-      if (!cur || !cur.name) continue;
-      const cleanHolder = cur.holder ? cur.holder.replace(/^阿格莉·/, '') : '';
-      const descParts = [];
-      if (cur.desc) descParts.push(cur.desc);
-      if (cur.location && (!cleanHolder || cur.location.indexOf(cleanHolder) < 0)) {
-        descParts.push('位置：' + cur.location.replace(/^阿格莉·/, ''));
-      }
-      const mergedDesc = descParts.join('　');
-
-      // 若是延时留影晶片的同物异名条目，直接升级基准晶片卡而不重复占两格
-      if (/留影晶片|留影水晶/.test(cur.name)) {
-        list[0].name = cur.name;
-        if (cleanHolder) list[0].holder = cleanHolder;
-        if (cur.state) list[0].state = cur.state;
-        if (mergedDesc) list[0].desc = mergedDesc;
-        continue;
-      }
-      if (/怀表/.test(cur.name)) {
-        if (cleanHolder) list[1].holder = cleanHolder;
-        if (cur.state) list[1].state = cur.state;
-        if (mergedDesc) list[1].desc = mergedDesc;
-        continue;
-      }
-      const existIdx = list.findIndex(function (x) { return x.name === cur.name; });
-      const entry = {
-        key: 'dyn_' + i,
-        name: cur.name,
-        kind: cur.state || '物件',
-        holder: cleanHolder,
-        state: cur.state || '',
-        desc: mergedDesc || cur.note || '旅途中记录在册的随身物件。'
-      };
-      if (existIdx >= 0) {
-        list[existIdx] = entry;
-      } else {
-        list.push(entry);
+      _mergeOneItemIntoList(list, rawItems[i], isR2, isR2 ? 'dyn_r2_' : 'dyn_', i);
+    }
+    if (Array.isArray(mvuItems) && mvuItems.length) {
+      for (let mi = 0; mi < mvuItems.length; mi++) {
+        const norm = _normalizeMvuItem(mvuItems[mi], mi);
+        if (norm) _mergeOneItemIntoList(list, norm, isR2, 'mvu_', mi);
       }
     }
-    _applyCrystalAuthorityToCard(list[0], crystalState, mvuCrystalStatus);
+    if (!isR2 && baseLen > 0) {
+      _applyCrystalAuthorityToCard(list[0], crystalState, mvuCrystalStatus);
+    }
     return list;
   }
 
@@ -593,16 +724,21 @@ OKH.parse = (function () {
    */
   function aggregateTimelineState(opts) {
     const floorSnaps = Array.isArray(opts.floorSnaps) ? opts.floorSnaps : [];
-    const maxIdx = floorSnaps.length - 1;
+    const maxIdx = Math.max(0, floorSnaps.length - 1);
     const readIdx = Math.max(0, Math.min(maxIdx, Number(opts.readIdx) || 0));
-    const revIdx = Math.max(readIdx, Math.min(maxIdx, Number(opts.revealedIdx) || 0));
+    const hasExplicitRev = opts.revealedIdx !== undefined && opts.revealedIdx !== null;
+    // 允许显式传入小于 readIdx 的 revealedIdx（对应玩家正读到长回复前半段、尚未抵达末段揭示区的状态）
+    const revIdx = hasExplicitRev
+      ? Math.max(0, Math.min(maxIdx, Number(opts.revealedIdx) || 0))
+      : readIdx;
     const sceneObj = opts.sceneObj || { place: '霜叶谷', period: '初雪', label: '初雪上午', weather: '初雪微风', activity: '', todo: '' };
     const assets = opts.assets;
+    const realm = opts.realm || (assets && typeof assets.getActiveRealm === 'function' ? assets.getActiveRealm() : 'r1');
     const mvu = opts.mvu || {};
-    const mvuRead = opts.mvuRead || (readIdx === revIdx ? mvu : {});
-    const moneyText = opts.moneyText || '12 金 00 银';
+    const mvuRead = opts.mvuRead || (readIdx <= revIdx ? mvu : {});
+    const moneyText = opts.moneyText !== undefined ? opts.moneyText : (realm === 'r2' ? '' : '12 金 00 银');
 
-    // 1. 现场时空层（截至 readIdx）
+    // 1. 现场时空层（顶部状态头截至 readIdx；写在楼末 <Memory> 中的全楼情节摘要仅在 i <= revIdx 已读完该楼时采用）
     let dateText = '';
     let dayIndex = 0;
     let climateZone = '';
@@ -617,27 +753,31 @@ OKH.parse = (function () {
       if (s.climateZone) climateZone = s.climateZone;
       if (s.weather) weatherObj = s.weather;
       if (s.headerWeather) headerWeather = s.headerWeather;
-      if (s.memory && s.memory.plotSummary) readPlot = s.memory.plotSummary;
+      if (i <= revIdx && s.memory && s.memory.plotSummary) readPlot = s.memory.plotSummary;
     }
     const curFloor = floorSnaps[readIdx] || {};
     const subPlace = curFloor.subPlace || '';
     const weatherNow = (weatherObj && weatherObj.now) || curFloor.headerWeather || headerWeather || sceneObj.weather || sceneObj.period;
 
-    // 2. 持续养成与持有层（截至 revIdx）
+    // 2. 持续养成与持有层（截至 revIdx；宿主全局记忆表代表整档尾楼，仅在已读达全档末楼时合并防提前泄密）
     const accProfiles = Object.create(null);
+    const readProfiles = Object.create(null);
     const accBonds = Object.create(null);
     const agreedAt = mutualIndex(opts.sources || [], revIdx, mvu.bondEvents, assets, opts.playerName || mvu.userName || '');
     let laterBond = null;
     const accItems = [];
+    let proseCrystalState = '';
     let crystalSealed = false;
     let namedSpell = false;
     let watchState = '走针平稳';
 
-    const hostPlot = _mergeHostMemoryTable(accProfiles, accBonds, accItems, opts.memTable, assets ? assets.speakerCodeOf : null);
+    const effectiveMemTable = revIdx >= maxIdx ? opts.memTable : null;
+    const hostPlot = _mergeHostMemoryTable(accProfiles, accBonds, accItems, effectiveMemTable, assets ? assets.speakerCodeOf : null);
     for (let j = 0; j <= revIdx && j < floorSnaps.length; j++) {
       const f = floorSnaps[j];
       if (!f) continue;
-      if (f.crystalSealed) crystalSealed = true;
+      if (f.crystalOutcome && proseCrystalState !== 'sealed') proseCrystalState = f.crystalOutcome;
+      if (f.crystalSealed) { crystalSealed = true; proseCrystalState = 'sealed'; }
       if (f.namedSpell) namedSpell = true;
       if (f.watchState) watchState = f.watchState;
       if (f.memory) {
@@ -650,6 +790,14 @@ OKH.parse = (function () {
             outfit: incoming.outfit || prev.outfit || '',
             todos: (incoming.todos && incoming.todos.length) ? incoming.todos : (prev.todos || [])
           };
+          if (j <= readIdx) {
+            const rPrev = readProfiles[pKey] || {};
+            readProfiles[pKey] = {
+              location: incoming.location || rPrev.location || '',
+              phys: incoming.phys || rPrev.phys || '',
+              outfit: incoming.outfit || rPrev.outfit || ''
+            };
+          }
         }
         for (const bKey in f.memory.bonds) accBonds[bKey] = f.memory.bonds[bKey];
         if (agreedAt >= 0 && j > agreedAt && scoreOf(f.memory.bonds?.c1) !== null) {
@@ -659,8 +807,9 @@ OKH.parse = (function () {
           for (let itIdx = 0; itIdx < f.memory.items.length; itIdx++) {
             const it = f.memory.items[itIdx];
             accItems.push(it);
-            if (it && /留影晶片|留影水晶/.test(it.name || '') && /封存/.test((it.state || '') + (it.desc || ''))) {
+            if (it && /留影(?:冰)?晶(?:片|石)|留影水晶/.test(it.name || '') && /(?:已|成功|顺利)封存/.test((it.state || '') + (it.desc || '')) && proseCrystalState !== 'captured') {
               crystalSealed = true;
+              proseCrystalState = 'sealed';
             }
           }
         }
@@ -670,9 +819,11 @@ OKH.parse = (function () {
     const rawCrystalObj = (mvu.crystal && typeof mvu.crystal === 'object') ? mvu.crystal : null;
     const crystalAtValid = !rawCrystalObj || !Number.isInteger(rawCrystalObj.at) || rawCrystalObj.at < 0 || rawCrystalObj.at <= revIdx;
     const mvuCrystalStatus = (rawCrystalObj && crystalAtValid && typeof rawCrystalObj.status === 'string') ? rawCrystalObj.status : '';
-    let crystalState = crystalSealed ? 'sealed' : '';
+    let crystalState = proseCrystalState || (crystalSealed ? 'sealed' : '');
     if (mvuCrystalStatus === 'sealed' || mvuCrystalStatus === 'captured' || mvuCrystalStatus === 'failed') {
       crystalState = mvuCrystalStatus;
+    } else if (mvuCrystalStatus === 'pending' && rawCrystalObj && rawCrystalObj.at === -1 && !proseCrystalState) {
+      crystalState = '';
     }
     crystalSealed = crystalState === 'sealed';
 
@@ -718,12 +869,34 @@ OKH.parse = (function () {
       const lastSeenMap = opts.lastSeenPlaces || {};
       const explicitLoc = prof.location ? prof.location.split('·').slice(0, 2).join('·') : '';
       const fallbackSeen = lastSeenMap[code] ? ('上次见于' + lastSeenMap[code]) : '';
+      // 舞台立绘与当场衣着须随当前阅读楼层（readIdx）与所在场景变化，避免回看早期雪地楼层时被后续室内着装倒灌覆盖
+      const readProf = readProfiles[code] || {};
+      const mvuReadOutfits = (mvuRead && mvuRead.outfits) || {};
+      const curFloorOutfit = (readIdx === revIdx)
+        ? (mvuOutfits[code] || mvuOutfits[info.name] || readProf.outfit || (effectiveMemTable ? prof.outfit : ''))
+        : (mvuReadOutfits[code] || mvuReadOutfits[info.name] || readProf.outfit || '');
+      const sceneOutfitKey = (assets && typeof assets.resolveOutfitKey === 'function')
+        ? assets.resolveOutfitKey(code, sceneObj, curFloorOutfit)
+        : '';
+      // 当所在场景为室内且 curFloorOutfit 仅承接自更早雪地楼层（并非本楼显式声明穿冬装）时，自动脱去雪地冬装切回常服白裙
+      const curMemOutfit = (curFloor && curFloor.memory && curFloor.memory.profiles && curFloor.memory.profiles[code] && curFloor.memory.profiles[code].outfit) || '';
+      const explicitHere = Boolean(mvuReadOutfits[code] || mvuReadOutfits[info.name] || (readIdx === revIdx && (mvuOutfits[code] || mvuOutfits[info.name])) || curMemOutfit);
+      const outfitKey = (sceneObj && !sceneObj.outdoor && !explicitHere && sceneOutfitKey === 'winter')
+        ? ''
+        : sceneOutfitKey;
+      const resolvedOutfit = (outfitKey === '' && !explicitHere && sceneOutfitKey === 'winter')
+        ? (info.outfit || '旅途常服')
+        : (curFloorOutfit
+          || (outfitKey && assets && typeof assets.outfitDesc === 'function' ? assets.outfitDesc(code, outfitKey) : '')
+          || info.outfit
+          || '旅途常服');
       charStates[code] = {
         bond: bondNum,
         confirmed: confirmed,
         over: confirmed && bondNum > 100,
         stage: stage,
-        outfit: mvuOutfits[code] || mvuOutfits[info.name] || prof.outfit || info.outfit || '旅途常服',
+        outfitKey: outfitKey,
+        outfit: resolvedOutfit,
         gear: info.gear || '',
         vitalLabel: info.vitalLabel || '身心状态',
         vitalState: vitalState,
@@ -750,7 +923,7 @@ OKH.parse = (function () {
     }
     if (!mergedTodos.length && sceneObj.todo) mergedTodos.push(sceneObj.todo);
 
-    const items = _buildMergedItems(accItems, crystalState, mvuCrystalStatus, mvu.watchState || watchState, moneyText, mvu.items);
+    const items = _buildMergedItems(accItems, crystalState, mvuCrystalStatus, mvu.watchState || watchState, moneyText, mvu.items, realm, assets);
     const activityText = mvuRead.activity || readPlot || (readIdx === revIdx ? hostPlot : '') || sceneObj.activity;
 
     return {
@@ -770,6 +943,8 @@ OKH.parse = (function () {
 
   return {
     bondSource: bondSource,
+    stripHiddenBlocks: stripHiddenBlocks,
+    extractDialogueSpeakers: extractDialogueSpeakers,
     DEFAULT_ITEMS: DEFAULT_ITEMS,
     PRICE_GUIDE: PRICE_GUIDE,
     parseFloorSnapshot: parseFloorSnapshot,

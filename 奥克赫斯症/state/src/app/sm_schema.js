@@ -1,9 +1,9 @@
 /**
  * @module      sm_schema
- * @updated     2026-12-25 00:06
+ * @updated     2026-12-25 20:55
  * @status      active
- * @reason      集中声明序章状态白名单、父楼原文指纹溯源字段、开局真源默认值与幂等升级逻辑，防止未开放字段或过期父分支混入运行时
- * @provides    { NAMESPACE_KEY, SCHEMA_VERSION, CHAR_CODES, CHAR_NAME_MAP, WATCH_STATES, CRYSTAL_STATES, PUBLIC_ROOT_KEYS, PATCH_ONLY_KEYS, resolveCharCode, createInitialState, isScopeMatchedState, migrateState, projectPublicView, projectUiOverlay }
+ * @reason      1.1.0 补丁通道登记 storyOps 与 profileOps，并在内部槽 _okh_meta 增设稀疏 _profile 保护槽（严守公开 stat_data 14 根键不变）
+ * @provides    { NAMESPACE_KEY, INTERNAL_META_KEY, SCHEMA_VERSION, REALM_CODES, ROUTE_PHASES, EVIDENCE_GATES, CHAR_CODES, CHAR_NAME_MAP, WATCH_STATES, CRYSTAL_STATES, PUBLIC_ROOT_KEYS, PATCH_ONLY_KEYS, resolveCharCode, createInitialRouteMeta, createInitialState, isScopeMatchedState, migrateState, splitStorageSlots, mergeStorageSlots, projectPublicView, projectUiOverlay }
  */
 (function (root) {
   'use strict';
@@ -11,8 +11,21 @@
   const NS = root.OKH_SM || (root.OKH_SM = {});
 
   const NAMESPACE_KEY = 'stat_data';
-  // 1 = v0.1 序章状态结构版本，供跨小版本读档幂等迁移识别
-  const SCHEMA_VERSION = 1;
+  // 与 stat_data 并列存放受保护的楼层指纹与场域路由元数据，避免 MVU 展开 stat_data 时将系统元数据送入副请求
+  const INTERNAL_META_KEY = '_okh_meta';
+  // 2 = v0.1 A04 状态结构版本（新增无剧透 _route 分支路由快照并分离公开/内部存储槽位）
+  const SCHEMA_VERSION = 2;
+
+  const REALM_CODES = Object.freeze(['r1', 'r2']);
+  const ROUTE_PHASES = Object.freeze(['', 'a2_init', 'a4_calm', 'a4_wane', 'a5_open', 'a5_link']);
+  const EVIDENCE_GATES = Object.freeze([
+    'g0207_doc',
+    'g0207_conf',
+    'g0207_pres',
+    'g_leon',
+    'g_lynn',
+    'g_a5_core'
+  ]);
 
   const CHAR_CODES = Object.freeze(['c1', 'c2', 'c3', 'c4']);
   const CHAR_NAME_MAP = Object.freeze({
@@ -57,7 +70,16 @@
 
   const PATCH_ONLY_KEYS = Object.freeze([
     'silverDelta',
-    'bondDelta'
+    'rmb',
+    'rmbDelta',
+    'bondDelta',
+    'bondEventKey',
+    'memoryOps',
+    'eventOps',
+    'economyOps',
+    'diaryOps',
+    'storyOps',
+    'profileOps'
   ]);
 
   function _isPlainObject(val) {
@@ -88,11 +110,60 @@
       messageId: msgId,
       swipeId: swpId,
       digest: typeof src.digest === 'string' ? src.digest : '',
+      chainDigest: typeof src.chainDigest === 'string' ? src.chainDigest : '',
       parentMessageId: Number.isInteger(src.parentMessageId) ? src.parentMessageId : -1,
       parentSwipeId: Number.isInteger(src.parentSwipeId) ? src.parentSwipeId : -1,
       parentDigest: typeof src.parentDigest === 'string' ? src.parentDigest : '',
       rev: (Number.isInteger(src.rev) && src.rev >= 0) ? src.rev : 0,
       appliedTokens: Array.isArray(src.appliedTokens) ? src.appliedTokens.slice(0, 16) : []
+    };
+  }
+
+  function _cleanGateArray(rawArr) {
+    if (!Array.isArray(rawArr)) return [];
+    const out = [];
+    for (let i = 0; i < rawArr.length; i++) {
+      const code = rawArr[i];
+      if (typeof code === 'string' && EVIDENCE_GATES.indexOf(code) >= 0 && out.indexOf(code) < 0) {
+        out.push(code);
+      }
+    }
+    return out;
+  }
+
+  function _cleanPresentList(rawPresent) {
+    if (!Array.isArray(rawPresent)) return null;
+    const out = [];
+    for (let i = 0; i < rawPresent.length; i++) {
+      const code = resolveCharCode(rawPresent[i]);
+      if (code && out.indexOf(code) < 0) out.push(code);
+    }
+    return out;
+  }
+
+  /**
+   * 构造无剧透的分支路由元数据（开局为空数组与中性枚举代号，绝不预建未发生的剧情键名）
+   * @param {Object} [seed]
+   * @returns {Object}
+   */
+  function createInitialRouteMeta(seed) {
+    const src = _isPlainObject(seed) ? seed : {};
+    const fromRealm = REALM_CODES.indexOf(src.fromRealm) >= 0 ? src.fromRealm : '';
+    const phase = ROUTE_PHASES.indexOf(src.phase) >= 0 ? src.phase : '';
+    const settled = (Number.isInteger(src.settled) && src.settled >= 0 && src.settled <= 2) ? src.settled : 0;
+    const switchCutSeq = (Number.isInteger(src.switchCutSeq) && src.switchCutSeq >= 0) ? src.switchCutSeq : -1;
+    const unlinkCutSeq = (Number.isInteger(src.unlinkCutSeq) && src.unlinkCutSeq >= 0) ? src.unlinkCutSeq : -1;
+    return {
+      closing: Boolean(src.closing),
+      fromRealm: fromRealm,
+      phase: phase,
+      settled: settled,
+      unlinked: Boolean(src.unlinked),
+      switchCutSeq: switchCutSeq,
+      unlinkCutSeq: unlinkCutSeq,
+      present: _cleanPresentList(src.present),
+      gates: _cleanGateArray(src.gates),
+      freshGates: _cleanGateArray(src.freshGates)
     };
   }
 
@@ -106,6 +177,15 @@
       _act: 1,
       _realm: 'r1',
       _meta: _buildMeta(metaSeed),
+      _route: createInitialRouteMeta(metaSeed && metaSeed.route),
+      _mem: { seq: 0, records: [] },
+      _events: { opportunities: [], bondGuard: [] },
+      _story: null,
+      _economy: null,
+      _diary: null,
+      _profile: null,
+      _bookmarks: [],
+      _calibrations: { rev: 0, entries: [], undoStack: [] },
       // 1200 = 12 金 00 银（1 金兑 100 银），对齐序章兄妹共同旅费基准
       silver: 1200,
       locationText: '霜叶谷·松林空地',
@@ -168,6 +248,47 @@
     return changed;
   }
 
+  function _migrateProtectedFields(next) {
+    let changed = false;
+    if (!Number.isInteger(next._act) || next._act < 1) { next._act = 1; changed = true; }
+    if (typeof next._realm !== 'string' || REALM_CODES.indexOf(next._realm) < 0) { next._realm = 'r1'; changed = true; }
+    const normRoute = createInitialRouteMeta(next._route);
+    if (JSON.stringify(next._route) !== JSON.stringify(normRoute)) { next._route = normRoute; changed = true; }
+    return changed;
+  }
+
+  function _migrateAuxSlots(next) {
+    let changed = false;
+    if (!_isPlainObject(next._events) || !Array.isArray(next._events.opportunities) || !Array.isArray(next._events.bondGuard)) {
+      next._events = { opportunities: [], bondGuard: [] };
+      changed = true;
+    }
+    const optSlots = ['_story', '_economy', '_diary', '_profile'];
+    for (let i = 0; i < optSlots.length; i++) {
+      const k = optSlots[i];
+      if (next[k] !== null && !_isPlainObject(next[k])) { next[k] = null; changed = true; }
+    }
+    if (!Array.isArray(next._bookmarks)) { next._bookmarks = []; changed = true; }
+    if (!_isPlainObject(next._calibrations) || !Array.isArray(next._calibrations.entries) || !Array.isArray(next._calibrations.undoStack)) {
+      next._calibrations = { rev: 0, entries: [], undoStack: [] };
+      changed = true;
+    }
+    return changed;
+  }
+
+  function _migrateMetaAndMemSlots(next) {
+    let changed = false;
+    if (next._meta.schemaVersion !== SCHEMA_VERSION) { next._meta.schemaVersion = SCHEMA_VERSION; changed = true; }
+    if (typeof next._meta.parentDigest !== 'string') { next._meta.parentDigest = ''; changed = true; }
+    if (typeof next._meta.chainDigest !== 'string') { next._meta.chainDigest = ''; changed = true; }
+    if (!Array.isArray(next._meta.appliedTokens)) { next._meta.appliedTokens = []; changed = true; }
+    if (!_isPlainObject(next._mem) || !Array.isArray(next._mem.records) || !Number.isInteger(next._mem.seq)) {
+      next._mem = { seq: 0, records: [] };
+      changed = true;
+    }
+    return _migrateAuxSlots(next) || changed;
+  }
+
   /**
    * 幂等补齐同作用域旧版存档缺失字段（连跑多次结果严格一致，绝不重置既有有效进度）
    * @param {*} rawState
@@ -181,29 +302,10 @@
     }
     const base = createInitialState(Object.assign({}, floorSeed || {}, { chatScope: expectedScope }));
     const next = _clonePlain(rawState);
-    let changed = _fillMissingDefaults(next, base);
-
-    if (!Number.isInteger(next._act) || next._act < 1) {
-      next._act = 1;
-      changed = true;
-    }
-    if (typeof next._realm !== 'string' || !next._realm) {
-      next._realm = 'r1';
-      changed = true;
-    }
-    if (next._meta.schemaVersion !== SCHEMA_VERSION) {
-      next._meta.schemaVersion = SCHEMA_VERSION;
-      changed = true;
-    }
-    if (typeof next._meta.parentDigest !== 'string') {
-      next._meta.parentDigest = '';
-      changed = true;
-    }
-    if (!Array.isArray(next._meta.appliedTokens)) {
-      next._meta.appliedTokens = [];
-      changed = true;
-    }
-    return { validScope: true, changed: changed, state: next };
+    const c1 = _fillMissingDefaults(next, base);
+    const c2 = _migrateProtectedFields(next);
+    const c3 = _migrateMetaAndMemSlots(next);
+    return { validScope: true, changed: Boolean(c1 || c2 || c3), state: next };
   }
 
   /**
@@ -273,9 +375,91 @@
     return overlay;
   }
 
+  function _hasAnyEntries(box, keyA, keyB) {
+    if (!_isPlainObject(box)) return false;
+    return (Array.isArray(box[keyA]) && box[keyA].length > 0) || (Array.isArray(box[keyB]) && box[keyB].length > 0);
+  }
+
+  /**
+   * 将完整状态拆为纯公开 stat_data 槽与受保护内部 _okh_meta 槽（防止 MVU 副请求序列化 stat_data 时暴露内部溯源字段）
+   * @param {Object} fullState
+   * @returns {{publicData:Object, internalMeta:Object}|null}
+   */
+  function splitStorageSlots(fullState) {
+    if (!_isPlainObject(fullState)) return null;
+    const internalMeta = {
+      _act: Number.isInteger(fullState._act) ? fullState._act : 1,
+      _realm: REALM_CODES.indexOf(fullState._realm) >= 0 ? fullState._realm : 'r1',
+      _meta: _buildMeta(fullState._meta),
+      _route: createInitialRouteMeta(fullState._route),
+      _mem: _isPlainObject(fullState._mem) ? _clonePlain(fullState._mem) : { seq: 0, records: [] }
+    };
+    if (_hasAnyEntries(fullState._events, 'opportunities', 'bondGuard')) {
+      internalMeta._events = _clonePlain(fullState._events);
+    }
+    if (_isPlainObject(fullState._story)) {
+      internalMeta._story = _clonePlain(fullState._story);
+    }
+    if (_isPlainObject(fullState._economy)) {
+      internalMeta._economy = _clonePlain(fullState._economy);
+    }
+    if (_isPlainObject(fullState._diary)) {
+      internalMeta._diary = _clonePlain(fullState._diary);
+    }
+    if (_isPlainObject(fullState._profile)) {
+      internalMeta._profile = _clonePlain(fullState._profile);
+    }
+    if (Array.isArray(fullState._bookmarks) && fullState._bookmarks.length > 0) {
+      internalMeta._bookmarks = _clonePlain(fullState._bookmarks);
+    }
+    if (_hasAnyEntries(fullState._calibrations, 'entries', 'undoStack')) {
+      internalMeta._calibrations = _clonePlain(fullState._calibrations);
+    }
+    return {
+      publicData: projectPublicView(fullState),
+      internalMeta: internalMeta
+    };
+  }
+
+  /**
+   * 从消息变量容器合并还原完整状态（兼容早期 A03 将 _meta 直接放在 stat_data 内的存档）
+   * @param {Object} container
+   * @returns {Object|null}
+   */
+  function mergeStorageSlots(container) {
+    if (!_isPlainObject(container)) return null;
+    const rawPublic = container[NAMESPACE_KEY];
+    const rawInternal = container[INTERNAL_META_KEY];
+    if (!_isPlainObject(rawPublic) && !_isPlainObject(rawInternal)) return null;
+    const merged = _isPlainObject(rawPublic) ? _clonePlain(rawPublic) : {};
+    if (_isPlainObject(rawInternal)) {
+      merged._act = rawInternal._act;
+      merged._realm = rawInternal._realm;
+      merged._meta = _clonePlain(rawInternal._meta);
+      merged._route = _clonePlain(rawInternal._route);
+      merged._mem = _isPlainObject(rawInternal._mem) ? _clonePlain(rawInternal._mem) : { seq: 0, records: [] };
+      merged._events = _isPlainObject(rawInternal._events)
+        ? _clonePlain(rawInternal._events)
+        : { opportunities: [], bondGuard: [] };
+      merged._story = _isPlainObject(rawInternal._story) ? _clonePlain(rawInternal._story) : null;
+      merged._economy = _isPlainObject(rawInternal._economy) ? _clonePlain(rawInternal._economy) : null;
+      merged._diary = _isPlainObject(rawInternal._diary) ? _clonePlain(rawInternal._diary) : null;
+      merged._profile = _isPlainObject(rawInternal._profile) ? _clonePlain(rawInternal._profile) : null;
+      merged._bookmarks = Array.isArray(rawInternal._bookmarks) ? _clonePlain(rawInternal._bookmarks) : [];
+      merged._calibrations = _isPlainObject(rawInternal._calibrations)
+        ? _clonePlain(rawInternal._calibrations)
+        : { rev: 0, entries: [], undoStack: [] };
+    }
+    return merged;
+  }
+
   NS.schema = Object.freeze({
     NAMESPACE_KEY: NAMESPACE_KEY,
+    INTERNAL_META_KEY: INTERNAL_META_KEY,
     SCHEMA_VERSION: SCHEMA_VERSION,
+    REALM_CODES: REALM_CODES,
+    ROUTE_PHASES: ROUTE_PHASES,
+    EVIDENCE_GATES: EVIDENCE_GATES,
     CHAR_CODES: CHAR_CODES,
     CHAR_NAME_MAP: CHAR_NAME_MAP,
     WATCH_STATES: WATCH_STATES,
@@ -283,9 +467,12 @@
     PUBLIC_ROOT_KEYS: PUBLIC_ROOT_KEYS,
     PATCH_ONLY_KEYS: PATCH_ONLY_KEYS,
     resolveCharCode: resolveCharCode,
+    createInitialRouteMeta: createInitialRouteMeta,
     createInitialState: createInitialState,
     isScopeMatchedState: isScopeMatchedState,
     migrateState: migrateState,
+    splitStorageSlots: splitStorageSlots,
+    mergeStorageSlots: mergeStorageSlots,
     projectPublicView: projectPublicView,
     projectUiOverlay: projectUiOverlay
   });

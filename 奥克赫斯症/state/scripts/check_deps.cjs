@@ -1,9 +1,9 @@
 /**
  * @module      check_deps
- * @updated     2026-12-24 23:32
+ * @updated     2026-12-25 21:00
  * @status      active
- * @reason      静态校验状态机 5 模块的职责短语无重复、头注释必填项、单向依赖白名单、core 领域无关性、复杂度三指标与防剧透/禁用词红线
- * @provides    { runStateDepsCheck }
+ * @reason      扩充静态护栏至 20 模块单向耦合拓扑（新增 sm_flow 游玩流转桥接器），校验全槽位命名空间引用、职责短语唯一性、复杂度防线与防剧透/禁词净化
+ * @provides    { MODULE_SPECS, runStateDepsCheck }
  */
 'use strict';
 
@@ -34,6 +34,15 @@ const MODULE_SPECS = Object.freeze([
     allowedDeps: ['sm_locator']
   },
   {
+    id: 'sm_inject',
+    relPath: 'core/sm_inject.js',
+    layer: 'core',
+    dutyPhrase: '单次提示注入桥',
+    coreNoun: '注入桥',
+    exportSlot: 'inject',
+    allowedDeps: []
+  },
+  {
     id: 'sm_schema',
     relPath: 'app/sm_schema.js',
     layer: 'app',
@@ -43,13 +52,139 @@ const MODULE_SPECS = Object.freeze([
     allowedDeps: []
   },
   {
+    id: 'sm_crystal',
+    relPath: 'app/sm_crystal.js',
+    layer: 'app',
+    dutyPhrase: '留影事实核定器',
+    coreNoun: '核定器',
+    exportSlot: 'crystal',
+    allowedDeps: ['sm_schema']
+  },
+  {
+    id: 'sm_memory',
+    relPath: 'app/sm_memory.js',
+    layer: 'app',
+    dutyPhrase: '长期记忆归档库',
+    coreNoun: '归档库',
+    exportSlot: 'memory',
+    allowedDeps: ['sm_schema']
+  },
+  {
+    id: 'sm_economy',
+    relPath: 'app/sm_economy.js',
+    layer: 'app',
+    dutyPhrase: '旅费资金账目器',
+    coreNoun: '账目器',
+    exportSlot: 'economy',
+    allowedDeps: ['sm_schema']
+  },
+  {
+    id: 'sm_diary',
+    relPath: 'app/sm_diary.js',
+    layer: 'app',
+    dutyPhrase: '私人记录队列器',
+    coreNoun: '队列器',
+    exportSlot: 'diary',
+    allowedDeps: ['sm_locator', 'sm_schema', 'sm_memory']
+  },
+  {
+    id: 'sm_event_catalog',
+    relPath: 'app/sm_event_catalog.js',
+    layer: 'app',
+    dutyPhrase: '群像事件分卷目录器',
+    coreNoun: '目录器',
+    exportSlot: 'eventCatalog',
+    allowedDeps: ['sm_schema']
+  },
+  {
+    id: 'sm_events',
+    relPath: 'app/sm_events.js',
+    layer: 'app',
+    dutyPhrase: '群像事件调度器',
+    coreNoun: '调度器',
+    exportSlot: 'events',
+    allowedDeps: ['sm_schema', 'sm_memory', 'sm_event_catalog']
+  },
+  {
+    id: 'sm_story',
+    relPath: 'app/sm_story.js',
+    layer: 'app',
+    dutyPhrase: '六幕主线演进器',
+    coreNoun: '演进器',
+    exportSlot: 'story',
+    allowedDeps: ['sm_schema', 'sm_memory', 'sm_economy']
+  },
+  {
+    id: 'sm_calibrate',
+    relPath: 'app/sm_calibrate.js',
+    layer: 'app',
+    dutyPhrase: '记忆手动校准器',
+    coreNoun: '校准器',
+    exportSlot: 'calibrate',
+    allowedDeps: ['sm_locator', 'sm_schema', 'sm_memory']
+  },
+  {
+    id: 'sm_resume',
+    relPath: 'app/sm_resume.js',
+    layer: 'app',
+    dutyPhrase: '跨聊续玩衔接器',
+    coreNoun: '衔接器',
+    exportSlot: 'resume',
+    allowedDeps: ['sm_locator', 'sm_schema', 'sm_memory', 'sm_calibrate', 'sm_story', 'sm_economy', 'sm_diary']
+  },
+  {
+    id: 'sm_parse',
+    relPath: 'app/sm_parse.js',
+    layer: 'app',
+    dutyPhrase: '变量回执解析器',
+    coreNoun: '解析器',
+    exportSlot: 'parse',
+    allowedDeps: ['sm_schema']
+  },
+  {
+    id: 'sm_flow',
+    relPath: 'app/sm_flow.js',
+    layer: 'app',
+    dutyPhrase: '游玩流转桥接器',
+    coreNoun: '桥接器',
+    exportSlot: 'flow',
+    allowedDeps: ['sm_schema', 'sm_crystal', 'sm_memory', 'sm_economy', 'sm_diary', 'sm_events', 'sm_story', 'sm_parse']
+  },
+  {
     id: 'sm_rules',
     relPath: 'app/sm_rules.js',
     layer: 'app',
     dutyPhrase: '补丁校验判定器',
     coreNoun: '判定器',
     exportSlot: 'rules',
-    allowedDeps: ['sm_schema']
+    allowedDeps: ['sm_schema', 'sm_crystal', 'sm_memory', 'sm_economy', 'sm_diary', 'sm_events', 'sm_story', 'sm_flow']
+  },
+  {
+    id: 'sm_lore',
+    relPath: 'app/sm_lore.js',
+    layer: 'app',
+    dutyPhrase: '动态世界书路由器',
+    coreNoun: '路由器',
+    exportSlot: 'lore',
+    allowedDeps: ['sm_schema', 'sm_crystal', 'sm_memory', 'sm_economy', 'sm_diary', 'sm_events', 'sm_story', 'sm_flow']
+  },
+  {
+    id: 'sm_guard',
+    relPath: 'app/sm_guard.js',
+    layer: 'app',
+    dutyPhrase: '请求隔离守卫器',
+    coreNoun: '守卫器',
+    exportSlot: 'guard',
+    allowedDeps: ['sm_locator', 'sm_inject', 'sm_schema', 'sm_lore', 'sm_events']
+  },
+  {
+    id: 'sm_env',
+    relPath: 'app/sm_env.js',
+    layer: 'app',
+    dutyPhrase: '酒馆宿主连接器',
+    coreNoun: '连接器',
+    exportSlot: 'env',
+    allowedDeps: ['sm_store']
   },
   {
     id: 'sm_adapter',
@@ -58,19 +193,35 @@ const MODULE_SPECS = Object.freeze([
     dutyPhrase: '宿主事务协调器',
     coreNoun: '协调器',
     exportSlot: 'adapter',
-    allowedDeps: ['sm_locator', 'sm_store', 'sm_schema', 'sm_rules']
+    allowedDeps: ['sm_locator', 'sm_store', 'sm_inject', 'sm_schema', 'sm_crystal', 'sm_memory', 'sm_economy', 'sm_diary', 'sm_events', 'sm_story', 'sm_calibrate', 'sm_resume', 'sm_parse', 'sm_flow', 'sm_rules', 'sm_lore', 'sm_guard', 'sm_env']
   }
 ]);
 
 const SLOT_TO_MOD = Object.freeze({
   locator: 'sm_locator',
   store: 'sm_store',
+  inject: 'sm_inject',
   schema: 'sm_schema',
+  crystal: 'sm_crystal',
+  memory: 'sm_memory',
+  economy: 'sm_economy',
+  diary: 'sm_diary',
+  eventCatalog: 'sm_event_catalog',
+  events: 'sm_events',
+  story: 'sm_story',
+  calibrate: 'sm_calibrate',
+  resume: 'sm_resume',
+  parse: 'sm_parse',
+  flow: 'sm_flow',
   rules: 'sm_rules',
+  lore: 'sm_lore',
+  guard: 'sm_guard',
+  env: 'sm_env',
   adapter: 'sm_adapter'
 });
 
 const SPOILER_RE = /奥克赫斯症|西幻|现代|两界通用|双界|另一世界|医院|病房|管床|守夜|昏迷|衰退|病程|退稿|退了稿|换界|切幕/;
+const MODERN_CURRENCY_RE = /人民币|生活费|¥/;
 const BANNED_WORDS_RE = /极其|极度|彻底|臣服|献祭|近乎于|近乎|绝对|尽数|不可或缺|顺从|终极|神坛/;
 const CORE_FORBIDDEN_RE = /妮丝|妮娅|伊丝娜|奥罗拉|古兰|霜叶谷|石木旅店|驿镇|\b(?:window|document|localStorage)\b|\bc[1-4]\b/;
 const VAGUE_REASON_RE = /^(?:优化|调整|改了下|重构|修了\s*bug)$/i;
@@ -208,9 +359,11 @@ function runStateDepsCheck() {
     if (!stMatch) violations.push(spec.id + ' @status 缺失或非法');
     if (!rsnMatch || VAGUE_REASON_RE.test(rsnMatch[1].trim())) violations.push(spec.id + ' @reason 缺失或过于笼统');
 
-    // 3. 防剧透词、13 项禁用词与 HTML5 脚本逃逸序列扫描
+    // 3. 防剧透词、现代货币词、13 项禁用词与 HTML5 脚本逃逸序列扫描
     const spoilerHit = SPOILER_RE.exec(raw);
     if (spoilerHit) violations.push(spec.id + ' 命中跨期或破壁剧透词: ' + spoilerHit[0]);
+    const currHit = MODERN_CURRENCY_RE.exec(raw);
+    if (currHit) violations.push(spec.id + ' 命中未密封的跨场域货币词: ' + currHit[0]);
     const bannedHit = BANNED_WORDS_RE.exec(raw);
     if (bannedHit) violations.push(spec.id + ' 命中 13 项文风禁用词: ' + bannedHit[0]);
     if (/<\/(?:script|style)|<script|<!--|-->/i.test(raw)) {
@@ -229,7 +382,7 @@ function runStateDepsCheck() {
       violations.push(spec.id + ' 违规使用静态 import/require，须通过受控命名空间通信');
     }
     const usedDeps = new Set();
-    const nsRefRe = /\b(?:NS|OKH_SM)\.(locator|store|schema|rules|adapter)\b/g;
+    const nsRefRe = /\b(?:NS|OKH_SM)\.(locator|store|inject|schema|crystal|memory|economy|diary|eventCatalog|events|story|calibrate|resume|parse|flow|rules|lore|guard|env|adapter)\b/g;
     let ref;
     while ((ref = nsRefRe.exec(clean)) !== null) {
       const targetMod = SLOT_TO_MOD[ref[1]];

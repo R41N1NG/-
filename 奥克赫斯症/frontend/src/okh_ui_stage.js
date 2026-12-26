@@ -1,8 +1,8 @@
 /**
  * @module      okh_ui_stage
- * @updated     2026-12-24 20:40
+ * @updated     2026-12-25 13:26
  * @status      active
- * @reason      舞台左上角地点铭牌同步承接当楼实时短天象，与右侧怀表状态栏保持时空天象口径一致
+ * @reason      接入 v0.5 柔和画框肖像模式（data-framed）与无图/断图安全降级占位（onerror 零破图零报错不阻断正文阅读）
  * @deps        OKH.scene
  * @provides    { createStage, ICONS }
  */
@@ -163,29 +163,69 @@ OKH.stage = (function () {
       if (actors[who]) return actors[who];
       const box = _el(doc, actorsBox, 'div', 'okh-actor');
       box.dataset.who = who;
-      actors[who] = { box: box, imgs: {}, pose: '' };
+      const fb = _el(doc, box, 'div', 'okh-actor-fallback');
+      fb.hidden = true;
+      const fbAva = _el(doc, fb, 'span', 'okh-fb-ava');
+      const fbName = _el(doc, fb, 'b', 'okh-fb-name');
+      const fbSub = _el(doc, fb, 'small', 'okh-fb-sub');
+      actors[who] = { box: box, imgs: {}, pose: '', fallback: { wrap: fb, ava: fbAva, name: fbName, sub: fbSub } };
       return actors[who];
     }
 
-    function _setPose(actor, who, poseKey) {
-      const url = assets.pose(who, poseKey);
-      if (!url) return;
-      if (actor.pose !== poseKey) {
-        let img = actor.imgs[poseKey];
+    function _showFallback(actor, who, poseKey, outfitKey) {
+      const info = assets.info(who);
+      actor.box.classList.add('is-fallback');
+      actor.box.dataset.pose = poseKey;
+      actor.box.dataset.outfit = outfitKey || 'default';
+      actor.box.style.removeProperty('--okh-src');
+      for (const key in actor.imgs) actor.imgs[key].classList.remove('on');
+      const avaUrl = assets.avatar(who, '');
+      actor.fallback.ava.style.backgroundImage = avaUrl ? ('url("' + avaUrl + '")') : 'none';
+      actor.fallback.ava.textContent = avaUrl ? '' : (info.name ? info.name.slice(0, 1) : '?');
+      actor.fallback.name.textContent = info.name || who;
+      actor.fallback.sub.textContent = assets.poseAction(who, poseKey, outfitKey) || info.rank || '当前在场';
+      actor.fallback.wrap.hidden = false;
+    }
+
+    function _setPose(actor, who, poseKey, outfitKey) {
+      const normOutfit = outfitKey || '';
+      const framed = Boolean(assets.isFramedMode && assets.isFramedMode());
+      const realmTag = assets.getActiveRealm ? assets.getActiveRealm() : 'r1';
+      actor.box.dataset.framed = framed ? '1' : '0';
+      const url = assets.pose(who, poseKey, normOutfit);
+      if (!url) {
+        actor.pose = '';
+        _showFallback(actor, who, poseKey, normOutfit);
+        return;
+      }
+      const cacheKey = realmTag + ':' + (normOutfit ? (normOutfit + ':' + poseKey) : poseKey);
+      if (actor.pose !== cacheKey || actor.box.classList.contains('is-fallback')) {
+        let img = actor.imgs[cacheKey];
         if (!img) {
           img = _el(doc, actor.box, 'img');
           img.alt = '';
           img.decoding = 'async';
+          img.onerror = function () {
+            img.dataset.broken = '1';
+            _showFallback(actor, who, poseKey, normOutfit);
+          };
           img.src = url;
-          actor.imgs[poseKey] = img;
+          actor.imgs[cacheKey] = img;
         }
+        if (img.dataset.broken === '1') {
+          _showFallback(actor, who, poseKey, normOutfit);
+          return;
+        }
+        actor.box.classList.remove('is-fallback');
+        actor.fallback.wrap.hidden = true;
         for (const key in actor.imgs) {
-          actor.imgs[key].classList.toggle('on', key === poseKey);
+          actor.imgs[key].classList.toggle('on', key === cacheKey);
         }
-        actor.pose = poseKey;
+        actor.pose = cacheKey;
         actor.box.dataset.pose = poseKey;
-        // 同步更新立绘透明轮廓遮罩源，驱动 soft-light 场景主光源准确贴合当前动作轮廓
-        actor.box.style.setProperty('--okh-src', 'url("' + url + '")');
+        actor.box.dataset.outfit = normOutfit || 'default';
+        if (framed) actor.box.style.removeProperty('--okh-src');
+        else actor.box.style.setProperty('--okh-src', 'url("' + url + '")');
       }
     }
 
@@ -230,10 +270,11 @@ OKH.stage = (function () {
 
     /**
      * 按当前对白镜头刷新舞台出镜人物与底栏姓名
-     * @param {Object} shot  { slots, active, poses }
-     * @param {Object} nav   { hasPrev, hasNext }
+     * @param {Object} shot     { slots, active, poses }
+     * @param {Object} nav      { hasPrev, hasNext }
+     * @param {Object} [outfits] 各角色当前换装键映射，如 { c1: 'winter' }
      */
-    function render(shot, nav) {
+    function render(shot, nav, outfits) {
       const slots = shot && shot.slots ? shot.slots.filter(Boolean) : [];
       const isPair = slots.length === 2;
       actorsBox.classList.toggle('duo', isPair);
@@ -247,7 +288,8 @@ OKH.stage = (function () {
           continue;
         }
         actor.box.dataset.slot = isPair ? (pos === 0 ? 'left' : 'right') : 'center';
-        _setPose(actor, who, (shot.poses && shot.poses[who]) || 'daily');
+        const outfitKey = (outfits && outfits[who]) || '';
+        _setPose(actor, who, (shot.poses && shot.poses[who]) || 'daily', outfitKey);
         actor.box.classList.add('show');
         actor.box.classList.toggle('speak', who === shot.active);
         actor.box.classList.toggle('listen', isPair && who !== shot.active);
@@ -268,6 +310,18 @@ OKH.stage = (function () {
       eyeBtn.setAttribute('aria-pressed', 'false');
     }
 
+    function simulateBrokenImage(who) {
+      const actor = actors[who];
+      if (!actor) return false;
+      const activeImg = actor.box.querySelector('img.on');
+      if (activeImg && typeof activeImg.onerror === 'function') {
+        activeImg.onerror();
+        return true;
+      }
+      _showFallback(actor, who, actor.box.dataset.pose || 'daily', actor.box.dataset.outfit || '');
+      return true;
+    }
+
     function destroy() {
       backdrop.remove();
       cutVeil.remove();
@@ -286,6 +340,7 @@ OKH.stage = (function () {
       applyScene: applyScene,
       render: render,
       resetView: resetView,
+      simulateBrokenImage: simulateBrokenImage,
       destroy: destroy
     };
   }

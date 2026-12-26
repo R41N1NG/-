@@ -1,8 +1,8 @@
 /**
  * @module      test_ui_card
- * @updated     2026-12-25 00:06
+ * @updated     2026-12-25 21:05
  * @status      active
- * @reason      扩充第 15 组 A03 状态机留影状态四态（pending/captured/sealed/failed）与 D74 阅读/已揭示双游标覆盖层隔离校验
+ * @reason      同步前端 11 模块头注释清单（新增 okh_ui_extras.js）、520 KiB 纯代码上限与 11 条随卡正则校验
  * @deps        build_ui_card, png_card_codec
  * @provides    { runUiCardTests }
  */
@@ -24,7 +24,9 @@ const JS_MODULES = [
   'okh_ui_parse.js',
   'okh_ui_assets.js',
   'okh_ui_host.js',
+  'okh_ui_diary_runner.js',
   'okh_ui_stage.js',
+  'okh_ui_extras.js',
   'okh_ui_watch.js',
   'okh_ui_zero.js',
   'okh_ui_mount.js'
@@ -76,7 +78,7 @@ function runUiCardTests() {
       assert.ok(head.includes(tag), file + ' 缺少必填头注释字段: ' + tag);
     }
   }
-  console.log('1/14 前端 9 模块头注释必填字段核验通过');
+  console.log('1/16 前端 11 模块头注释必填字段核验通过');
 
   // 2. 脚本体积、语法与 HTML5 模块脚本分词安全检查（严禁任何闭合标签或 HTML 注释逃逸序列）
   const scriptPath = path.join(OUT, 'okh_ui_script.js');
@@ -84,10 +86,10 @@ function runUiCardTests() {
   const scriptBytes = Buffer.byteLength(scriptCode, 'utf8');
   assert.doesNotMatch(scriptCode, /data:(?:image|font)\/[^;]+;base64,/, '助手脚本源码不应静态内联 Base64 位图或字体');
   assert.doesNotMatch(scriptCode, /<\/(?:script|style)|<script|<!--|-->/i, '助手脚本严禁出现 </script、</style、<script、<!-- 或 --> 字面量（防触发 HTML5 脚本分词器提前闭合或双逃逸状态）');
-  // 300KB = 9 个未压缩前端模块（约 202KB）加样式表（约 67KB）的纯代码上限（实测约 263KB），用于拦截误把头像或零楼大图 Base64 拼回脚本
-  assert.ok(scriptBytes < 300 * 1024, '助手脚本体积异常膨胀 (' + scriptBytes + 'B)，疑似混入静态 Base64 资源');
+  // 520 KiB = 11 个未压缩前端模块（含 B02/B03、v0.5 双侧演出/图包管理、v0.9 D70 日记执行器与 1.1.0 扩展互动）加样式表的纯代码上限，用于拦截误把位图 Base64 拼回脚本
+  assert.ok(scriptBytes < 520 * 1024, '助手脚本体积异常膨胀 (' + scriptBytes + 'B)，疑似混入静态 Base64 资源');
   new vm.Script(scriptCode, { filename: 'okh_ui_script.js' });
-  console.log('2/14 助手脚本语法、HTML5 分词零逃逸序列与精简体积核验通过:', scriptBytes, 'bytes (<300KB)');
+  console.log('2/16 助手脚本语法、HTML5 分词零逃逸序列与精简体积核验通过:', scriptBytes, 'bytes (<520KiB)');
 
   // 3. 卡体 Spec V2 字段完备性、PNG tEXt(chara) 往返解码与 A01.1 基线零污染核验
   const jsonPath = path.join(OUT, CARD_BASENAME + '.json');
@@ -141,14 +143,32 @@ function runUiCardTests() {
   assert.ok(coreConstants.length >= 6 && coreConstants.every(e => e.extensions.ignore_budget === true && e.extensions.scan_depth === 4));
   console.log('5/14 内嵌世界书 27 条目规格与酒馆原生 parseRegexFromString 兼容性核验通过');
 
-  // 6. 对白正则对抗集与三合一负向前瞻防误伤测试（规范02 §4.1）
-  const regexes = card.data.extensions.regex_scripts;
-  assert.equal(regexes.length, 4);
+  // 6. 对白正则对抗集、三合一负向前瞻防误伤与提示层对外历史隔离正则测试（规范02 §1.3 & §4.1）
+  const allRegexes = card.data.extensions.regex_scripts;
+  const regexes = allRegexes.filter(r => r.markdownOnly);
+  const promptRegexes = allRegexes.filter(r => r.promptOnly);
+  assert.equal(allRegexes.length, 11);
+  assert.equal(regexes.length, 7);
+  assert.equal(promptRegexes.length, 4);
   for (const r of regexes) {
-    assert.deepEqual(r.placement, [2], '对白正则应仅作用于 AI_OUTPUT([2])，不误改玩家输入楼层');
+    assert.deepEqual(r.placement, [2], '对白与展示正则应仅作用于 AI_OUTPUT([2])，不误改玩家输入楼层');
     assert.equal(r.markdownOnly, true);
     assert.equal(r.promptOnly, false);
   }
+  for (const pr of promptRegexes) {
+    assert.deepEqual(pr.placement, [2]);
+    assert.equal(pr.promptOnly, true);
+    assert.equal(pr.markdownOnly, false);
+    assert.equal(pr.runOnEdit, false);
+  }
+  const statusPruneRule = promptRegexes.find(r => r.minDepth === 6);
+  const whisperPruneRule = promptRegexes.find(r => r.minDepth === 4);
+  const cutawayRule = promptRegexes.find(r => r.scriptName.includes('旁场'));
+  const sparksPruneRule = promptRegexes.find(r => r.scriptName.includes('灵感'));
+  assert.ok(statusPruneRule && whisperPruneRule && cutawayRule && sparksPruneRule, '应完整配备 4 条提示层对外隔离正则（状态栏/心声/旁场/灵感）');
+  assert.equal('正文<status_bar>x</status_bar><UpdateVariable>_.add("silver",-10)</UpdateVariable>'.replace(_stRegexFromString(statusPruneRule.findRegex), ''), '正文');
+  const cutawaySample = '前文\x3c!-- cutaway:reader_only --\x3e私下商议\x3c!-- /cutaway --\x3e后文';
+  assert.equal(cutawaySample.replace(_stRegexFromString(cutawayRule.findRegex), ''), '前文后文');
   const applyRegexes = function (txt) {
     let res = txt;
     for (const r of regexes) res = res.replace(_stRegexFromString(r.findRegex), r.replaceString);
@@ -162,6 +182,7 @@ function runUiCardTests() {
   assert.match(applyRegexes('> 妮丝：[ 微笑 ]“引用块与括号内留白。”'), /^> <span class="okh-line" data-okh-dlg="1" data-who="c1" data-emo="微笑">/);
   assert.match(applyRegexes('妮丝：[experiment_failed]“长英文表情键！”'), /data-emo="experiment_failed"/);
   assert.match(applyRegexes('古兰：[平静]＂全角引号台词。＂'), /data-who="c4" data-emo="平静"/);
+  assert.equal(applyRegexes('正文结尾\n<UpdateVariable>\n_.add("silver", -40);'), '正文结尾\n', '流式未闭合的 UpdateVariable 须在前台显示层完全隐藏');
   const crlfOut = applyRegexes('第一行旁白。\r\n伊丝娜：[坏笑]“CRLF 换行不吞回车。”\r\n下一行。');
   assert.doesNotMatch(crlfOut, /\r<\/span>/, 'CRLF 换行不得把 \\r 吞进 .okh-say 标签内');
 
@@ -276,7 +297,8 @@ function runUiCardTests() {
   // 11. 全局「通用对白气泡」脚本四重自动避让契约校验（防注入无神情格式冲突提示词）
   assert.ok(Array.isArray(card.tags) && card.tags.includes('对白气泡'), '顶层 tags 须含「对白气泡」以支持浅加载态避让');
   assert.ok(Array.isArray(card.data.tags) && card.data.tags.includes('对白气泡'), 'data.tags 须含「对白气泡」');
-  assert.ok(regexes.every(r => /气泡/.test(r.scriptName) && /data-okh-dlg/.test(r.replaceString)), '局部对白正则须命中通用气泡脚本判据 1 与判据 4');
+  const dlgRegexes = regexes.filter(r => /气泡/.test(r.scriptName));
+  assert.ok(dlgRegexes.length === 4 && dlgRegexes.every(r => /data-okh-dlg/.test(r.replaceString)), '局部对白正则须命中通用气泡脚本判据 1 与判据 4');
   const thMainScript = card.data.extensions.tavern_helper.scripts[0];
   assert.match(thMainScript.name, /对白气泡/, '随卡助手脚本名须命中通用气泡脚本判据 2');
   console.log('11/14 全局「通用对白气泡」脚本四重自动避让契约核验通过');
@@ -376,11 +398,13 @@ function runUiCardTests() {
   const fakeStateWin = {
     SillyTavern: {
       getContext: function () {
-        return { characterId: 0, chatId: 'ui_join_test', chat: fakeChat, characters: [{ name: '霜叶谷的初雪', data: { extensions: { okh_state: true } } }] };
+        return { characterId: 0, chatId: 'ui_join_test', chat: fakeChat, characters: [{ name: '霜叶谷的初雪', data: { extensions: { okh_state: card.data.extensions.okh_state } } }] };
       }
     },
     addEventListener: function () {}
   };
+  assert.equal(card.data.extensions.okh_state.dynamicEntries, 31, '应内嵌密封 31 条 W09 动态反向注入包');
+  assert.match(card.data.extensions.okh_state.sealedPack, /^okh_sp1:/);
   fakeStateWin.parent = fakeStateWin;
   vm.runInNewContext(thStateScript.content, { window: fakeStateWin, globalThis: fakeStateWin, Date: Date });
   const overlay0 = fakeStateWin.__OKH_STATE__.getUiOverlay(0);
@@ -427,7 +451,51 @@ function runUiCardTests() {
   assert.equal(aggFailed.subPlace, '', 'D74 回看第 0 楼时 mvuRead 保持第 0 楼子地点，不串入第 2 楼 A03 地点');
   assert.equal(aggFailed.todos[0], '去老巴特工坊补购练习冰晶片', 'D74 回看第 0 楼时持续约定列表仍保留第 2 楼已揭示更新');
   fakeStateWin.__OKH_STATE__.stop();
-  console.log('15/15 A03 内嵌状态机脚本挂载、留影状态闭环与 D74 双游标稀疏投影核验通过');
+  console.log('15/16 A03 内嵌状态机脚本挂载、留影状态闭环与 D74 双游标稀疏投影核验通过');
+
+  // 16. 妮丝霜叶谷冬装六情绪立绘差分、室外室内自动切装与正文显式着装覆盖核验
+  assert.equal(assets.hasOutfit('c1', 'winter'), true, '妮丝应内嵌霜叶谷冬装换装差分包');
+  assert.equal(assets.hasOutfit('c2', 'winter'), false, '其余未建冬装组角色应安全回退默认常服');
+  assert.match(assets.outfitDesc('c1', 'winter'), /孔雀蓝长袖冬裙.*白毛边棕皮系带冬靴/);
+  for (const poseKey of ['daily', 'playful', 'shy', 'serious', 'displeased', 'downcast']) {
+    const winterUri = assets.pose('c1', poseKey, 'winter');
+    const defaultUri = assets.pose('c1', poseKey);
+    assert.ok(winterUri && winterUri.length > 100000, '妮丝冬装 ' + poseKey + ' 应采用 1024×1536 高清 WebP 编码');
+    assert.notEqual(winterUri, defaultUri, '妮丝冬装 ' + poseKey + ' 应与默认白裙常服立绘明确区分');
+    assert.ok(assets.poseAction('c1', poseKey, 'winter'), '妮丝冬装 ' + poseKey + ' 应登记动作说明');
+  }
+  assert.equal(assets.resolveOutfitKey('c1', OKH.scene.getScene('s01'), ''), 'winter', 's01 霜叶谷室外默认穿冬装');
+  assert.equal(assets.resolveOutfitKey('c1', OKH.scene.getScene('s04'), ''), 'winter', 's04 谷口驿镇室外默认穿冬装');
+  assert.equal(assets.resolveOutfitKey('c1', OKH.scene.getScene('s02'), ''), '', 's02 旅店大堂室内默认切回白裙常服');
+  assert.equal(assets.resolveOutfitKey('c1', OKH.scene.getScene('s03'), ''), '', 's03 旅店客房室内默认切回白裙常服');
+  assert.equal(assets.resolveOutfitKey('c1', OKH.scene.getScene('s05'), ''), '', 's05 家中壁炉旁默认切回白裙常服');
+  assert.equal(assets.resolveOutfitKey('c1', OKH.scene.getScene('s01'), '纯象牙白立领长袖连衣裙、纯白连裤袜'), '', '正文显式声明白裙时应尊重正文切回白裙');
+  assert.equal(assets.resolveOutfitKey('c1', OKH.scene.getScene('s02'), '孔雀蓝长袖冬裙、暗红格纹围巾'), 'winter', '正文显式声明冬装时室内也应尊重正文维持冬装');
+  const aggWinter = OKH.parse.aggregateTimelineState({
+    floorSnaps: [snap0],
+    readIdx: 0,
+    revealedIdx: 0,
+    sceneObj: OKH.scene.getScene('s01'),
+    assets: assets,
+    mvu: {},
+    moneyText: '12 金 00 银',
+    revealedChars: ['c1']
+  });
+  assert.equal(aggWinter.charStates.c1.outfitKey, 'winter');
+  assert.match(aggWinter.charStates.c1.outfit, /孔雀蓝长袖冬裙/);
+  const aggIndoor = OKH.parse.aggregateTimelineState({
+    floorSnaps: [snap0],
+    readIdx: 0,
+    revealedIdx: 0,
+    sceneObj: OKH.scene.getScene('s02'),
+    assets: assets,
+    mvu: {},
+    moneyText: '12 金 00 银',
+    revealedChars: ['c1']
+  });
+  assert.equal(aggIndoor.charStates.c1.outfitKey, '');
+  assert.match(aggIndoor.charStates.c1.outfit, /纯白连裤袜/);
+  console.log('16/16 妮丝霜叶谷冬装六情绪立绘差分、室外室内自动切装与正文显式着装覆盖核验通过');
 }
 
 if (require.main === module) {

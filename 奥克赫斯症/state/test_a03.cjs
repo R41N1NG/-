@@ -1,8 +1,8 @@
 /**
  * @module      test_a03
- * @updated     2026-12-25 00:06
+ * @updated     2026-12-25 21:05
  * @status      active
- * @reason      扩充上游父楼换版/改字级联失效与无损切回、宿主事件空参/对象载荷防护及状态广播回归，形成 9 大组 V03/V04 无头测试
+ * @reason      对齐 20 模块状态机拓扑（新增 sm_flow 游玩流转桥接器）与 1.1.0 版本，纯代码打包体积上限按 20 模块防 Base64 混入上调至 520 KiB
  * @deps        check_deps, build_state_script, node:vm
  * @provides    { runA03Tests }
  */
@@ -156,10 +156,10 @@ function _createSimulatedTavernHost() {
 function runA03Tests() {
   // 1. 静态依赖、职责短语、core 纯洁度、复杂度三指标与防剧透扫描
   const depRes = runStateDepsCheck();
-  assert.equal(depRes.modules, 5);
+  assert.equal(depRes.modules, MODULE_SPECS.length);
   const compiled = compileStateScript();
-  // 80KB = 5 个未压缩状态机模块（含中文注释实测约 62KB）的纯代码体积上限
-  assert.ok(compiled.bytes < 80 * 1024, '状态机打包脚本应保持轻量 (<80KB)，实测: ' + compiled.bytes);
+  // 520 KiB = 20 模块未压缩纯代码上限（含双侧经济账目、私人记录队列、全六卷群像事件目录与调度、六幕主线、长期记忆、手动校准、续玩衔接、变量解析、游玩流转桥接与请求隔离），防误混入静态 Base64 资源
+  assert.ok(compiled.bytes < 520 * 1024, '状态机打包脚本应保持轻量 (<520 KiB)，实测: ' + compiled.bytes);
   new vm.Script(compiled.script, { filename: 'okh_state_bundle.js' });
   console.log('1/9 静态依赖方向、职责短语、core 纯洁度、复杂度三指标与脚本编译核验通过 (' + compiled.bytes + ' B)');
 
@@ -167,7 +167,9 @@ function runA03Tests() {
   const host = _createSimulatedTavernHost();
   vm.runInNewContext(compiled.script, { window: host.fakeWin, globalThis: host.fakeWin, Date: Date });
   const api = host.fakeWin.__OKH_STATE__;
-  assert.ok(api && api.version === '0.4.0-a03');
+  assert.ok(api && /^(?:0\.(?:4\.0-a0[4-9]|5\.0-b0[1-9]|6\.0-c0[1-9]|7\.0-m0[1-9]|8\.0-v0[1-9])|1\.0\.0-v0[7-9]|1\.1\.\d+)$/.test(api.version));
+  assert.equal(host.chats.chat_a[0].variables[0].stat_data._meta, undefined, '公开 stat_data 槽位严禁存放内部 _meta 锚点');
+  assert.ok(host.chats.chat_a[0].variables[0]._okh_meta._meta, '受保护元数据应独立存于并列 _okh_meta 槽位');
 
   const savesAfterBoot = host.getSaveCalls();
   assert.equal(savesAfterBoot, 1, '首次挂载应对 0 楼 swipe 0 执行 1 次初始化写入');
@@ -244,12 +246,12 @@ function runA03Tests() {
   assert.equal(api.getEffectiveState(0).silver, 1200);
   assert.equal(api.getEffectiveState(0).crystal.status, 'pending');
 
-  // 切换第 2 楼到 swipe 1（未拍成分支）：立即回退至父楼基线（1200 银币、pending），再切回 swipe 0 原状态完好恢复
+  // 切换第 2 楼到 swipe 1（“这次没能拍成”分支）：银币立即回退至父楼基线 1200，留影按该分支原文核定为 failed；再切回 swipe 0 原 sealed 完好恢复
   host.chats.chat_a[2].swipe_id = 1;
   host.chats.chat_a[2].mes = host.chats.chat_a[2].swipes[1];
   host.hostBus.emit('MESSAGE_SWIPED', 2);
   assert.equal(api.getEffectiveState().silver, 1200);
-  assert.equal(api.getEffectiveState().crystal.status, 'pending');
+  assert.equal(api.getEffectiveState().crystal.status, 'failed');
 
   host.chats.chat_a[2].swipe_id = 0;
   host.chats.chat_a[2].mes = host.chats.chat_a[2].swipes[0];
@@ -370,7 +372,7 @@ function runA03Tests() {
   host.hostBus.emit('MESSAGE_SWIPED', 2);
   assert.equal(api.getFloorState(4, false), null, '上游第 2 楼切换分支后，依赖旧分支的下游第 4 楼快照须立即判失效');
   assert.equal(api.getEffectiveState().silver, 1200, '上游第 2 楼切至未拍成分支时，不得残留旧分支下游的 1080 银币');
-  assert.equal(api.getEffectiveState().crystal.status, 'pending');
+  assert.equal(api.getEffectiveState().crystal.status, 'failed');
 
   // 玩家将第 2 楼切回 swipe 0：因未破坏第 4 楼槽位且父溯源链重新吻合，第 4 楼 1080 银币与 sealed 无损恢复！
   host.chats.chat_a[2].swipe_id = 0;

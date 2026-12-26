@@ -1,8 +1,8 @@
 /**
  * @module      sm_store
- * @updated     2026-12-24 23:24
+ * @updated     2026-12-25 00:35
  * @status      active
- * @reason      封装以明确整数楼号和选中分支为目标的变量读写协议，保留其他扩展字段并拦截跨聊天或过期回调串写
+ * @reason      支持单次事务同时写入公开命名空间与并列内部元数据槽位，避免拆分双槽后产生双倍存盘调用并继续保留第三方兄弟字段
  * @deps        sm_locator
  * @provides    { cloneValue, readSlotContainer, writeSlotNamespace }
  */
@@ -114,9 +114,15 @@
       return { ok: false, reason: prevRead.reason, floor: floor, container: null };
     }
 
-    // 先取整表，仅替换本卡命名空间，原样保留其他扩展或插件在同楼存放的兄弟字段
+    // 先取整表，仅替换本卡受管槽位，原样保留其他扩展或插件在同楼存放的兄弟字段
     const nextContainer = prevRead.container;
     nextContainer[opts.namespaceKey] = cloneValue(opts.value);
+    if (opts.extraEntries && typeof opts.extraEntries === 'object') {
+      const extraKeys = Object.keys(opts.extraEntries);
+      for (let i = 0; i < extraKeys.length; i++) {
+        nextContainer[extraKeys[i]] = cloneValue(opts.extraEntries[extraKeys[i]]);
+      }
+    }
 
     const writeOk = bridge.writeMessageVars(floor.messageId, floor.swipeId, nextContainer);
     if (writeOk === false) {

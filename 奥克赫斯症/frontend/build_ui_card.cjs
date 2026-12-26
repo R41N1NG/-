@@ -1,10 +1,10 @@
 /**
  * @module      build_ui_card
- * @updated     2026-12-24 23:38
+ * @updated     2026-12-25 22:25
  * @status      active
- * @reason      合入 A03 后台状态锚定与版本校验脚本（5 模块单向耦合），升级卡片版本至 0.4.0-a03 并直出单文件 PNG
- * @deps        png_card_codec, build_w09, build_state_script, encode_ui_assets.py
- * @provides    { buildUiCard, regexScripts, OUT, CARD_BASENAME }
+ * @reason      1.1.0 正式总装：11 前端模块（okh_ui_extras.js 含原生折叠心声卡与显眼灵感条）+ 20 状态机模块 + 11 条随卡正则双体量打包
+ * @deps        png_card_codec, build_w09, build_state_script, build_sealed_pack, encode_ui_assets.py
+ * @provides    { buildUiCard, regexScripts, OUT, CARD_BASENAME, LITE_CARD_BASENAME, OKHP_FILENAME }
  */
 'use strict';
 
@@ -16,6 +16,7 @@ const { execFileSync } = require('node:child_process');
 const { encodePngCard } = require('../tools/asset_pipeline/png_card_codec.cjs');
 const { compileW09Artifacts } = require('../讨论归档/世界书重构/W09/build_w09.cjs');
 const { compileStateScript } = require('../state/build_state_script.cjs');
+const { buildSealedRuntimePack } = require('../state/build_sealed_pack.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(__dirname, 'src');
@@ -23,16 +24,20 @@ const OUT = path.join(ROOT, 'dist-tmp', 'v03_ui');
 const PUBLISHED_DIST = path.join(ROOT, 'card', 'dist');
 const PYTHON = 'C:\\WINDOWS\\py.exe';
 const CARD_BASENAME = '霜叶谷的初雪_融合界面测试卡';
-const UI_VERSION = '0.4.0-a03';
+const LITE_CARD_BASENAME = '霜叶谷的初雪_图包轻版';
+const OKHP_FILENAME = 'frost_pack_v1.okhp';
+const UI_VERSION = '1.1.0';
 
-// 严格按单向依赖拓扑拼接：纯函数推算、场景匹配与台账提取在前，资源与宿主居中，渲染组件随后，装配入口殿后
+// 严格按单向依赖拓扑拼接：纯函数推算、场景匹配与台账提取在前，资源、宿主与日记预写执行器居中，渲染组件与扩展交互随后，装配入口殿后
 const MODULES = [
   'okh_ui_shot.js',
   'okh_ui_scene.js',
   'okh_ui_parse.js',
   'okh_ui_assets.js',
   'okh_ui_host.js',
+  'okh_ui_diary_runner.js',
   'okh_ui_stage.js',
+  'okh_ui_extras.js',
   'okh_ui_watch.js',
   'okh_ui_zero.js',
   'okh_ui_mount.js'
@@ -48,11 +53,18 @@ function _escRe(raw) {
 }
 
 function _loadAssets(skipEncode) {
-  const file = path.join(OUT, 'ui_assets.json');
-  if (!skipEncode || !fs.existsSync(file)) {
+  const fullFile = path.join(OUT, 'ui_assets.json');
+  const liteFile = path.join(OUT, 'ui_assets_lite.json');
+  const okhpFile = path.join(OUT, OKHP_FILENAME);
+  const liteCoverFile = path.join(OUT, '_cover_lite.png');
+  if (!skipEncode || !fs.existsSync(fullFile) || !fs.existsSync(liteFile) || !fs.existsSync(okhpFile) || !fs.existsSync(liteCoverFile)) {
     execFileSync(PYTHON, [path.join(ROOT, 'tools', 'asset_pipeline', 'encode_ui_assets.py'), OUT], { encoding: 'utf8' });
   }
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  return {
+    full: JSON.parse(fs.readFileSync(fullFile, 'utf8')),
+    lite: JSON.parse(fs.readFileSync(liteFile, 'utf8')),
+    okhpBuf: fs.readFileSync(okhpFile)
+  };
 }
 
 /**
@@ -68,9 +80,9 @@ function regexScripts(bundle) {
   const noVerbTail = '(?![说道问答喊叫喝笑叹骂吼斥劝喃想写])';
   // 20 = 覆盖最长英文表情键 experiment_failed(17 字符)，并过滤引号尖括号防破坏 HTML 属性
   const emoPart = '(?:' + st + '[\\[【]' + sp + '([^\\]】"<>\\s]{1,20})' + sp + '[\\]】]' + st + sp + ')?';
-  const quoteBody = '((?:[（(][^）)\\r\\n]{1,24}[）)]' + sp + ')?[“"「『＂«][^\\r\\n]*)';
+  const quoteBody = '((?:\\*{1,2})?(?:[（(][^）)\\r\\n]{1,24}[）)](?:\\*{1,2})?' + sp + ')?(?:\\*{1,2})?[“"「『＂«][^\\r\\n]*)';
 
-  return bundle.chars.map(function (ch) {
+  const displayRules = bundle.chars.map(function (ch) {
     const names = ch.aliases.slice().sort(function (a, b) { return b.length - a.length; }).map(_escRe).join('|');
     const find = '/^' + linePrefix + nonSpeaker + st + '(' + names + ')' + st + noVerbTail + sp +
       '[：:]' + st + sp + emoPart + quoteBody + '$/gm';
@@ -91,6 +103,133 @@ function regexScripts(bundle) {
       maxDepth: null
     };
   });
+
+  // 前台隐藏变量回执块（含流式未闭合尾块），保证聊天阅读区不露出变量脚本代码
+  displayRules.push({
+    id: _uuidFrom('regex-hide-update-variable'),
+    scriptName: '霜叶谷的初雪·隐藏变量同步回执块',
+    findRegex: '/<(?:UpdateVariable|status_bar|JSONPatch)\\b[^>]*>[\\s\\S]*?(?:<\\/(?:UpdateVariable|status_bar|JSONPatch)\\s*>|$)/gi',
+    replaceString: '',
+    trimStrings: [],
+    placement: [2],
+    disabled: false,
+    markdownOnly: true,
+    promptOnly: false,
+    runOnEdit: true,
+    substituteRegex: 0,
+    minDepth: null,
+    maxDepth: null
+  });
+
+  // 正则 8：前台隐藏文末角色心声原文，由 okh_ui_extras.syncFloorWhispers 在 .mes_text 外挂载原生折叠心声卡（免疫 HTML 净化器吞损）
+  displayRules.push({
+    id: _uuidFrom('regex-render-okh-whisper'),
+    scriptName: '霜叶谷的初雪·文末隐藏角色心声折叠',
+    findRegex: '/<okh_whisper\\b[^>]*>[\\s\\S]*?(?:<\\/okh_whisper\\s*>|$)/gi',
+    replaceString: '',
+    trimStrings: [],
+    placement: [2],
+    disabled: false,
+    markdownOnly: true,
+    promptOnly: false,
+    runOnEdit: true,
+    substituteRegex: 0,
+    minDepth: null,
+    maxDepth: null
+  });
+
+  // 正则 10：前台隐藏 D93 可选起笔灵感块（兼容流式未闭合，绝不在正文中渲染选项菜单）
+  displayRules.push({
+    id: _uuidFrom('regex-hide-okh-sparks'),
+    scriptName: '霜叶谷的初雪·隐藏可选起笔灵感块',
+    findRegex: '/<okh_sparks\\b[^>]*>[\\s\\S]*?(?:<\\/okh_sparks\\s*>|$)/gi',
+    replaceString: '',
+    trimStrings: [],
+    placement: [2],
+    disabled: false,
+    markdownOnly: true,
+    promptOnly: false,
+    runOnEdit: true,
+    substituteRegex: 0,
+    minDepth: null,
+    maxDepth: null
+  });
+
+  // 提示层对外历史清洗正则（规范02 v3.0 §1.3 & §4.1）：仅作用于对外 Prompt，分毫不改本地聊天存档
+  const promptIsolationRules = [
+    {
+      id: _uuidFrom('regex-prune-old-status-bar'),
+      scriptName: '霜叶谷的初雪·远期状态栏与变量块对外裁剪',
+      findRegex: '/<(?:status_bar|UpdateVariable|JSONPatch)\\b[^>]*>[\\s\\S]*?<\\/(?:status_bar|UpdateVariable|JSONPatch)\\s*>/gi',
+      replaceString: '',
+      trimStrings: [],
+      placement: [2],
+      disabled: false,
+      markdownOnly: false,
+      promptOnly: true,
+      runOnEdit: false,
+      substituteRegex: 0,
+      minDepth: 6,
+      maxDepth: null
+    },
+    {
+      id: _uuidFrom('regex-strip-reader-cutaway'),
+      scriptName: '霜叶谷的初雪·旁场视角对外隔离',
+      findRegex: '/\\x3c!--\\s*cutaway:reader_only\\s*--\\x3e[\\s\\S]*?(?:\\x3c!--\\s*\\/cutaway\\s*--\\x3e|$)/gi',
+      replaceString: '',
+      trimStrings: [],
+      placement: [2],
+      disabled: false,
+      markdownOnly: false,
+      promptOnly: true,
+      runOnEdit: false,
+      substituteRegex: 0,
+      minDepth: null,
+      maxDepth: null
+    },
+    {
+      id: _uuidFrom('regex-prune-old-okh-whisper'),
+      scriptName: '霜叶谷的初雪·远期角色心声对外裁剪',
+      findRegex: '/<okh_whisper\\b[^>]*>[\\s\\S]*?(?:<\\/okh_whisper\\s*>|$)/gi',
+      replaceString: '',
+      trimStrings: [],
+      placement: [2],
+      disabled: false,
+      markdownOnly: false,
+      promptOnly: true,
+      runOnEdit: false,
+      substituteRegex: 0,
+      minDepth: 4,
+      maxDepth: null
+    },
+    {
+      id: _uuidFrom('regex-strip-okh-sparks'),
+      scriptName: '霜叶谷的初雪·可选起笔灵感对外剥离',
+      findRegex: '/<okh_sparks\\b[^>]*>[\\s\\S]*?(?:<\\/okh_sparks\\s*>|$)/gi',
+      replaceString: '',
+      trimStrings: [],
+      placement: [2],
+      disabled: false,
+      markdownOnly: false,
+      promptOnly: true,
+      runOnEdit: false,
+      substituteRegex: 0,
+      minDepth: null,
+      maxDepth: null
+    }
+  ];
+
+  return displayRules.concat(promptIsolationRules);
+}
+
+function _compactCss(rawCss) {
+  return String(rawCss || '')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/^[ \t]+|[ \t]+$/gm, '')
+    .replace(/[ \t]*([{};,])[ \t]*/g, '$1')
+    .replace(/\n+/g, '\n')
+    .trim();
 }
 
 function _scriptContent(baseCss) {
@@ -99,7 +238,7 @@ function _scriptContent(baseCss) {
     '(function () {',
     "'use strict';",
     'const OKH = {};',
-    'OKH.CSS = ' + JSON.stringify(baseCss).replace(/<\//g, '<\\/') + ';'
+    'OKH.CSS = ' + JSON.stringify(_compactCss(baseCss)).replace(/<\//g, '<\\/') + ';'
   ];
   for (const modName of MODULES) {
     parts.push('\n/* === ' + modName + ' === */\n' + fs.readFileSync(path.join(SRC, modName), 'utf8').trim());
@@ -108,28 +247,15 @@ function _scriptContent(baseCss) {
   return parts.join('\n');
 }
 
-function buildUiCard(opts) {
-  const options = opts || {};
-  fs.mkdirSync(OUT, { recursive: true });
-  const bundle = _loadAssets(Boolean(options.skipEncode));
-  const baseCss = fs.readFileSync(path.join(SRC, 'okh_ui.css'), 'utf8');
-  const script = _scriptContent(baseCss);
-  const stateCompiled = compileStateScript();
-  fs.writeFileSync(path.join(OUT, 'okh_ui_script.js'), script, 'utf8');
-  fs.writeFileSync(path.join(OUT, 'okh_state_script.js'), stateCompiled.script, 'utf8');
-
-  const uiOpening = fs.readFileSync(path.join(SRC, 'opening_ui.txt'), 'utf8')
-    .replace(/^\uFEFF/, '')
-    .replace(/\r\n?/g, '\n')
-    .trim();
-
-  const { staticCard } = compileW09Artifacts();
+function _assembleCard(staticCard, bundle, script, stateCompiled, sealedRuntime, uiOpening, isLite) {
   const card = JSON.parse(JSON.stringify(staticCard));
   // 融合卡单独使用带角色名与神情示范的开场白，保持 card/src/opening.txt 的 A01.1 基线原封不动
   card.first_mes = uiOpening;
   card.data.first_mes = uiOpening;
   card.data.character_version = UI_VERSION;
-  card.data.creator_notes = '霜叶谷旅途试作（融合剧场界面测试版）。导入时请允许本卡附带的正则与酒馆助手脚本，并关联内嵌世界书「霜叶谷与旅途」。右侧怀表状态栏可查看在场人物、自身旅费、随身物品、沿途收藏与驻留时间。';
+  card.data.creator_notes = isLite
+    ? '霜叶谷旅途试作（图包轻版）。体积精简，导入后可直接轻装游玩，亦可在右侧怀表「时间 → 离线美术图包」中导入配套 frost_pack_v1.okhp 获取完整立绘与场景。导入时请允许附带的正则与酒馆助手脚本，并关联内嵌世界书「霜叶谷与旅途」。'
+    : '霜叶谷旅途试作（融合剧场界面离线完整版）。导入时请允许本卡附带的正则与酒馆助手脚本，并关联内嵌世界书「霜叶谷与旅途」。右侧怀表状态栏可查看在场人物、自身旅费、随身物品、沿途收藏与驻留时间。';
   card.creatorcomment = card.data.creator_notes;
   card.talkativeness = '0.5';
   card.fav = false;
@@ -162,28 +288,73 @@ function buildUiCard(opts) {
           name: '霜叶谷的初雪·状态锚定与版本校验',
           id: _uuidFrom('script-state'),
           content: stateCompiled.script,
-          info: '按聊天、明确楼号与选中分支维护序章状态，隔离系统尾楼与越权写入，换卡自动卸载。',
+          info: '按聊天、明确楼号与选中分支维护状态、单飞提示注入与对外请求隔离，换卡自动卸载。',
           button: { enabled: false, buttons: [] },
           data: {}
         }
       ],
       variables: {}
     },
-    okh_state: { version: stateCompiled.version, modules: stateCompiled.modules },
-    okh_ui: { version: UI_VERSION, assets: bundle }
+    okh_state: {
+      version: stateCompiled.version,
+      modules: stateCompiled.modules,
+      dynamicEntries: sealedRuntime.dynamicCount,
+      sealedPack: sealedRuntime.sealed
+    },
+    okh_ui: { version: UI_VERSION, packMode: isLite ? 'lite' : 'full', assets: bundle }
   };
+  return card;
+}
 
+function buildUiCard(opts) {
+  const options = opts || {};
+  fs.mkdirSync(OUT, { recursive: true });
+  const loaded = _loadAssets(Boolean(options.skipEncode));
+  const bundle = loaded.full;
+  const liteBundle = loaded.lite;
+  const okhpBuf = loaded.okhpBuf;
+  const baseCss = fs.readFileSync(path.join(SRC, 'okh_ui.css'), 'utf8');
+  const script = _scriptContent(baseCss);
+  const stateCompiled = compileStateScript();
+  const sealedRuntime = buildSealedRuntimePack();
+  fs.writeFileSync(path.join(OUT, 'okh_ui_script.js'), script, 'utf8');
+  fs.writeFileSync(path.join(OUT, 'okh_state_script.js'), stateCompiled.script, 'utf8');
+
+  const uiOpening = fs.readFileSync(path.join(SRC, 'opening_ui.txt'), 'utf8')
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n?/g, '\n')
+    .trim();
+
+  const { staticCard } = compileW09Artifacts();
+  const coverBuf = fs.readFileSync(path.join(OUT, '_cover.png'));
+  const coverLiteBuf = fs.readFileSync(path.join(OUT, '_cover_lite.png'));
+
+  const card = _assembleCard(staticCard, bundle, script, stateCompiled, sealedRuntime, uiOpening, false);
   const json = JSON.stringify(card);
   fs.writeFileSync(path.join(OUT, CARD_BASENAME + '.json'), json, 'utf8');
-  const png = encodePngCard(fs.readFileSync(path.join(OUT, '_cover.png')), card);
+  const png = encodePngCard(coverBuf, card);
   const pngFilename = CARD_BASENAME + '.png';
   fs.writeFileSync(path.join(OUT, pngFilename), png);
 
-  // 同步发布正式可导入 PNG 角色卡与校验清单至受 Git 跟踪的 card/dist/（严禁触碰 A01 / A01.1 基线文件）
+  const liteCard = _assembleCard(staticCard, liteBundle, script, stateCompiled, sealedRuntime, uiOpening, true);
+  const liteJson = JSON.stringify(liteCard);
+  fs.writeFileSync(path.join(OUT, LITE_CARD_BASENAME + '.json'), liteJson, 'utf8');
+  const litePng = encodePngCard(coverLiteBuf, liteCard);
+  const litePngFilename = LITE_CARD_BASENAME + '.png';
+  fs.writeFileSync(path.join(OUT, litePngFilename), litePng);
+
+  // 同步发布双体量 PNG 角色卡、去语义 .okhp 离线图包与校验清单至受 Git 跟踪的 card/dist/（严禁触碰 A01 / A01.1 基线文件）
   fs.mkdirSync(PUBLISHED_DIST, { recursive: true });
   fs.writeFileSync(path.join(PUBLISHED_DIST, pngFilename), png);
+  fs.writeFileSync(path.join(PUBLISHED_DIST, litePngFilename), litePng);
+  fs.writeFileSync(path.join(PUBLISHED_DIST, OKHP_FILENAME), okhpBuf);
+
   const pngSha256 = crypto.createHash('sha256').update(png).digest('hex');
   const jsonSha256 = crypto.createHash('sha256').update(Buffer.from(json, 'utf8')).digest('hex');
+  const litePngSha256 = crypto.createHash('sha256').update(litePng).digest('hex');
+  const liteJsonSha256 = crypto.createHash('sha256').update(Buffer.from(liteJson, 'utf8')).digest('hex');
+  const okhpSha256 = crypto.createHash('sha256').update(okhpBuf).digest('hex');
+
   const uiManifest = {
     file: pngFilename,
     name: card.data.name,
@@ -192,10 +363,20 @@ function buildUiCard(opts) {
     pngSha256: pngSha256,
     jsonBytes: Buffer.byteLength(json, 'utf8'),
     jsonSha256: jsonSha256,
+    liteFile: litePngFilename,
+    litePngBytes: litePng.length,
+    litePngSha256: litePngSha256,
+    liteJsonBytes: Buffer.byteLength(liteJson, 'utf8'),
+    liteJsonSha256: liteJsonSha256,
+    okhpFile: OKHP_FILENAME,
+    okhpBytes: okhpBuf.length,
+    okhpSha256: okhpSha256,
     scriptBytes: Buffer.byteLength(script, 'utf8'),
     stateScriptBytes: stateCompiled.bytes,
+    sealedPackBytes: Buffer.byteLength(sealedRuntime.sealed, 'utf8'),
     worldbookName: card.data.character_book.name,
     loreEntries: card.data.character_book.entries.length,
+    dynamicLoreEntries: sealedRuntime.dynamicCount,
     regexCount: card.data.extensions.regex_scripts.length,
     modules: MODULES.slice(),
     stateModules: stateCompiled.modules.slice()
@@ -207,6 +388,10 @@ function buildUiCard(opts) {
     jsonBytes: uiManifest.jsonBytes,
     pngBytes: png.length,
     pngSha256: pngSha256,
+    litePngBytes: litePng.length,
+    litePngSha256: litePngSha256,
+    okhpBytes: okhpBuf.length,
+    okhpSha256: okhpSha256,
     scriptBytes: uiManifest.scriptBytes,
     cssBytes: Buffer.byteLength(baseCss, 'utf8')
   };
@@ -217,4 +402,11 @@ if (require.main === module) {
   console.log('UI card built:', JSON.stringify(res));
 }
 
-module.exports = { buildUiCard: buildUiCard, regexScripts: regexScripts, OUT: OUT, CARD_BASENAME: CARD_BASENAME };
+module.exports = {
+  buildUiCard: buildUiCard,
+  regexScripts: regexScripts,
+  OUT: OUT,
+  CARD_BASENAME: CARD_BASENAME,
+  LITE_CARD_BASENAME: LITE_CARD_BASENAME,
+  OKHP_FILENAME: OKHP_FILENAME
+};

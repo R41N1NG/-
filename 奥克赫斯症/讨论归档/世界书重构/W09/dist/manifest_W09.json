@@ -2,15 +2,15 @@
   "version": "0.2.4-w09-rc5",
   "staticCard": {
     "file": "霜叶谷的初雪_W09_静态基座候选.json",
-    "bytes": 60144,
-    "sha256": "ad71d52f207ed5efa5b64f07b49825fc4507e9f395ca47a77299e4dda37d37ae",
+    "bytes": 61213,
+    "sha256": "6d67d5b0daddb5addc9256334c569018dfed9824b6c853799c3fc9d064ad2801",
     "entryCount": 27,
     "enabledByDefaultCount": 26
   },
   "dynamicBundle": {
     "file": "动态反向注入包_W09.json",
-    "bytes": 59267,
-    "sha256": "67e296d0b2da6df7db5ea8e8ba298ddf42d6bf7ac275438cd7e24969eeb98b5f",
+    "bytes": 59846,
+    "sha256": "a658e448e0569fbf157ca2e0f707278c0fa16fb79992eecd6e0632f5a1a03e27",
     "entryCount": 31
   },
   "inputs": [

@@ -1,8 +1,8 @@
 /**
  * @module      build_preview
- * @updated     2026-12-25 00:06
+ * @updated     2026-12-25 12:04
  * @status      active
- * @reason      同步挂载 okh_state_script.js 与 okh_ui_script.js 双模块脚本，使离线预览页与酒馆助手真机一致运行 A03 状态机与剧场 UI 联调
+ * @reason      将第 2 楼霜叶谷室外雪地样例同步为妮丝冬装，使离线预览可直观验证室外冬装与旅店大堂室内白裙常服的自动切装
  * @deps        dist-tmp/v03_ui/霜叶谷的初雪_融合界面测试卡.json, okh_state_script.js, okh_ui_script.js
  * @provides    { buildPreview }
  */
@@ -28,7 +28,7 @@ const SAMPLE_FLOORS = [
       '妮丝：[惊讶]“拍、拍到了吗？”',
       '她提着裙摆小跑着接住坠落的晶片，顺手用短咏唱稳住导魔纹路。林间小道上有采晶学徒牵着骡马经过，妮丝把晶片举到你面前，语气里满是得意。',
       '妮丝：[得意]“我早就想好名字了——就叫「阿格莉式自主留影术」！离手撑住了倒数，哥哥先亲手点亮看看成片！”',
-      '<Memory><!--\n#主线摘要\n[霜月十二日,09:42-10:18]|内容:霜叶谷松林空地，冰晶片顺利完成倒数拍摄并由妮丝稳住封存，妮丝分享「阿格莉式自主留影术」命名并将成片递给瑾岐橘点亮。\n#角色档案\n[瑾岐橘]|年龄：26|性别：男|身份：二阶正规冒险者|当前位置：霜叶谷·谷底松林空地|生理：正常|待办事项：〔1〕霜月十二日 12:00·与妮丝回谷口驿镇石木旅店休整并整理留影实测记录（高）\n[阿格莉·妮丝|妮娅|妮丝]|年龄：20|性别：女|身份：二阶正规法师|当前位置：霜叶谷·谷底松林空地|生理：略感寒冷|着装：纯象牙白立领长袖连衣裙/白色双层荷叶短披肩/暗红蝴蝶结/棕皮腰带/纯白连裤袜/沾着雪沫的白色低跟短靴|待办事项：〔1〕霜月十三日 10:00·整理延时留影术实测稿件与补偿附录寄往王都魔法学会（中）\n#物品追踪\n[霜叶谷延时留影晶片]|物品描述：老巴特工坊精制的高纯度冰晶片，已成功封存两人在雪地里的第一张延时留影，中心泛着淡金光斑|物品位置：阿格莉·妮丝手中|持有者：阿格莉·妮丝|状态：已封存成片\n--></Memory>'
+      '<Memory><!--\n#主线摘要\n[霜月十二日,09:42-10:18]|内容:霜叶谷松林空地，冰晶片顺利完成倒数拍摄并由妮丝稳住封存，妮丝分享「阿格莉式自主留影术」命名并将成片递给瑾岐橘点亮。\n#角色档案\n[瑾岐橘]|年龄：26|性别：男|身份：二阶正规冒险者|当前位置：霜叶谷·谷底松林空地|生理：正常|待办事项：〔1〕霜月十二日 12:00·与妮丝回谷口驿镇石木旅店休整并整理留影实测记录（高）\n[阿格莉·妮丝|妮娅|妮丝]|年龄：20|性别：女|身份：二阶正规法师|当前位置：霜叶谷·谷底松林空地|生理：略感寒冷|着装：白毛领深孔雀蓝长袖绒边冬裙/白绒短披肩/红格厚围巾/棕皮腰带/深棕厚连裤袜/沾着雪沫的白毛边低跟短靴|待办事项：〔1〕霜月十三日 10:00·整理延时留影术实测稿件与补偿附录寄往王都魔法学会（中）\n#物品追踪\n[霜叶谷延时留影晶片]|物品描述：老巴特工坊精制的高纯度冰晶片，已成功封存两人在雪地里的第一张延时留影，中心泛着淡金光斑|物品位置：阿格莉·妮丝手中|持有者：阿格莉·妮丝|状态：已封存成片\n--></Memory>'
     ].join('\n\n')
   },
   { isUser: true, text: '傍晚收工后，{{user}}和妮丝一路下山推开了谷口驿镇石木旅店的大门。' },
@@ -118,7 +118,7 @@ function buildPreview() {
   const card = JSON.parse(fs.readFileSync(CARD_JSON, 'utf8'));
   const script = fs.readFileSync(SCRIPT, 'utf8');
   const stateScript = fs.existsSync(STATE_SCRIPT) ? fs.readFileSync(STATE_SCRIPT, 'utf8') : '';
-  const regexes = card.data.extensions.regex_scripts.filter(function (r) { return !r.disabled; });
+  const regexes = card.data.extensions.regex_scripts.filter(function (r) { return !r.disabled && r.markdownOnly !== false; });
   const userName = '瑾岐橘';
 
   const rawChat = [
@@ -180,12 +180,14 @@ function buildPreview() {
     '  chat: ' + JSON.stringify(rawChat).replace(/<\//g, '<\\/') + ',\n' +
     '  chatMetadata: {},\n' +
     '  saveMetadataDebounced: function () { window.__ST_META_SAVES__ = (window.__ST_META_SAVES__ || 0) + 1; },\n' +
+    '  extensionPrompts: window.__ST_EXT_PROMPTS__,\n' +
     '  setExtensionPrompt: function (key, value, position, depth, scan, role) {\n' +
+    '    if (position === -1 && !value) { delete window.__ST_EXT_PROMPTS__[key]; return; }\n' +
     '    window.__ST_EXT_PROMPTS__[key] = { value: value, position: position, depth: depth, scan: scan, role: role };\n' +
     '  },\n' +
     '  characters: [' + JSON.stringify(fakeChar).replace(/<\//g, '<\\/') + '],\n' +
     '  eventSource: window.__ST_BUS__,\n' +
-    '  eventTypes: { CHAT_CHANGED: "chat_id_changed", MESSAGE_RECEIVED: "message_received", MESSAGE_SWIPED: "message_swiped", MESSAGE_EDITED: "message_edited", MESSAGE_DELETED: "message_deleted" }\n' +
+    '  eventTypes: { CHAT_CHANGED: "chat_id_changed", MESSAGE_SENT: "message_sent", GENERATION_STARTED: "generation_started", CHAT_COMPLETION_PROMPT_READY: "chat_completion_prompt_ready", GENERATE_AFTER_COMBINE_PROMPTS: "generate_after_combine_prompts", GENERATION_STOPPED: "generation_stopped", GENERATION_ENDED: "generation_ended", MESSAGE_RECEIVED: "message_received", MESSAGE_SWIPED: "message_swiped", MESSAGE_EDITED: "message_edited", MESSAGE_DELETED: "message_deleted" }\n' +
     '};\n' +
     'window.SillyTavern = { getContext: function () { return window.__ST_CTX__; } };\n' +
     // 对齐酒馆助手 JS-Slash-Runner src/panel/script/iframe.ts 的真实注入方式：不做外部 </script 替身转义，直接裸放入 <script type="module"> 检验无截断

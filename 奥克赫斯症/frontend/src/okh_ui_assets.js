@@ -1,24 +1,167 @@
 /**
  * @module      okh_ui_assets
- * @updated     2026-12-24 20:06
+ * @updated     2026-12-25 19:45
  * @status      active
- * @reason      补齐四位角色开局好感基准、关系阶段标签推算接口 stageLabel 与完整基准档案兜底，支撑原版状态栏核心人物状态融入剧场面板
+ * @reason      升级 v0.9 按需密封解码：新增 defaultItems() 返回第二生活侧密封基准随身物品并在切回 r1 时即时清空防残留
  * @provides    { createAssetIndex }
  */
 OKH.assets = (function () {
   'use strict';
 
+  const R2_PREFIX = 'okh_sp2:';
+  // 0x6f6b6835 / 0x6f6b6836 = 与 encode_ui_assets.py 严格对齐的确定性流掩码种子
+  const R2_SEED = 0x6f6b6835;
+  const OKHP_SEED = 0x6f6b6836;
+  const BASE64_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const IDB_NAME = 'okh_art_pack_v1';
+  const IDB_STORE = 'packs';
+
   function _cssStr(raw) {
     return String(raw).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   }
 
-  /**
-   * 将去语义素材包包装为只读查询器
-   * @param {Object|null} bundle  ui_assets.json 对象；缺失时安全退化为空串而不阻塞正文阅读
-   * @returns {Object}
-   */
-  function createAssetIndex(bundle) {
-    const data = bundle || {};
+  function _base64ToBytes(b64) {
+    const clean = String(b64 || '').replace(/[^A-Za-z0-9+/=]/g, '');
+    const out = [];
+    for (let i = 0; i < clean.length; i += 4) {
+      const c0 = BASE64_ABC.indexOf(clean[i]);
+      const c1 = BASE64_ABC.indexOf(clean[i + 1]);
+      const c2 = clean[i + 2] === '=' ? -1 : BASE64_ABC.indexOf(clean[i + 2]);
+      const c3 = clean[i + 3] === '=' ? -1 : BASE64_ABC.indexOf(clean[i + 3]);
+      if (c0 < 0 || c1 < 0) break;
+      const triple = (c0 << 18) | (c1 << 12) | ((c2 > 0 ? c2 : 0) << 6) | (c3 > 0 ? c3 : 0);
+      out.push((triple >>> 16) & 0xff);
+      if (c2 >= 0) out.push((triple >>> 8) & 0xff);
+      if (c3 >= 0) out.push(triple & 0xff);
+    }
+    return new Uint8Array(out);
+  }
+
+  function _unmaskBytes(bytes, seed) {
+    const out = new Uint8Array(bytes.length);
+    let s = seed >>> 0;
+    for (let i = 0; i < bytes.length; i++) {
+      s ^= (s << 13) >>> 0;
+      s ^= (s >>> 17) >>> 0;
+      s ^= (s << 5) >>> 0;
+      s >>>= 0;
+      out[i] = bytes[i] ^ (s & 0xff);
+    }
+    return out;
+  }
+
+  function _utf8Decode(bytes) {
+    if (typeof TextDecoder !== 'undefined') return new TextDecoder('utf-8').decode(bytes);
+    let str = '';
+    for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+    return str;
+  }
+
+  function _decodeSealedR2(sealedStr) {
+    if (typeof sealedStr !== 'string' || sealedStr.indexOf(R2_PREFIX) !== 0) return null;
+    try {
+      const cipher = _base64ToBytes(sealedStr.slice(R2_PREFIX.length));
+      const plain = _utf8Decode(_unmaskBytes(cipher, R2_SEED));
+      const parsed = JSON.parse(plain);
+      return (parsed && (parsed.schema === 'okh_r2_visual_v1' || parsed.schema === 'okh_r2_visual_v2' || parsed.schema === 'okh_r2_visual_v3')) ? parsed : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function _decodeOkhpBuffer(rawBuf) {
+    try {
+      const bytes = rawBuf instanceof Uint8Array ? rawBuf : new Uint8Array(rawBuf);
+      // 核对魔数 "OKHP1\0" (0x4f, 0x4b, 0x48, 0x50, 0x31, 0x00)
+      if (bytes.length < 16 || bytes[0] !== 0x4f || bytes[1] !== 0x4b || bytes[2] !== 0x48 || bytes[3] !== 0x50 || bytes[4] !== 0x31 || bytes[5] !== 0x00) {
+        return { ok: false, reason: '图包文件格式不符（需使用官方 .okhp 图包）' };
+      }
+      const plain = _utf8Decode(_unmaskBytes(bytes.subarray(6), OKHP_SEED));
+      const parsed = JSON.parse(plain);
+      if (!parsed || parsed.schema !== 'okhp_v1') {
+        return { ok: false, reason: '图包版本与当前角色卡不匹配' };
+      }
+      return { ok: true, pack: parsed };
+    } catch (err) {
+      return { ok: false, reason: '图包文件已损坏或无法解析' };
+    }
+  }
+
+  function _openIdb(winRef) {
+    return new Promise(function (resolve) {
+      try {
+        const idb = winRef && winRef.indexedDB;
+        if (!idb) { resolve(null); return; }
+        const req = idb.open(IDB_NAME, 1);
+        req.onupgradeneeded = function () {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { resolve(null); };
+      } catch (err) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function _idbPut(winRef, key, value) {
+    const db = await _openIdb(winRef);
+    if (!db) return false;
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(value, key);
+        tx.oncomplete = function () { db.close(); resolve(true); };
+        tx.onerror = function () { db.close(); resolve(false); };
+      } catch (err) {
+        try { db.close(); } catch (e2) { /* ignore */ }
+        resolve(false);
+      }
+    });
+  }
+
+  async function _idbGet(winRef, key) {
+    const db = await _openIdb(winRef);
+    if (!db) return null;
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = function () { db.close(); resolve(req.result || null); };
+        req.onerror = function () { db.close(); resolve(null); };
+      } catch (err) {
+        try { db.close(); } catch (e2) { /* ignore */ }
+        resolve(null);
+      }
+    });
+  }
+
+  async function _idbDelete(winRef, key) {
+    const db = await _openIdb(winRef);
+    if (!db) return false;
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(key);
+        tx.oncomplete = function () { db.close(); resolve(true); };
+        tx.onerror = function () { db.close(); resolve(false); };
+      } catch (err) {
+        try { db.close(); } catch (e2) { /* ignore */ }
+        resolve(false);
+      }
+    });
+  }
+
+  function createAssetIndex(bundle, hostWin) {
+    const data = bundle ? Object.assign({}, bundle) : {};
+    const winRef = hostWin || (typeof window !== 'undefined' ? window : null);
+    const packMode = data.packMode === 'lite' ? 'lite' : 'full';
+    const packId = data.packId || 'frost_pack_v1';
+    let externalLoaded = false;
+    let activeRealm = 'r1';
+    let r2Cache = null;
+
     const chars = Array.isArray(data.chars) ? data.chars : [];
     const byCode = {};
     const aliasToCode = {};
@@ -33,10 +176,131 @@ OKH.assets = (function () {
         }
       }
       const table = (data.emoAlias && data.emoAlias[item.code]) || {};
-      // 预排 ≥2 字的中文神情词根（长词优先），供模型写出“有些害羞”“挑眉坏笑”等复合描写时宽进归一
       fuzzyPairsByCode[item.code] = Object.entries(table)
         .filter(function (pair) { return pair[0].length >= 2 && /[\u4e00-\u9fa5]/.test(pair[0]); })
         .sort(function (a, b) { return b[0].length - a[0].length; });
+    }
+
+    function _applyExternalPackObj(packObj) {
+      if (!packObj || typeof packObj !== 'object') return false;
+      if (packObj.poses) data.poses = packObj.poses;
+      if (packObj.outfitPoses) data.outfitPoses = packObj.outfitPoses;
+      if (packObj.scenes) data.scenes = packObj.scenes;
+      if (packObj.inlays) data.inlays = packObj.inlays;
+      if (packObj.tiles) data.tiles = packObj.tiles;
+      if (packObj.sealedR2) data.sealedR2 = packObj.sealedR2;
+      r2Cache = null;
+      externalLoaded = true;
+      if (activeRealm === 'r2') _ensureR2Decoded();
+      return true;
+    }
+
+    function _ensureR2Decoded() {
+      if (r2Cache) return r2Cache;
+      if (data.sealedR2) r2Cache = _decodeSealedR2(data.sealedR2);
+      return r2Cache;
+    }
+
+    function setActiveRealm(nextRealm) {
+      const target = nextRealm === 'r2' ? 'r2' : 'r1';
+      activeRealm = target;
+      if (target === 'r2') {
+        const dec = _ensureR2Decoded();
+        return dec ? (dec.sceneDefs || null) : null;
+      }
+      r2Cache = null;
+      return null;
+    }
+
+    function getActiveRealm() { return activeRealm; }
+    function isFramedMode() {
+      if (activeRealm !== 'r2') return false;
+      const dec = _ensureR2Decoded();
+      return !(dec && dec.transparentPoses);
+    }
+    function getR2SceneDefs() {
+      if (activeRealm !== 'r2') return null;
+      const dec = _ensureR2Decoded();
+      return dec ? (dec.sceneDefs || null) : null;
+    }
+    function hasR2Avatars() {
+      if (activeRealm !== 'r2') return false;
+      const dec = _ensureR2Decoded();
+      if (!dec || !dec.avatars || typeof dec.avatars !== 'object') return false;
+      return Object.keys(dec.avatars).some(function (code) {
+        return dec.avatars[code] && Object.keys(dec.avatars[code]).length > 0;
+      });
+    }
+    function moneyMeta() {
+      if (activeRealm !== 'r2') return null;
+      const dec = _ensureR2Decoded();
+      if (!dec) return null;
+      const defVal = Number(dec.defaultR2Money);
+      return {
+        label: dec.moneyLabel || '',
+        unit: dec.moneyUnit || '',
+        sub: dec.moneySub || '',
+        defaultAmount: Number.isFinite(defVal) ? defVal : null
+      };
+    }
+    function defaultItems() {
+      if (activeRealm !== 'r2') return null;
+      const dec = _ensureR2Decoded();
+      if (!dec || !Array.isArray(dec.defaultItems) || !dec.defaultItems.length) return null;
+      return dec.defaultItems.map(function (it) { return Object.assign({}, it); });
+    }
+    function userRank(fallback) {
+      if (activeRealm === 'r2') {
+        const dec = _ensureR2Decoded();
+        if (dec && dec.userRank) return dec.userRank;
+      }
+      return fallback || '二阶正规冒险者';
+    }
+
+    async function importExternalPack(rawBuffer) {
+      const parsed = _decodeOkhpBuffer(rawBuffer);
+      if (!parsed.ok) return parsed;
+      _applyExternalPackObj(parsed.pack);
+      const cached = await _idbPut(winRef, packId, rawBuffer instanceof Uint8Array ? rawBuffer.slice() : new Uint8Array(rawBuffer));
+      return { ok: true, cached: cached, status: packStatus() };
+    }
+
+    async function hydrateCachedPack() {
+      if (packMode !== 'lite' || externalLoaded) return false;
+      const stored = await _idbGet(winRef, packId);
+      if (!stored) return false;
+      const parsed = _decodeOkhpBuffer(stored);
+      if (!parsed.ok) return false;
+      return _applyExternalPackObj(parsed.pack);
+    }
+
+    async function clearCachedPack() {
+      await _idbDelete(winRef, packId);
+      if (packMode === 'lite') {
+        data.poses = {};
+        data.outfitPoses = {};
+        data.scenes = {};
+        data.inlays = {};
+        data.tiles = {};
+        data.sealedR2 = '';
+        r2Cache = null;
+        externalLoaded = false;
+      }
+      return packStatus();
+    }
+
+    function packStatus() {
+      const hasPoses = Boolean(data.poses && Object.keys(data.poses).length > 0);
+      const hasScenes = Boolean(data.scenes && Object.keys(data.scenes).length > 0);
+      const hasR2 = Boolean(data.sealedR2 && data.sealedR2.indexOf(R2_PREFIX) === 0);
+      return {
+        mode: packMode,
+        packId: packId,
+        loaded: packMode === 'full' || externalLoaded,
+        hasPoses: hasPoses,
+        hasScenes: hasScenes,
+        hasR2: hasR2
+      };
     }
 
     function emoKey(who, raw) {
@@ -51,10 +315,18 @@ OKH.assets = (function () {
       }
       return '';
     }
+    function _r2AvatarSet(who) {
+      if (activeRealm !== 'r2') return null;
+      const dec = _ensureR2Decoded();
+      const map = dec && dec.avatars && dec.avatars[who];
+      return (map && typeof map === 'object' && Object.keys(map).length > 0) ? map : null;
+    }
     function avatar(who, key) {
-      const set = (data.avatars && data.avatars[who]) || {};
+      const baseSet = (data.avatars && data.avatars[who]) || {};
       const fallback = byCode[who] ? byCode[who].defaultEmo : '';
-      return set[key] || set[fallback] || '';
+      const r2Set = _r2AvatarSet(who);
+      if (r2Set) return r2Set[key] || r2Set[fallback] || baseSet[key] || baseSet[fallback] || '';
+      return baseSet[key] || baseSet[fallback] || '';
     }
     function emoName(who, key) {
       const aliasMap = (data.emoAlias && data.emoAlias[who]) || {};
@@ -63,11 +335,60 @@ OKH.assets = (function () {
       }
       return '';
     }
-    function pose(who, poseKey) {
+    function hasOutfit(who, outfitKey) {
+      if (activeRealm === 'r2') return false;
+      return Boolean(outfitKey && data.outfitPoses && data.outfitPoses[who] && data.outfitPoses[who][outfitKey]);
+    }
+    function outfitDesc(who, outfitKey) {
+      if (activeRealm === 'r2') return '';
+      if (!outfitKey || !data.outfitDescs || !data.outfitDescs[who]) return '';
+      return data.outfitDescs[who][outfitKey] || '';
+    }
+    function resolveOutfitKey(who, sceneObj, explicitOutfitText) {
+      if (activeRealm === 'r2' || !hasOutfit(who, 'winter')) return '';
+      const text = String(explicitOutfitText || '').trim();
+      if (text) {
+        if (/白裙|象牙白连衣裙|象牙白立领|荷叶短披肩|纯白连裤袜|白连裤袜|脱下(?:外衣|大衣|披肩|冬装|围巾)|换回白裙/.test(text)) {
+          return '';
+        }
+        if (/冬装|孔雀蓝|红格围巾|白绒披肩|绒边短披肩|深棕厚连裤袜|白毛边|冬靴|防寒冬裙/.test(text)) {
+          return 'winter';
+        }
+      }
+      return (sceneObj && sceneObj.outdoor) ? 'winter' : '';
+    }
+    function pose(who, poseKey, outfitKey) {
+      if (activeRealm === 'r2') {
+        const dec = _ensureR2Decoded();
+        const r2Set = (dec && dec.poses && dec.poses[who]) || {};
+        return r2Set[poseKey] || r2Set.daily || '';
+      }
+      if (outfitKey && data.outfitPoses && data.outfitPoses[who] && data.outfitPoses[who][outfitKey]) {
+        const variant = data.outfitPoses[who][outfitKey];
+        if (variant[poseKey] || variant.daily) return variant[poseKey] || variant.daily;
+      }
       const set = (data.poses && data.poses[who]) || {};
       return set[poseKey] || set.daily || '';
     }
-    function poseAction(who, poseKey) {
+    const R2_POSE_ACTIONS = {
+      daily: '神色平稳，正留心听着',
+      playful: '神情轻快，带着几分笑意',
+      shy: '微微偏过视线，有些不好意思',
+      serious: '眉目专注，认真思索着',
+      displeased: '微微蹙眉，神色不太痛快',
+      downcast: '垂下目光，安静沉默着'
+    };
+    function poseAction(who, poseKey, outfitKey) {
+      if (activeRealm === 'r2') {
+        const dec = _ensureR2Decoded();
+        const r2Act = dec && dec.poseActions && dec.poseActions[who];
+        if (r2Act && (r2Act[poseKey] || r2Act.daily)) return r2Act[poseKey] || r2Act.daily;
+        return R2_POSE_ACTIONS[poseKey] || R2_POSE_ACTIONS.daily;
+      }
+      if (outfitKey && data.outfitPoseActions && data.outfitPoseActions[who] && data.outfitPoseActions[who][outfitKey]) {
+        const variant = data.outfitPoseActions[who][outfitKey];
+        if (variant[poseKey] || variant.daily) return variant[poseKey] || variant.daily;
+      }
       const set = (data.poseActions && data.poseActions[who]) || {};
       return set[poseKey] || set.daily || '';
     }
@@ -76,19 +397,19 @@ OKH.assets = (function () {
       return table[key] || null;
     }
     function info(who) {
-      return byCode[who] || {
+      const base = byCode[who] || {
         code: who, name: who, fullName: who, rank: '', figure: '', color: '#f7d8a3', pairScale: 1,
         relation: '同行伙伴', recordTitle: '随身记录', initBond: 60, bondTrack: 'peer',
         outfit: '旅途常服', gear: '', vitalLabel: '当前状态', vitalState: '状态平稳',
         vitalDesc: '气息平稳如常。', initRecords: []
       };
+      if (activeRealm === 'r2') {
+        const dec = _ensureR2Decoded();
+        const ov = dec && dec.charOverrides && dec.charOverrides[who];
+        if (ov) return Object.assign({}, base, ov);
+      }
+      return base;
     }
-    /**
-     * 按角色关系轨道与当前好感值映射通俗自然的关系阶段标签（遵循 D29/D75：100 以下不预告破限，越过 100 后自然转越界标签）
-     * @param {string} who
-     * @param {number} bondVal
-     * @returns {string}
-     */
     function stageLabel(who, bondVal) {
       const val = Number(bondVal);
       const track = (byCode[who] && byCode[who].bondTrack) || 'peer';
@@ -102,8 +423,8 @@ OKH.assets = (function () {
         return '心存芥蒂';
       }
       if (track === 'mentor') {
-        if (val >= 90) return '生死相托';
-        if (val >= 60) return '慈严养母';
+        if (val >= 90) return activeRealm === 'r2' ? '倾囊相托' : '生死相托';
+        if (val >= 60) return activeRealm === 'r2' ? '亦师亦长' : '慈严养母';
         return '严师长辈';
       }
       if (val >= 80) return who === 'c3' ? '情意深笃' : '倾心相许';
@@ -115,19 +436,33 @@ OKH.assets = (function () {
       return (data.watch && data.watch[name]) || '';
     }
     function sceneBg(sceneId) {
+      if (activeRealm === 'r2') {
+        const dec = _ensureR2Decoded();
+        if (dec && dec.scenes && dec.scenes[sceneId]) return dec.scenes[sceneId];
+        if (dec && dec.scenes && dec.defaultScene && dec.scenes[dec.defaultScene]) return dec.scenes[dec.defaultScene];
+        return '';
+      }
       const map = data.scenes || {};
       return map[sceneId] || map[data.defaultScene] || '';
     }
     function inlay(inlayId) {
       if (!inlayId) return '';
+      if (activeRealm === 'r2') {
+        const dec = _ensureR2Decoded();
+        if (dec && dec.inlays && dec.inlays[inlayId]) return dec.inlays[inlayId];
+      }
       const map = data.inlays || {};
       if (map[inlayId]) return map[inlayId];
-      // 家中场景无独立圆形叶框原画，沿用试演规则直接圆裁该场景底画
       const scenes = data.scenes || {};
       return scenes[inlayId] || '';
     }
     function tile(tileId) {
-      return (tileId && data.tiles && data.tiles[tileId]) || '';
+      if (!tileId) return '';
+      if (activeRealm === 'r2') {
+        const dec = _ensureR2Decoded();
+        if (dec && dec.tiles && dec.tiles[tileId]) return dec.tiles[tileId];
+      }
+      return (data.tiles && data.tiles[tileId]) || '';
     }
     function decor(name) {
       return (data.decor && data.decor[name]) || '';
@@ -141,10 +476,6 @@ OKH.assets = (function () {
       return aliasToCode[key] || '';
     }
 
-    /**
-     * 在宿主挂载期动态生成对白头像与金叶纸纹 CSS，避免在脚本源码里静态复制一份 2MB 的头像 Base64
-     * @returns {string}
-     */
     function buildDynamicCss() {
       const rules = [];
       const grainUri = decor('grain');
@@ -155,7 +486,9 @@ OKH.assets = (function () {
       if (rootVars.length) rules.push(':root{' + rootVars.join(';') + '}');
 
       for (const ch of chars) {
-        const set = (data.avatars && data.avatars[ch.code]) || {};
+        const baseSet = (data.avatars && data.avatars[ch.code]) || {};
+        const r2Set = _r2AvatarSet(ch.code);
+        const set = r2Set ? Object.assign({}, baseSet, r2Set) : baseSet;
         const baseSel = '.custom-okh-line[data-who="' + ch.code + '"] .custom-okh-ava';
         if (set[ch.defaultEmo]) {
           rules.push(baseSel + '{background-image:url("' + set[ch.defaultEmo] + '")}');
@@ -182,9 +515,24 @@ OKH.assets = (function () {
       ready: Boolean(bundle),
       codes: chars.map(function (ch) { return ch.code; }),
       defaultScene: data.defaultScene || 's01',
+      setActiveRealm: setActiveRealm,
+      getActiveRealm: getActiveRealm,
+      isFramedMode: isFramedMode,
+      getR2SceneDefs: getR2SceneDefs,
+      hasR2Avatars: hasR2Avatars,
+      moneyMeta: moneyMeta,
+      defaultItems: defaultItems,
+      userRank: userRank,
+      importExternalPack: importExternalPack,
+      hydrateCachedPack: hydrateCachedPack,
+      clearCachedPack: clearCachedPack,
+      packStatus: packStatus,
       emoKey: emoKey,
       emoName: emoName,
       avatar: avatar,
+      hasOutfit: hasOutfit,
+      outfitDesc: outfitDesc,
+      resolveOutfitKey: resolveOutfitKey,
       pose: pose,
       poseAction: poseAction,
       poseOf: poseOf,

@@ -1,8 +1,8 @@
 /**
  * @module      build_state_script
- * @updated     2026-12-24 23:32
+ * @updated     2026-12-25 21:00
  * @status      active
- * @reason      按严格单向拓扑顺序将 5 个状态机模块拼装为酒馆助手可热插拔挂载的内嵌运行脚本
+ * @reason      1.1.0 纳入第 20 模块 sm_flow（游玩流转桥接器）并将状态机版本统一升至 1.1.0，控制纯代码总体积 < 520 KiB
  * @deps        check_deps
  * @provides    { STATE_VERSION, STATE_MODULES, compileStateScript }
  */
@@ -12,7 +12,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { MODULE_SPECS, runStateDepsCheck } = require('./scripts/check_deps.cjs');
 
-const STATE_VERSION = '0.4.0-a03';
+const STATE_VERSION = '1.1.0';
 const SRC_ROOT = path.join(__dirname, 'src');
 const STATE_MODULES = MODULE_SPECS.map(function (s) { return s.relPath; });
 

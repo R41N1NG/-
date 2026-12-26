@@ -1,8 +1,9 @@
 /**
  * @module      okh_ui_host
- * @updated     2026-12-24 23:38
+ * @updated     2026-12-25 19:22
  * @status      active
- * @reason      优先从同卡 A03 状态机按 D74 已揭示楼层游标只读获取经校验的有效版本状态，无状态机时平滑回退宿主变量
+ * @reason      补齐 v0.9 私人记录待写队列读取、静默副模型调用适配（generateQuietPrompt / generateRaw 优雅降级）、生成态探测与状态凭据桥接
+ * @deps        none
  * @provides    { createHost }
  */
 OKH.host = (function () {
@@ -160,6 +161,11 @@ OKH.host = (function () {
     /**
      * 将本局补充自设同步至酒馆扩展提示词槽位（留空或卸载时即时清空，不改全局 Persona，不污染零楼原文）
      */
+    function _cleanupEmptyPromptKey(context, key) {
+      if (context && context.extensionPrompts && typeof context.extensionPrompts === 'object') delete context.extensionPrompts[key];
+      if (context && context.extension_prompts && typeof context.extension_prompts === 'object') delete context.extension_prompts[key];
+    }
+
     function syncProfilePrompt(zeroState) {
       try {
         const context = ctx();
@@ -167,12 +173,14 @@ OKH.host = (function () {
         const norm = _normalizeZero(zeroState);
         const rule = '仅当本轮玩家和同伴在剧情中双方明确答应成为恋人，才在回复最后另起一行写：\x3c!--结缘|同伴姓名|相恋|玩家原句|同伴原句--\x3e。逐字摘录本轮玩家亲自写的表态和同伴本轮或上轮的直接台词，省略外层引号。单方心意、假设、转述和待答时省略。';
         context.setExtensionPrompt('frostleaf_pair_fact', zeroState ? rule : '', zeroState ? 1 : -1, 2, false, 0);
+        if (!zeroState) _cleanupEmptyPromptKey(context, 'frostleaf_pair_fact');
         const lines = [];
         if (norm.name) lines.push('本局哥哥的称呼为「' + norm.name + '」（优先沿用此称呼）。');
         if (norm.about) lines.push('本局哥哥的补充设定：' + norm.about);
         if (!lines.length) {
-          // -1 = extension_prompt_types.NONE：留空时完全撤下提示词，零额外 Token
+          // -1 = extension_prompt_types.NONE：留空时完全撤下提示词并清理空键，零额外 Token
           context.setExtensionPrompt('frostleaf_player_profile', '', -1, 0, false, 0);
+          _cleanupEmptyPromptKey(context, 'frostleaf_player_profile');
           return;
         }
         // 1 = IN_CHAT, depth = 2, scan = false（不触发世界书递归扫描）, role = 0 (SYSTEM)
@@ -235,13 +243,23 @@ OKH.host = (function () {
           const overlay = hostWin.__OKH_STATE__.getUiOverlay(maxFloorIdx);
           if (overlay && typeof overlay === 'object') return overlay;
         }
+        const raw = chatList();
+        const atTail = !Array.isArray(raw) || !Number.isInteger(maxFloorIdx) || maxFloorIdx >= raw.length - 1;
         if (hostWin.TavernHelper && typeof hostWin.TavernHelper.getVariables === 'function') {
-          const v = hostWin.TavernHelper.getVariables({ type: 'chat' });
-          if (v && typeof v === 'object') return v.stat_data || v.okh || v;
+          if (Number.isInteger(maxFloorIdx) && maxFloorIdx >= 0 && Array.isArray(raw) && maxFloorIdx < raw.length) {
+            const mv = hostWin.TavernHelper.getVariables({ type: 'message', message_id: maxFloorIdx });
+            if (mv && typeof mv === 'object' && (mv.stat_data || mv.okh)) return mv.stat_data || mv.okh;
+          }
+          if (atTail) {
+            const v = hostWin.TavernHelper.getVariables({ type: 'chat' });
+            if (v && typeof v === 'object') return v.stat_data || v.okh || v;
+          }
         }
-        const context = ctx();
-        const meta = context && (context.chatMetadata || context.chat_metadata);
-        if (meta && meta.variables) return meta.variables.stat_data || meta.variables.okh || meta.variables;
+        if (atTail) {
+          const context = ctx();
+          const meta = context && (context.chatMetadata || context.chat_metadata);
+          if (meta && meta.variables) return meta.variables.stat_data || meta.variables.okh || meta.variables;
+        }
       } catch (err) {
         return null;
       }
@@ -263,10 +281,378 @@ OKH.host = (function () {
       return null;
     }
 
+    function _stateApi() {
+      return (hostWin && hostWin.__OKH_STATE__ && typeof hostWin.__OKH_STATE__ === 'object')
+        ? hostWin.__OKH_STATE__
+        : null;
+    }
+
+    function _realmFromFloorState(st) {
+      if (!st || typeof st !== 'object') return null;
+      const route = st._route || {};
+      const effRealm = (route.closing && route.fromRealm) ? route.fromRealm : (st._realm === 'r2' ? 'r2' : 'r1');
+      const effAct = (Number.isInteger(st._act) && st._act >= 1) ? st._act : 1;
+      return { realm: effAct >= 2 ? effRealm : 'r1', act: effAct };
+    }
+
+    function readRealm(maxMessageId) {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.getFloorState === 'function') {
+          const raw = chatList();
+          const maxIdx = Array.isArray(raw) && raw.length ? (raw.length - 1) : -1;
+          const hasExplicit = Number.isInteger(maxMessageId) && maxMessageId >= 0;
+          const startId = hasExplicit ? (maxIdx >= 0 ? Math.min(maxMessageId, maxIdx) : maxMessageId) : maxIdx;
+          if (startId >= 0) {
+            for (let fid = startId; fid >= 0; fid--) {
+              const hit = _realmFromFloorState(sm.getFloorState(fid, true));
+              if (hit) return hit;
+            }
+          } else {
+            const hit = _realmFromFloorState(sm.getFloorState(undefined, true));
+            if (hit) return hit;
+          }
+        }
+      } catch (err) { /* 状态机离线时安全回退 r1 */ }
+      return { realm: 'r1', act: 1 };
+    }
+
+    function listMemories(opts) {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.listVisibleMemories === 'function') {
+          return sm.listVisibleMemories(opts || {});
+        }
+      } catch (err) { /* 状态机离线时安全降级 */ }
+      return { items: [], canUndo: false };
+    }
+
+    function readEconomy(maxMessageId) {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.getEconomySummary === 'function') {
+          const res = sm.getEconomySummary(maxMessageId);
+          if (res && typeof res === 'object') return res;
+        }
+        if (sm && typeof sm.getEconomyView === 'function') {
+          const res = sm.getEconomyView(maxMessageId);
+          if (res && typeof res === 'object') return res;
+        }
+        const ov = readVars(maxMessageId);
+        if (ov && ov.economy && typeof ov.economy === 'object') return ov.economy;
+      } catch (err) { /* 资金引擎未就绪时静默降级 */ }
+      return null;
+    }
+
+    function _tavernHelper() {
+      return (typeof window !== 'undefined' && window.TavernHelper) || (hostWin && hostWin.TavernHelper) || null;
+    }
+
+    function isGenerating() {
+      try {
+        const context = ctx();
+        if (context && (context.isStreaming || context.isGenerating || context.is_send_press)) return true;
+        if (hostWin && (hostWin.is_send_press || hostWin.isStreaming)) return true;
+      } catch (err) { /* ignore */ }
+      return false;
+    }
+
+    function latestAssistantFloorId() {
+      const list = chatList();
+      if (!Array.isArray(list)) return -1;
+      for (let i = list.length - 1; i >= 0; i--) {
+        const m = list[i];
+        if (m && !m.is_user && !m.is_system && !m.is_hidden) return i;
+      }
+      return -1;
+    }
+
+    function createStateTicket(targetMessageId) {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.createUpdateTicket === 'function') return sm.createUpdateTicket(targetMessageId);
+      } catch (err) { /* ignore */ }
+      return null;
+    }
+
+    function prepareDiaryBatch(maxMessageId, opts) {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.prepareDiaryBatch === 'function') return sm.prepareDiaryBatch(maxMessageId, opts || {});
+      } catch (err) { /* ignore */ }
+      return { ok: false, skipped: true, reason: 'diary_api_unavailable', tasks: [] };
+    }
+
+    function runDiaryAction(targetMessageId, actionName, spec, opts) {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.runDiaryAction === 'function') return sm.runDiaryAction(targetMessageId, actionName, spec || {}, opts || {});
+      } catch (err) { /* ignore */ }
+      return { ok: false, applied: false, status: 'diary_api_unavailable', needsWrite: false, errors: [] };
+    }
+
+    function hasQuietModel() {
+      const th = _tavernHelper();
+      if (th && (typeof th.generateQuietPrompt === 'function' || typeof th.generateRaw === 'function')) return true;
+      const context = ctx();
+      return Boolean(context && typeof context.generateQuietPrompt === 'function');
+    }
+
+    async function callQuietModel(promptText) {
+      const th = _tavernHelper();
+      try {
+        if (th && typeof th.generateQuietPrompt === 'function') {
+          const out = await th.generateQuietPrompt({ quiet_prompt: promptText, quietPrompt: promptText, skipWIAN: true, removeReasoning: true });
+          const txt = typeof out === 'string' ? out : String((out && (out.text || out.output || out.message)) || '');
+          return { ok: Boolean(txt.trim()), text: txt, via: 'TavernHelper.generateQuietPrompt', reason: txt.trim() ? '' : '副模型返回空白' };
+        }
+        if (th && typeof th.generateRaw === 'function') {
+          const outRaw = await th.generateRaw({ user_input: promptText, should_stream: false, overrides: { world_info_before: '', world_info_after: '' } });
+          const txtRaw = typeof outRaw === 'string' ? outRaw : String((outRaw && (outRaw.text || outRaw.output || outRaw.message)) || '');
+          return { ok: Boolean(txtRaw.trim()), text: txtRaw, via: 'TavernHelper.generateRaw', reason: txtRaw.trim() ? '' : '副模型返回空白' };
+        }
+        const context = ctx();
+        if (context && typeof context.generateQuietPrompt === 'function') {
+          const outCtx = await context.generateQuietPrompt({ quietPrompt: promptText, quiet_prompt: promptText });
+          const txtCtx = typeof outCtx === 'string' ? outCtx : String((outCtx && (outCtx.text || outCtx.output)) || '');
+          return { ok: Boolean(txtCtx.trim()), text: txtCtx, via: 'SillyTavern.generateQuietPrompt', reason: txtCtx.trim() ? '' : '副模型返回空白' };
+        }
+      } catch (err) {
+        return { ok: false, text: '', via: 'error', reason: (err && err.message) ? String(err.message) : '静默副模型调用失败' };
+      }
+      return { ok: false, text: '', via: 'none', reason: '当前宿主未提供静默副模型接口，已完整保留原素材' };
+    }
+
+    function readDiary(opts) {
+      const q = (opts && typeof opts === 'object') ? opts : {};
+      try {
+        const sm = _stateApi();
+        let raw = null;
+        if (sm && typeof sm.listVisibleDiary === 'function') raw = sm.listVisibleDiary(q);
+        else if (sm && typeof sm.listVisibleDiaryPages === 'function') raw = sm.listVisibleDiaryPages(q);
+        else if (sm && typeof sm.getDiaryView === 'function') raw = sm.getDiaryView(q);
+        else {
+          const ov = readVars(q.maxMessageId);
+          if (ov && ov.diary && typeof ov.diary === 'object') raw = ov.diary;
+        }
+        if (raw && typeof raw === 'object') {
+          const list = Array.isArray(raw.pages) ? raw.pages : (Array.isArray(raw.items) ? raw.items : []);
+          const preFlag = raw.autoPrewrite !== undefined ? Boolean(raw.autoPrewrite) : true;
+          let pendingItems = [];
+          if (sm && typeof sm.prepareDiaryBatch === 'function') {
+            const plan = sm.prepareDiaryBatch(Number.isInteger(q.maxMessageId) ? q.maxMessageId : undefined, { realm: q.realm, force: true, maxBatch: 8 });
+            const tasks = (plan && plan.ok && Array.isArray(plan.tasks)) ? plan.tasks : [];
+            const revealed = (Array.isArray(q.revealedChars) && q.revealedChars.length) ? q.revealedChars : null;
+            pendingItems = tasks
+              .filter(function (t) { return t && (!q.realm || t.realm === q.realm) && (!revealed || revealed.indexOf(t.owner) >= 0); })
+              .map(function (t) {
+                return { pageId: t.pageId, who: t.owner, realm: t.realm, carrier: t.carrierName || '私人记录', dayKey: t.dayKey || '未注日期', dayOrder: t.cutoffDayOrder || 0 };
+              });
+          }
+          return {
+            available: true,
+            autoPrewrite: preFlag,
+            pages: list,
+            pendingItems: pendingItems,
+            pendingCount: Number(raw.pendingCount) || pendingItems.length,
+            materialCount: Number(raw.materialCount) || 0
+          };
+        }
+      } catch (err) { /* 日记引擎未就绪时静默隐藏 */ }
+      return { available: false, autoPrewrite: true, pages: [], pendingItems: [], pendingCount: 0, materialCount: 0 };
+    }
+
+    function setDiaryAutoPrewrite(enabled) {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.setDiaryAutoPrewrite === 'function') {
+          return sm.setDiaryAutoPrewrite(Boolean(enabled));
+        }
+        if (sm && typeof sm.setDiarySettings === 'function') {
+          return sm.setDiarySettings({ autoPrewrite: Boolean(enabled) });
+        }
+      } catch (err) { /* ignore */ }
+      return { ok: false, autoPrewrite: Boolean(enabled), reason: '当前状态引擎尚未启用自动预写控制' };
+    }
+
+    function previewMemoryEdit(spec) {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.previewMemoryCalibration === 'function') {
+          return sm.previewMemoryCalibration(spec);
+        }
+      } catch (err) { /* ignore */ }
+      return { ok: false, reason: '状态引擎尚未就绪' };
+    }
+
+    function applyMemoryEdit(spec) {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.applyMemoryCalibration === 'function') {
+          return sm.applyMemoryCalibration(spec);
+        }
+      } catch (err) { /* ignore */ }
+      return { ok: false, reason: '状态引擎尚未就绪' };
+    }
+
+    function undoMemoryEdit() {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.undoMemoryCalibration === 'function') {
+          return sm.undoMemoryCalibration();
+        }
+      } catch (err) { /* ignore */ }
+      return { ok: false, reason: '状态引擎尚未就绪' };
+    }
+
+    function getStateBookmarks() {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.getBookmarks === 'function') {
+          const list = sm.getBookmarks();
+          return Array.isArray(list) ? list : null;
+        }
+      } catch (err) { /* ignore */ }
+      return null;
+    }
+
+    function saveStateBookmark(spec) {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.addBookmark === 'function') return sm.addBookmark(spec);
+      } catch (err) { /* ignore */ }
+      return null;
+    }
+
+    function removeStateBookmark(bookmarkId) {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.removeBookmark === 'function') return sm.removeBookmark(bookmarkId);
+      } catch (err) { /* ignore */ }
+      return null;
+    }
+
+    const RESUME_SLOT_KEY = 'okh_resume_slot_v1';
+
+    function exportResume(opts) {
+      const options = (opts && typeof opts === 'object') ? opts : {};
+      try {
+        const sm = _stateApi();
+        if (!sm || typeof sm.exportResumePackage !== 'function') {
+          return { ok: false, reason: '状态引擎尚未就绪' };
+        }
+        const textarea = hostDoc && hostDoc.getElementById ? hostDoc.getElementById('send_textarea') : null;
+        const inputDraft = options.inputDraft !== undefined
+          ? options.inputDraft
+          : (textarea && typeof textarea.value === 'string' ? textarea.value : '');
+        const res = sm.exportResumePackage({
+          zeroProfile: options.zeroProfile || readZeroState(),
+          inputDraft: inputDraft
+        });
+        if (res && res.ok && options.saveLocal !== false) {
+          try {
+            hostWin.localStorage.setItem(RESUME_SLOT_KEY, JSON.stringify(res.bundle));
+          } catch (err) { /* 存储满额时仅返回内存包供文件下载 */ }
+        }
+        return res;
+      } catch (err) {
+        return { ok: false, reason: '导出续玩进度时发生异常' };
+      }
+    }
+
+    function readLocalResumeSlot() {
+      try {
+        const raw = hostWin.localStorage.getItem(RESUME_SLOT_KEY);
+        if (!raw) return { ok: false, status: 'empty_slot' };
+        const sm = _stateApi();
+        if (sm && typeof sm.validateResumePackage === 'function') {
+          return sm.validateResumePackage(raw);
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.format === 'okh_resume_v1' && parsed.preview) {
+          return { ok: true, bundle: parsed };
+        }
+      } catch (err) {
+        return { ok: false, status: 'corrupted_slot' };
+      }
+      return { ok: false, status: 'empty_slot' };
+    }
+
+    function clearLocalResumeSlot() {
+      try { hostWin.localStorage.removeItem(RESUME_SLOT_KEY); } catch (err) { /* ignore */ }
+    }
+
+    function importResume(rawBundle, opts) {
+      try {
+        const sm = _stateApi();
+        if (!sm || typeof sm.importResumePackage !== 'function') {
+          return { ok: false, reason: '状态引擎尚未就绪，请确认已启用随卡助手脚本' };
+        }
+        const res = sm.importResumePackage(rawBundle, opts || {});
+        if (res && res.ok) {
+          const prof = res.zeroProfile || {};
+          const nextZero = writeZeroState({
+            begun: true,
+            name: prof.name || '',
+            about: prof.about || '',
+            earlyNotes: Boolean(prof.earlyNotes)
+          });
+          syncProfilePrompt(nextZero);
+        }
+        return res;
+      } catch (err) {
+        return { ok: false, reason: '导入续玩进度失败，原聊天未受影响' };
+      }
+    }
+
+    function readStoryBridge(maxMessageId) {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.getWatchStoryBridge === 'function') {
+          const res = sm.getWatchStoryBridge(maxMessageId);
+          if (res && typeof res === 'object') return res;
+        }
+      } catch (err) { /* 状态机离线时安全降级 */ }
+      return { unlocked: false, act: 1, realm: 'r1' };
+    }
+
+    function runWatchStoryCommand(commandName, payload, opts) {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.runWatchStoryCommand === 'function') {
+          return sm.runWatchStoryCommand(commandName, payload || {}, opts || {});
+        }
+      } catch (err) { /* ignore */ }
+      return { ok: false, status: 'unavailable', message: '状态引擎尚未就绪' };
+    }
+
+    function syncTurnPrefs(prefsPatch) {
+      try {
+        const sm = _stateApi();
+        if (sm && typeof sm.setTurnPrefs === 'function') {
+          return sm.setTurnPrefs({
+            whisperEnabled: prefsPatch ? prefsPatch.whisperEnabled !== false : true,
+            sparksEnabled: prefsPatch ? prefsPatch.sparksEnabled !== false : true
+          });
+        }
+      } catch (err) { /* ignore */ }
+      return null;
+    }
+
     return {
       hostWin: hostWin, hostDoc: hostDoc, ctx: ctx, isOurCard: isOurCard,
       loadAssets: loadAssets, on: on, userName: userName, chatKey: chatKey, scopeKey: scopeKey,
-      readVars: readVars, readMemoryTable: readMemoryTable,
+      readVars: readVars, readRealm: readRealm, readEconomy: readEconomy,
+      readStoryBridge: readStoryBridge, runWatchStoryCommand: runWatchStoryCommand, syncTurnPrefs: syncTurnPrefs,
+      readDiary: readDiary, setDiaryAutoPrewrite: setDiaryAutoPrewrite,
+      prepareDiaryBatch: prepareDiaryBatch, runDiaryAction: runDiaryAction, createStateTicket: createStateTicket,
+      hasQuietModel: hasQuietModel, callQuietModel: callQuietModel, isGenerating: isGenerating, latestAssistantFloorId: latestAssistantFloorId,
+      readMemoryTable: readMemoryTable,
+      listMemories: listMemories, previewMemoryEdit: previewMemoryEdit,
+      applyMemoryEdit: applyMemoryEdit, undoMemoryEdit: undoMemoryEdit,
+      getStateBookmarks: getStateBookmarks, saveStateBookmark: saveStateBookmark, removeStateBookmark: removeStateBookmark,
+      exportResume: exportResume, readLocalResumeSlot: readLocalResumeSlot,
+      clearLocalResumeSlot: clearLocalResumeSlot, importResume: importResume,
       readZeroState: readZeroState, writeZeroState: writeZeroState,
       syncProfilePrompt: syncProfilePrompt, clearProfilePrompt: clearProfilePrompt,
       openChatHistory: openChatHistory, chatList: chatList,

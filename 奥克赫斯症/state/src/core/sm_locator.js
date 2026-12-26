@@ -1,9 +1,9 @@
 /**
  * @module      sm_locator
- * @updated     2026-12-24 23:24
+ * @updated     2026-12-25 01:02
  * @status      active
- * @reason      解决宿主末尾存在系统消息或未对齐分支时的读写错位隐患，按明确楼号、活动分支与原文指纹定位有效回复及父楼
- * @provides    { digestText, inspectFloor, isWritableAssistantFloor, locateLatestValidFloor, locateLatestAssistantFloor, locateParentAssistantFloor }
+ * @reason      新增自 0 楼至目标楼的全链路助手分支链式指纹 computeAssistantChainDigest，使 MVU 清理中间旧楼变量后仍能校验上游有无换版或删改
+ * @provides    { digestText, inspectFloor, isWritableAssistantFloor, locateLatestValidFloor, locateLatestAssistantFloor, locateParentAssistantFloor, computeAssistantChainDigest }
  */
 (function (root) {
   'use strict';
@@ -152,12 +152,37 @@
     return locateLatestAssistantFloor(chat, targetMessageId - 1);
   }
 
+  /**
+   * 计算从 0 楼至目标楼全部有效助手分支的滚动链式指纹（即使中间旧楼 variables 被清理，上游任意换版、改字或删楼仍会立即改变该指纹）
+   * @param {Array} chat
+   * @param {number} upToMessageId
+   * @returns {string}
+   */
+  function computeAssistantChainDigest(chat, upToMessageId) {
+    if (!Array.isArray(chat) || !Number.isInteger(upToMessageId) || upToMessageId < 0) return '';
+    const limit = Math.min(chat.length - 1, upToMessageId);
+    let hash = 0x811c9dc5;
+    let count = 0;
+    for (let i = 0; i <= limit; i++) {
+      const info = inspectFloor(chat, i);
+      if (!info.ok || info.isUser) continue;
+      count++;
+      const seg = info.messageId + ':' + info.swipeId + ':' + info.digest + '|';
+      for (let k = 0; k < seg.length; k++) {
+        hash ^= seg.charCodeAt(k);
+        hash = Math.imul(hash, 0x01000193) >>> 0;
+      }
+    }
+    return 'chain:' + count + ':' + hash.toString(16).padStart(8, '0');
+  }
+
   NS.locator = Object.freeze({
     digestText: digestText,
     inspectFloor: inspectFloor,
     isWritableAssistantFloor: isWritableAssistantFloor,
     locateLatestValidFloor: locateLatestValidFloor,
     locateLatestAssistantFloor: locateLatestAssistantFloor,
-    locateParentAssistantFloor: locateParentAssistantFloor
+    locateParentAssistantFloor: locateParentAssistantFloor,
+    computeAssistantChainDigest: computeAssistantChainDigest
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
