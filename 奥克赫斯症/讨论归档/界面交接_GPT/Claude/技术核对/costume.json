@@ -1,0 +1,392 @@
+{
+  "11": {
+    "character": "妮丝",
+    "key": "daily",
+    "name": "日常",
+    "size": [
+      1024,
+      1536
+    ],
+    "htmlBlob": "9fa22d8b40ada014d0bb140cea4e36a0c4eb2f9f",
+    "sourcePng": "assets/立绘/常服情绪/西幻/妮丝/PNG/01_日常.png",
+    "pngVerified": true,
+    "sameAlpha": false,
+    "pngBounds": [
+      0,
+      0,
+      997,
+      1536
+    ],
+    "htmlBounds": [
+      0,
+      0,
+      997,
+      1536
+    ],
+    "alphaIoU128": 1.0,
+    "alphaMaxAbsDiff": 1,
+    "halfSizeWebp": "assets/立绘/常服情绪/西幻/妮丝/WebP/daily.webp",
+    "halfSizeWebpBlob": "1b6854ebf7f38096bd3456c2d3b3cc02a449356f",
+    "sameBytesAsHalfSizeWebp": false
+  },
+  "12": {
+    "character": "妮丝",
+    "key": "playful",
+    "name": "俏皮",
+    "size": [
+      1024,
+      1536
+    ],
+    "htmlBlob": "4f65ef305aebcffe3001bf430e8216286a4cad1b",
+    "sourcePng": "assets/立绘/常服情绪/西幻/妮丝/PNG/02_俏皮.png",
+    "pngVerified": true,
+    "sameAlpha": false,
+    "pngBounds": [
+      0,
+      0,
+      1018,
+      1536
+    ],
+    "htmlBounds": [
+      0,
+      0,
+      1018,
+      1536
+    ],
+    "alphaIoU128": 1.0,
+    "alphaMaxAbsDiff": 1,
+    "halfSizeWebp": "assets/立绘/常服情绪/西幻/妮丝/WebP/playful.webp",
+    "halfSizeWebpBlob": "0d3b3e50f36ca173af3ebfad3ab7315b6b600849",
+    "sameBytesAsHalfSizeWebp": false
+  },
+  "13": {
+    "character": "妮丝",
+    "key": "shy",
+    "name": "羞涩",
+    "size": [
+      1024,
+      1536
+    ],
+    "htmlBlob": "03d8cc752603786fa3e0b4e8c869ed7c0bb21428",
+    "sourcePng": "assets/立绘/常服情绪/西幻/妮丝/PNG/03_羞涩.png",
+    "pngVerified": true,
+    "sameAlpha": false,
+    "pngBounds": [
+      0,
+      0,
+      1023,
+      1536
+    ],
+    "htmlBounds": [
+      0,
+      0,
+      1023,
+      1536
+    ],
+    "alphaIoU128": 1.0,
+    "alphaMaxAbsDiff": 1,
+    "halfSizeWebp": "assets/立绘/常服情绪/西幻/妮丝/WebP/shy.webp",
+    "halfSizeWebpBlob": "b2b5816bd4b07429ffb5a87510de59a8bc99ef16",
+    "sameBytesAsHalfSizeWebp": false
+  },
+  "14": {
+    "character": "妮丝",
+    "key": "serious",
+    "name": "认真",
+    "size": [
+      1024,
+      1536
+    ],
+    "htmlBlob": "e8478f67f48b7f5248d39813dcf17869aa4d0a38",
+    "sourcePng": "assets/立绘/常服情绪/西幻/妮丝/PNG/04_认真.png",
+    "pngVerified": true,
+    "sameAlpha": false,
+    "pngBounds": [
+      0,
+      0,
+      986,
+      1523
+    ],
+    "htmlBounds": [
+      0,
+      0,
+      986,
+      1523
+    ],
+    "alphaIoU128": 1.0,
+    "alphaMaxAbsDiff": 1,
+    "halfSizeWebp": "assets/立绘/常服情绪/西幻/妮丝/WebP/serious.webp",
+    "halfSizeWebpBlob": "f9faf4ed08689c9abded40bc92dbaa9457e44909",
+    "sameBytesAsHalfSizeWebp": false
+  },
+  "21": {
+    "character": "伊丝娜",
+    "key": "daily",
+    "name": "日常",
+    "size": [
+      1024,
+      1536
+    ],
+    "htmlBlob": "757521f824c25d379e5bc2c68c4990d711563f9c",
+    "sourcePng": "assets/立绘/常服情绪/西幻/伊丝娜/PNG/01_日常.png",
+    "pngVerified": true,
+    "sameAlpha": false,
+    "pngBounds": [
+      0,
+      0,
+      1023,
+      1536
+    ],
+    "htmlBounds": [
+      0,
+      0,
+      1023,
+      1536
+    ],
+    "alphaIoU128": 1.0,
+    "alphaMaxAbsDiff": 1,
+    "halfSizeWebp": "assets/立绘/常服情绪/西幻/伊丝娜/WebP/daily.webp",
+    "halfSizeWebpBlob": "a89e3f4287dcc5280adacfc1665630fe746f3c25",
+    "sameBytesAsHalfSizeWebp": false
+  },
+  "22": {
+    "character": "伊丝娜",
+    "key": "playful",
+    "name": "俏皮",
+    "size": [
+      1024,
+      1536
+    ],
+    "htmlBlob": "2b560d7e1fb14f619ee11acad5740f0b4831fd22",
+    "sourcePng": "assets/立绘/常服情绪/西幻/伊丝娜/PNG/02_俏皮.png",
+    "pngVerified": true,
+    "sameAlpha": false,
+    "pngBounds": [
+      29,
+      0,
+      1004,
+      1536
+    ],
+    "htmlBounds": [
+      29,
+      0,
+      1004,
+      1536
+    ],
+    "alphaIoU128": 1.0,
+    "alphaMaxAbsDiff": 1,
+    "halfSizeWebp": "assets/立绘/常服情绪/西幻/伊丝娜/WebP/playful.webp",
+    "halfSizeWebpBlob": "1c2a94acf0af440b273af89b5fa50e8a20553475",
+    "sameBytesAsHalfSizeWebp": false
+  },
+  "23": {
+    "character": "伊丝娜",
+    "key": "shy",
+    "name": "羞涩",
+    "size": [
+      1024,
+      1536
+    ],
+    "htmlBlob": "9a52cceb96bf2afc43cc085b5457be42c1499712",
+    "sourcePng": "assets/立绘/常服情绪/西幻/伊丝娜/PNG/03_羞涩.png",
+    "pngVerified": true,
+    "sameAlpha": false,
+    "pngBounds": [
+      0,
+      0,
+      1010,
+      1536
+    ],
+    "htmlBounds": [
+      0,
+      0,
+      1010,
+      1536
+    ],
+    "alphaIoU128": 1.0,
+    "alphaMaxAbsDiff": 1,
+    "halfSizeWebp": "assets/立绘/常服情绪/西幻/伊丝娜/WebP/shy.webp",
+    "halfSizeWebpBlob": "da2a59011dbe82bedd4bd6c6fe812811765f1156",
+    "sameBytesAsHalfSizeWebp": false
+  },
+  "24": {
+    "character": "伊丝娜",
+    "key": "serious",
+    "name": "认真",
+    "size": [
+      1024,
+      1536
+    ],
+    "htmlBlob": "60a104de8d750694132d7fdf40340b68613acb5e",
+    "sourcePng": "assets/立绘/常服情绪/西幻/伊丝娜/PNG/04_认真.png",
+    "pngVerified": true,
+    "sameAlpha": false,
+    "pngBounds": [
+      0,
+      0,
+      1010,
+      1536
+    ],
+    "htmlBounds": [
+      0,
+      0,
+      1010,
+      1536
+    ],
+    "alphaIoU128": 1.0,
+    "alphaMaxAbsDiff": 1,
+    "halfSizeWebp": "assets/立绘/常服情绪/西幻/伊丝娜/WebP/serious.webp",
+    "halfSizeWebpBlob": "b10092419bf605f26126b00a725ef65c5890a966",
+    "sameBytesAsHalfSizeWebp": false
+  },
+  "31": {
+    "character": "奥罗拉",
+    "key": "daily",
+    "name": "日常",
+    "size": [
+      1024,
+      1536
+    ],
+    "htmlBlob": "4d6e103989e032d84f58bff98614e2606b11194f",
+    "sourcePng": "assets/立绘/常服情绪/西幻/奥罗拉/PNG/01_日常.png",
+    "pngVerified": true,
+    "sameAlpha": false,
+    "pngBounds": [
+      0,
+      15,
+      1010,
+      1522
+    ],
+    "htmlBounds": [
+      0,
+      15,
+      1010,
+      1522
+    ],
+    "alphaIoU128": 1.0,
+    "alphaMaxAbsDiff": 1,
+    "halfSizeWebp": "assets/立绘/常服情绪/西幻/奥罗拉/WebP/daily.webp",
+    "halfSizeWebpBlob": "bc06abf20d79642e511069251125b605921a06b9",
+    "sameBytesAsHalfSizeWebp": false
+  },
+  "32": {
+    "character": "奥罗拉",
+    "key": "playful",
+    "name": "俏皮",
+    "size": [
+      1024,
+      1536
+    ],
+    "htmlBlob": "9fcd8f8300e63f85bab2858c5d6da7daffed5ce9",
+    "sourcePng": "assets/立绘/常服情绪/西幻/奥罗拉/PNG/02_俏皮.png",
+    "pngVerified": true,
+    "sameAlpha": false,
+    "pngBounds": [
+      0,
+      17,
+      1000,
+      1524
+    ],
+    "htmlBounds": [
+      0,
+      17,
+      1000,
+      1524
+    ],
+    "alphaIoU128": 1.0,
+    "alphaMaxAbsDiff": 1,
+    "halfSizeWebp": "assets/立绘/常服情绪/西幻/奥罗拉/WebP/playful.webp",
+    "halfSizeWebpBlob": "04c99f138f4f0f10eb0da35ca826560a2e36aee7",
+    "sameBytesAsHalfSizeWebp": false
+  },
+  "41": {
+    "character": "古兰",
+    "key": "daily",
+    "name": "日常",
+    "size": [
+      1024,
+      1536
+    ],
+    "htmlBlob": "da65d2056117cb8075a665115d379d88a54280a3",
+    "sourcePng": "assets/立绘/常服情绪/西幻/古兰/PNG/01_日常.png",
+    "pngVerified": true,
+    "sameAlpha": false,
+    "pngBounds": [
+      0,
+      10,
+      1004,
+      1536
+    ],
+    "htmlBounds": [
+      0,
+      10,
+      1004,
+      1536
+    ],
+    "alphaIoU128": 1.0,
+    "alphaMaxAbsDiff": 1,
+    "halfSizeWebp": "assets/立绘/常服情绪/西幻/古兰/WebP/daily.webp",
+    "halfSizeWebpBlob": "b058eae4539b23266051ad697e59170b17716544",
+    "sameBytesAsHalfSizeWebp": false
+  },
+  "43": {
+    "character": "古兰",
+    "key": "shy",
+    "name": "羞涩",
+    "size": [
+      1024,
+      1536
+    ],
+    "htmlBlob": "f7dc783a13b8cb208d4ccdab50186b9c172b7db9",
+    "sourcePng": "assets/立绘/常服情绪/西幻/古兰/PNG/03_羞涩.png",
+    "pngVerified": true,
+    "sameAlpha": false,
+    "pngBounds": [
+      97,
+      0,
+      1004,
+      1536
+    ],
+    "htmlBounds": [
+      97,
+      0,
+      1004,
+      1536
+    ],
+    "alphaIoU128": 1.0,
+    "alphaMaxAbsDiff": 1,
+    "halfSizeWebp": "assets/立绘/常服情绪/西幻/古兰/WebP/shy.webp",
+    "halfSizeWebpBlob": "0899e0a20e9ba04e6a00e4a5f25d3b5380171302",
+    "sameBytesAsHalfSizeWebp": false
+  },
+  "45": {
+    "character": "古兰",
+    "key": "displeased",
+    "name": "不满",
+    "size": [
+      1024,
+      1536
+    ],
+    "htmlBlob": "5caa8d31a19616a06c59047be3a4ca34d2dc7428",
+    "sourcePng": "assets/立绘/常服情绪/西幻/古兰/PNG/05_不满.png",
+    "pngVerified": true,
+    "sameAlpha": false,
+    "pngBounds": [
+      41,
+      6,
+      997,
+      1536
+    ],
+    "htmlBounds": [
+      41,
+      6,
+      997,
+      1536
+    ],
+    "alphaIoU128": 1.0,
+    "alphaMaxAbsDiff": 1,
+    "halfSizeWebp": "assets/立绘/常服情绪/西幻/古兰/WebP/displeased.webp",
+    "halfSizeWebpBlob": "e69b604f90de2aaf736c78ae1ffbaf44287c6757",
+    "sameBytesAsHalfSizeWebp": false
+  }
+}

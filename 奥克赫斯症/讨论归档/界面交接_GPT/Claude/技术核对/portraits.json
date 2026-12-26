@@ -1,0 +1,236 @@
+{
+  "1smile": {
+    "character": "妮丝",
+    "key": "smile",
+    "name": "微笑",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/妮丝/WebP/smile.webp",
+    "htmlBlob": "4838647abe27042452e785ad97de23fcb49a40d5",
+    "archiveBlob": "4838647abe27042452e785ad97de23fcb49a40d5",
+    "identical": true
+  },
+  "2smirk": {
+    "character": "伊丝娜",
+    "key": "smirk",
+    "name": "坏笑",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/伊丝娜/WebP/smirk.webp",
+    "htmlBlob": "de0cf752da972fc6979ad3a34fe599c112904171",
+    "archiveBlob": "de0cf752da972fc6979ad3a34fe599c112904171",
+    "identical": true
+  },
+  "3smile": {
+    "character": "奥罗拉",
+    "key": "smile",
+    "name": "微笑",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/奥罗拉/WebP/smile.webp",
+    "htmlBlob": "76635c28565b5f463544704ee43795130c52f2c0",
+    "archiveBlob": "76635c28565b5f463544704ee43795130c52f2c0",
+    "identical": true
+  },
+  "4neutral": {
+    "character": "古兰",
+    "key": "neutral",
+    "name": "平静",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/古兰/WebP/neutral.webp",
+    "htmlBlob": "0a1a662b67aae3757ad3b9cf751ed99448e7886a",
+    "archiveBlob": "0a1a662b67aae3757ad3b9cf751ed99448e7886a",
+    "identical": true
+  },
+  "3mischief": {
+    "character": "奥罗拉",
+    "key": "mischief",
+    "name": "带头胡闹",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/奥罗拉/WebP/mischief.webp",
+    "htmlBlob": "a4bc6ad4caee15a4fdc207e6182a849a1ab9fa4d",
+    "archiveBlob": "a4bc6ad4caee15a4fdc207e6182a849a1ab9fa4d",
+    "identical": true
+  },
+  "1teasing": {
+    "character": "妮丝",
+    "key": "teasing",
+    "name": "吐舌做鬼脸",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/妮丝/WebP/teasing.webp",
+    "htmlBlob": "ae183129b717cdf25ab24cfbffb960f59c1e11d7",
+    "archiveBlob": "ae183129b717cdf25ab24cfbffb960f59c1e11d7",
+    "identical": true
+  },
+  "2focus": {
+    "character": "伊丝娜",
+    "key": "focus",
+    "name": "认真",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/伊丝娜/WebP/focus.webp",
+    "htmlBlob": "db99e7ddbcd6c4fc6ecc88922ae1b73018c0a508",
+    "archiveBlob": "db99e7ddbcd6c4fc6ecc88922ae1b73018c0a508",
+    "identical": true
+  },
+  "4deadpan": {
+    "character": "古兰",
+    "key": "deadpan",
+    "name": "一本正经",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/古兰/WebP/deadpan.webp",
+    "htmlBlob": "3727ae752a29b3330414e75ab472b41256745ba3",
+    "archiveBlob": "3727ae752a29b3330414e75ab472b41256745ba3",
+    "identical": true
+  },
+  "1proud": {
+    "character": "妮丝",
+    "key": "proud",
+    "name": "得意",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/妮丝/WebP/proud.webp",
+    "htmlBlob": "2284cd86ed6b2d9176669f05dfc4bde2172e32af",
+    "archiveBlob": "2284cd86ed6b2d9176669f05dfc4bde2172e32af",
+    "identical": true
+  },
+  "1embarrassed": {
+    "character": "妮丝",
+    "key": "embarrassed",
+    "name": "害羞",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/妮丝/WebP/embarrassed.webp",
+    "htmlBlob": "2b5518aad20ea2367b5bcbd68e6c0650f980d846",
+    "archiveBlob": "2b5518aad20ea2367b5bcbd68e6c0650f980d846",
+    "identical": true
+  },
+  "2flustered": {
+    "character": "伊丝娜",
+    "key": "flustered",
+    "name": "反被撩到",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/伊丝娜/WebP/flustered.webp",
+    "htmlBlob": "977453d0c0263ad33c68f259b215babafd3067c4",
+    "archiveBlob": "977453d0c0263ad33c68f259b215babafd3067c4",
+    "identical": true
+  },
+  "3smirk": {
+    "character": "奥罗拉",
+    "key": "smirk",
+    "name": "坏笑",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/奥罗拉/WebP/smirk.webp",
+    "htmlBlob": "5c28a8988a7ac24119052440290a3cb7ebeca373",
+    "archiveBlob": "5c28a8988a7ac24119052440290a3cb7ebeca373",
+    "identical": true
+  },
+  "4await_praise": {
+    "character": "古兰",
+    "key": "await_praise",
+    "name": "等你夸我",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/古兰/WebP/await_praise.webp",
+    "htmlBlob": "00e749fbfc81924ff0ff7bb5a670cec9fe45c780",
+    "archiveBlob": "00e749fbfc81924ff0ff7bb5a670cec9fe45c780",
+    "identical": true
+  },
+  "4taken_with": {
+    "character": "古兰",
+    "key": "taken_with",
+    "name": "一眼相中",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/古兰/WebP/taken_with.webp",
+    "htmlBlob": "983bbc1cd30d69703031aad56d98c8439152a527",
+    "archiveBlob": "983bbc1cd30d69703031aad56d98c8439152a527",
+    "identical": true
+  },
+  "2surprise": {
+    "character": "伊丝娜",
+    "key": "surprise",
+    "name": "惊讶",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/伊丝娜/WebP/surprise.webp",
+    "htmlBlob": "630890124f5a0fb6f10b13c77c40bc9ce33265d3",
+    "archiveBlob": "630890124f5a0fb6f10b13c77c40bc9ce33265d3",
+    "identical": true
+  },
+  "3reassure": {
+    "character": "奥罗拉",
+    "key": "reassure",
+    "name": "温声安抚",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/奥罗拉/WebP/reassure.webp",
+    "htmlBlob": "da29c45d46011d168d7c215542b070f01d63b35c",
+    "archiveBlob": "da29c45d46011d168d7c215542b070f01d63b35c",
+    "identical": true
+  },
+  "1neutral": {
+    "character": "妮丝",
+    "key": "neutral",
+    "name": "平静",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/妮丝/WebP/neutral.webp",
+    "htmlBlob": "9e0e4e5fccb34fa3191b8582167ae12d59fd0c8e",
+    "archiveBlob": "9e0e4e5fccb34fa3191b8582167ae12d59fd0c8e",
+    "identical": true
+  },
+  "4smile": {
+    "character": "古兰",
+    "key": "smile",
+    "name": "微笑",
+    "size": [
+      176,
+      220
+    ],
+    "path": "assets/气泡头像/西幻/古兰/WebP/smile.webp",
+    "htmlBlob": "355fb5a5fede8de81c0e3e2dfc31295d49dc64a0",
+    "archiveBlob": "355fb5a5fede8de81c0e3e2dfc31295d49dc64a0",
+    "identical": true
+  }
+}

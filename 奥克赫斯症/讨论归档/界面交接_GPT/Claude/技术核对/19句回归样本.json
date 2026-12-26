@@ -1,0 +1,221 @@
+[
+  {
+    "index": 1,
+    "section": 1,
+    "slots": "1",
+    "active": "1",
+    "actorKeys": [
+      "11"
+    ],
+    "portrait": "1smile",
+    "text": "“哥哥，你再数一遍。少了一个人。”"
+  },
+  {
+    "index": 2,
+    "section": 1,
+    "slots": "23",
+    "active": "2",
+    "actorKeys": [
+      "22",
+      "32"
+    ],
+    "portrait": "2smirk",
+    "text": "“嗯。数得真仔细，连我尾巴都没漏。”"
+  },
+  {
+    "index": 3,
+    "section": 1,
+    "slots": "23",
+    "active": "3",
+    "actorKeys": [
+      "22",
+      "32"
+    ],
+    "portrait": "3mischief",
+    "text": "“要不，咱们把水晶掉个头，让他也瞧瞧？”"
+  },
+  {
+    "index": 4,
+    "section": 1,
+    "slots": "4",
+    "active": "4",
+    "actorKeys": [
+      "41"
+    ],
+    "portrait": "4neutral",
+    "text": "“过来。”"
+  },
+  {
+    "index": 5,
+    "section": 1,
+    "slots": "1",
+    "active": "1",
+    "actorKeys": [
+      "12"
+    ],
+    "portrait": "1teasing",
+    "text": "“找到了吗？第五个人。”"
+  },
+  {
+    "index": 6,
+    "section": 2,
+    "slots": "2",
+    "active": "2",
+    "actorKeys": [
+      "24"
+    ],
+    "portrait": "2focus",
+    "text": "“放在书架上。你跑过来要多久？”"
+  },
+  {
+    "index": 7,
+    "section": 2,
+    "slots": "14",
+    "active": "4",
+    "actorKeys": [
+      "14",
+      "45"
+    ],
+    "portrait": "4deadpan",
+    "text": "“上回他翻过院墙，只用了两秒。”"
+  },
+  {
+    "index": 8,
+    "section": 2,
+    "slots": "14",
+    "active": "1",
+    "actorKeys": [
+      "14",
+      "45"
+    ],
+    "portrait": "1proud",
+    "text": "“那次是因为妈妈在后面追。”"
+  },
+  {
+    "index": 9,
+    "section": 2,
+    "slots": "3",
+    "active": "3",
+    "actorKeys": [
+      "31"
+    ],
+    "portrait": "3smile",
+    "text": "“多给他几秒吧。翻过院墙以后，他在花坛里还趴了好一会儿呢。”"
+  },
+  {
+    "index": 10,
+    "section": 3,
+    "slots": "12",
+    "active": "1",
+    "actorKeys": [
+      "13",
+      "23"
+    ],
+    "portrait": "1embarrassed",
+    "text": "“哥哥，你踩着我的裙子啦。”"
+  },
+  {
+    "index": 11,
+    "section": 3,
+    "slots": "12",
+    "active": "2",
+    "actorKeys": [
+      "13",
+      "23"
+    ],
+    "portrait": "2flustered",
+    "text": "“……看前面。你看我干吗？”"
+  },
+  {
+    "index": 12,
+    "section": 3,
+    "slots": "3",
+    "active": "3",
+    "actorKeys": [
+      "32"
+    ],
+    "portrait": "3smirk",
+    "text": "“我什么都没看见。”"
+  },
+  {
+    "index": 13,
+    "section": 3,
+    "slots": "4",
+    "active": "4",
+    "actorKeys": [
+      "41"
+    ],
+    "portrait": "4await_praise",
+    "text": "“还有几秒？”"
+  },
+  {
+    "index": 14,
+    "section": 4,
+    "slots": "4",
+    "active": "4",
+    "actorKeys": [
+      "43"
+    ],
+    "portrait": "4taken_with",
+    "text": "“这一张，给我。”"
+  },
+  {
+    "index": 15,
+    "section": 4,
+    "slots": "23",
+    "active": "2",
+    "actorKeys": [
+      "21",
+      "31"
+    ],
+    "portrait": "2surprise",
+    "text": "“这张？可我连耳朵都没竖起来。”"
+  },
+  {
+    "index": 16,
+    "section": 4,
+    "slots": "23",
+    "active": "3",
+    "actorKeys": [
+      "21",
+      "31"
+    ],
+    "portrait": "3reassure",
+    "text": "“那我们再拍一张。刚才的也留着，好不好？”"
+  },
+  {
+    "index": 17,
+    "section": 4,
+    "slots": "14",
+    "active": "1",
+    "actorKeys": [
+      "11",
+      "43"
+    ],
+    "portrait": "1neutral",
+    "text": "“妈妈，这张下面写什么呀？”"
+  },
+  {
+    "index": 18,
+    "section": 4,
+    "slots": "14",
+    "active": "1",
+    "actorKeys": [
+      "11",
+      "43"
+    ],
+    "portrait": "1smile",
+    "text": "“今天，五个人都在家。”"
+  },
+  {
+    "index": 19,
+    "section": 4,
+    "slots": "4",
+    "active": "4",
+    "actorKeys": [
+      "41"
+    ],
+    "portrait": "4smile",
+    "text": "“你也写一句吧。”"
+  }
+]
