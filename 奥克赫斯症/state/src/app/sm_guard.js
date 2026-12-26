@@ -19,7 +19,6 @@
   const INTERNAL_LEAK_RE = /"_okh_meta"|"_route"|"parentSwipeId"|"appliedTokens"|"schemaVersion"|okh_sp1:/;
   const CUTAWAY_MARKER_RE = /\x3c!--\s*cutaway:reader_only\s*--\x3e/i;
   const PAIR_FACT_RULE_RE = /仅当本轮玩家和同伴在剧情中双方明确答应成为恋人[^\r\n]*/g;
-
   function _countOccurrences(haystack, needle) {
     if (typeof haystack !== 'string' || typeof needle !== 'string' || !haystack || !needle) return 0;
     let count = 0, pos = 0;
@@ -106,7 +105,6 @@
     }
     return { text: removed > 0 ? nextTxt.replace(/\n{3,}/g, '\n\n').trim() : rawText, removed: removed };
   }
-
   function _countBlockMatches(normFull, blockText, macros) {
     const rawTrim = _normNl(blockText).trim();
     if (!rawTrim || !normFull) return 0;
@@ -121,7 +119,6 @@
     const hits = re ? normFull.match(re) : null;
     return hits ? hits.length : 0;
   }
-
   function _extractMessageText(msg) {
     if (!msg || typeof msg !== 'object') return '';
     if (typeof msg.content === 'string') return msg.content;
@@ -167,7 +164,6 @@
     }
     return false;
   }
-
   function _findTailValidFloor(chat) {
     if (!Array.isArray(chat)) return null;
     for (let i = chat.length - 1; i >= 0; i--) {
@@ -177,9 +173,7 @@
     return null;
   }
 
-  /**
-   * 确定本次生成的因果基线边界：重生或换版助手尾楼时，必须回退到其父助手楼状态并排除待替换尾楼自身正文
-   */
+  // 确定本次生成的因果基线边界：重生或换版助手尾楼时，必须回退到其父助手楼状态并排除待替换尾楼自身正文
   function _resolveCausalCut(chat, normType) {
     const tail = _findTailValidFloor(chat);
     if (!tail) return { maxAssistantId: -1, historyEnd: 0 };
@@ -199,7 +193,7 @@
     };
   }
 
-  function _collectHistorySlice(chat, historyEnd) {
+  function _collectHistorySlice(chat, historyEnd, offers) {
     const slice = [];
     if (!Array.isArray(chat)) return slice;
     const end = Math.min(chat.length, Math.max(0, historyEnd));
@@ -208,7 +202,8 @@
       if (!msg || msg.is_system || msg.is_hidden || typeof msg.mes !== 'string') continue;
       const aud = _extractAudienceMeta(msg);
       if (aud.audience === 'reader_only' && !aud.relayedToUser) continue;
-      slice.unshift({ role: msg.is_user ? 'user' : 'assistant', content: msg.mes, audience: aud.audience, relayedToUser: aud.relayedToUser });
+      const seen = offers.get(msg);
+      slice.unshift({ offer: seen ? seen.id : '', phase: seen ? seen.phase : '', role: msg.is_user ? 'user' : 'assistant', content: msg.mes, audience: aud.audience, relayedToUser: aud.relayedToUser });
     }
     return slice;
   }
@@ -421,16 +416,14 @@
     };
   }
 
-  /**
-   * 创建对外请求隔离守卫器（统筹单飞反向注入、拒聊即时撤回、终态载荷与工具包装清洗去重及脱敏审计）
-   */
+  // 创建对外请求隔离守卫器（统筹单飞反向注入、拒聊即时撤回、终态载荷与工具包装清洗去重及脱敏审计）
   function createRequestGuard(deps) {
     const hostEnv = deps.hostEnv, bridge = NS.inject.createInjectionBridge(hostEnv), audits = [];
+    let offers = new WeakMap();
     let auditSeq = 0, cachedRawSealed = '', cachedPack = null, currentTurn = null, pendingWithdrawn0801 = false, lastAuditEvent = null;
     let stagedHooks = { hook0801: false, hook0802: false, refusalPattern: '', preferEventId: '' };
     let povState = { inPlayerCutaway: false, cutawayTarget: '', skipPausedId: '', lastUserText: '' };
     let probeConfig = { enabled: false, r1Marker: 'SNOW_TEST_873', r2Marker: 'WARD_TEST_298' };
-
     function _getPack() {
       const raw = typeof hostEnv.getSealedPack === 'function' ? hostEnv.getSealedPack() : '';
       if (!raw) return null;
@@ -439,7 +432,7 @@
     }
     function _pushAudit(entry) { audits.push(entry); if (audits.length > MAX_AUDITS) audits.splice(0, audits.length - MAX_AUDITS); return entry; }
     function _clearHooks() { stagedHooks = { hook0801: false, hook0802: false, refusalPattern: '', preferEventId: '' }; pendingWithdrawn0801 = false; }
-    function _resetPov() { povState = { inPlayerCutaway: false, cutawayTarget: '', skipPausedId: '', lastUserText: '' }; }
+    function _resetPov() { offers = new WeakMap(); povState = { inPlayerCutaway: false, cutawayTarget: '', skipPausedId: '', lastUserText: '' }; }
     function _buildParentKey(st) { const m = (st && st._meta) ? st._meta : {}; return [m.messageId, m.swipeId, m.digest || '0'].join(':'); }
     function _latestUserTextInSlice(slice) {
       for (let i = slice.length - 1; i >= 0; i--) if (slice[i].role === 'user') return slice[i].content;
@@ -454,7 +447,7 @@
     function _buildEventOpts(historySlice) {
       const userText = _latestUserTextInSlice(historySlice);
       return {
-        userText: userText, prevMode: povState, prevSkipPaused: Boolean(povState.skipPausedId),
+        userText: userText, history: historySlice, prevMode: povState, prevSkipPaused: Boolean(povState.skipPausedId),
         refused: Boolean(pendingWithdrawn0801 || _isTopicRefused(userText, stagedHooks.refusalPattern)),
         preferEventId: stagedHooks.preferEventId || ''
       };
@@ -462,7 +455,7 @@
     function _planForCut(normType, useHooksAndProbe) {
       const chat = hostEnv.getChat() || [], cut = _resolveCausalCut(chat, normType);
       const stateSnap = cut.maxAssistantId >= 0 ? deps.resolveStateUpTo(cut.maxAssistantId) : NS.schema.createInitialState({ chatScope: hostEnv.getScope() });
-      const historySlice = _collectHistorySlice(chat, cut.historyEnd);
+      const historySlice = _collectHistorySlice(chat, cut.historyEnd, offers);
       const plan = NS.lore.planTurnInjection(_getPack(), stateSnap, historySlice, {
         turnHooks: useHooksAndProbe ? stagedHooks : null,
         eventOpts: useHooksAndProbe ? _buildEventOpts(historySlice) : null,
@@ -470,7 +463,7 @@
         turnPrefs: (useHooksAndProbe && typeof deps.getTurnPrefs === 'function') ? deps.getTurnPrefs() : null
       });
       if (useHooksAndProbe) _syncPovFromEventPlan(plan.eventPlan);
-      return { stateSnap: stateSnap, parentKey: _buildParentKey(stateSnap), plan: plan };
+      return { stateSnap: stateSnap, parentKey: _buildParentKey(stateSnap), plan: plan, input: chat[cut.historyEnd - 1] };
     }
     function stageTurnHooks(hooks) {
       const src = (hooks && typeof hooks === 'object') ? hooks : {};
@@ -505,6 +498,13 @@
       currentTurn.hook0801Withdrawn = currentTurn.hook0801Withdrawn || pendingWithdrawn0801;
       return bridge.commitFlight(currentTurn.flightId, { chatScope: hostEnv.getScope(), parentKey: currentTurn.parentKey, blocks: replanned.plan.blocks });
     }
+    // 按真实请求的用户楼短暂避让。预览不占位，重生覆盖本楼，未采用不记完成。
+    function _rememberOffer(prepared) {
+      if (!prepared.input || !prepared.input.is_user) return;
+      const ep = prepared.plan.eventPlan;
+      if (ep && ep.candidate) offers.set(prepared.input, { id: ep.candidate.id, phase: ep.candidate.phase });
+      else offers.delete(prepared.input);
+    }
     function onGenerationStarted(genType, genOpts, dryRun) {
       if (!hostEnv.isOurCard()) return { ok: false, status: 'inactive' };
       const normType = (typeof genType === 'string' && genType.trim()) ? genType.trim().toLowerCase() : 'normal';
@@ -524,6 +524,7 @@
         flightId: flight.flightId, requestKind: 'main', genType: normType, parentKey: prepared.parentKey,
         plan: prepared.plan, hook0801Withdrawn: pendingWithdrawn0801
       };
+      if (committed.ok) _rememberOffer(prepared);
       pendingWithdrawn0801 = false;
       return { ok: committed.ok, status: 'committed', flightId: flight.flightId, injectedCount: committed.injectedCount, injectedIds: prepared.plan.injectedIds };
     }

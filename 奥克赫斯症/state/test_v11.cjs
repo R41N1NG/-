@@ -2,7 +2,7 @@
  * @module      test_v11
  * @updated     2026-12-26 11:25
  * @status      active
- * @reason      全覆盖验收 1.1.0 后端全部 8 项交付及 R25/R26 修补：20 模块 sm_flow 护栏、#1 留影断魔收起修复、#2 六幕自动推进与怀表故事桥（含 D51 timeText 时钟昼夜优先判别）、#3 日记 4 人全采集与摘要去标签净化、#4 items 简写去重、#5 经济与群像机会桥、#6/#7 心声/灵感开关与多模态数组保留、#9 D14/D99 稀疏 _profile 双侧隔离与续玩继承、W09 7 条静态正则 use_regex 核验
+ * @reason      全覆盖验收 1.1.0 后端全部 8 项交付及 R25/R26 修补：21 模块 sm_flow 护栏、#1 留影断魔收起修复、#2 六幕自动推进与怀表故事桥（含 D51 timeText 时钟昼夜优先判别）、#3 日记 4 人全采集与摘要去标签净化、#4 items 简写去重、#5 经济与群像机会桥、#6/#7 心声/灵感开关与多模态数组保留、#9 D14/D99 稀疏 _profile 双侧隔离与续玩继承、W09 7 条静态正则 use_regex 核验
  * @deps        check_deps, build_state_script, build_sealed_pack, png_card_codec
  * @provides    { runV11Tests }
  */
@@ -133,12 +133,12 @@ function _bootV11Session(liveCard, chatId) {
 }
 
 function runV11Tests() {
-  // ── 组 1：20 模块静态护栏、1.1.0 版本、520 KiB 体积预算与密封包零剧透/禁词校验 ──
+  // ── 组 1：21 模块静态护栏、1.1.0 版本、520 KiB 体积预算与密封包零剧透/禁词校验 ──
   const deps = runStateDepsCheck();
-  assert.equal(deps.modules, 20, '1.1.0 状态机须包含 20 个合规单向依赖模块');
+  assert.equal(deps.modules, 21, '1.1.0 状态机须包含 21 个合规单向依赖模块');
   const { liveCard, compiled, pack } = _buildLiveV11Fixture();
   assert.equal(compiled.version, '1.1.0', '1.1.0 构建版本须精确为 1.1.0');
-  assert.ok(compiled.bytes < 520 * 1024, '20 模块编译态脚本体积须 < 520 KiB，实测: ' + compiled.bytes);
+  assert.ok(compiled.bytes < 520 * 1024, '21 模块编译态脚本体积须 < 520 KiB，实测: ' + compiled.bytes);
   assert.equal(SPOILER_RE.exec(compiled.script), null, '编译态脚本零跨期剧透词');
   assert.equal(MODERN_CURRENCY_RE.exec(compiled.script), null, '编译态脚本零明文现代货币词');
   assert.equal(BANNED_WORDS_RE.exec(compiled.script), null, '编译态脚本零 13 项禁用词');
@@ -159,7 +159,7 @@ function runV11Tests() {
     assert.equal(e.use_regex, true, 'R26：顶层 use_regex 须为 true: ' + e.comment);
     assert.equal(e.extensions.use_regex, true, 'R26：extensions.use_regex 须为 true: ' + e.comment);
   });
-  console.log('1/8 20 模块护栏、1.1.0 版本、体积 (' + compiled.bytes + ' B < 520 KiB)、W09 use_regex 与密封文案零剧透校验通过');
+  console.log('1/8 21 模块护栏、1.1.0 版本、体积 (' + compiled.bytes + ' B < 520 KiB)、W09 use_regex 与密封文案零剧透校验通过');
 
   // ── 组 2（#1）：sm_crystal 实机误判 failed 修复（稳住封存 + 断魔光影消散 + 延时留影冰晶片 + 剥离心声/灵感） ──
   {

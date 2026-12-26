@@ -2,7 +2,7 @@
  * @module      build_sealed_pack
  * @updated     2026-12-25 19:05
  * @status      active
- * @reason      扩充密封群像事件库至全六卷共 36 则代表事件（每卷 6 则，2-3 句留白起笔简报），同 31 条动态包与 r2 资金标签统一编入 okh_sp1 密封载荷
+ * @reason      扩充密封群像事件库至全六卷共 60 则事件（原有 36 则及一二幕增补 24 则），同 31 条动态包与 r2 资金标签统一编入 okh_sp1 密封载荷
  * @deps        build_w09
  * @provides    { SEAL_PREFIX, GATE_CODE_MAP, encodeSealedBytes, buildSealedRuntimePack }
  */
@@ -137,7 +137,7 @@ function buildSealedRuntimePack() {
       volume: 1,
       realm: 'r2',
       topicKey: 'dress_pick',
-      pickBrief: '奥罗拉打算挑一条适合周末出门的裙子，顺手请妮丝帮忙拿主意。妮丝兴致不错地帮她看款式与颜色；仅围绕当下挑裙子起笔，不替奥罗拉提前买下。',
+      pickBrief: '奥罗拉请妮丝帮忙挑一条周末穿的裙子。妮丝指了指其中一条，“这条你给我看三次了。你是不是就等着我说它好看？”',
       knownTargetBrief: '奥罗拉请妮丝一起参详周末出门要穿的裙子款式与配色（妮丝已知同行对象，略去揭晓包袱，只自然聊裙子与搭配）；聊过不代表已经买下。',
       afterMissedBrief: '周末那次约定未能成行，奥罗拉独自穿着之前买下的裙子逛了旧书市，顺手发来一张书市照片并问起买裙子的店名；不替主角补记失约过错。'
     },
@@ -169,7 +169,7 @@ function buildSealedRuntimePack() {
       realm: 'r2',
       topicKey: 'old_notebook_quiz',
       existingBrief: '妮丝精神不错，翻开手边旧演算本递出一张当年自己拟的试卷，最后一道只写了题目、底下整页空白，姓名栏旁还留着一行小字批注；只落到递本子与留白处，答不答题交给玩家。',
-      freshBrief: '妮丝精神不错，正拿着手边旧本子垫纸写字，顺手问你要不要现在替你临时出两道小题目当消遣；若你只想陪她聊闲话或歇着，她便顺势合上本子。'
+      freshBrief: '妮丝拿旧演算本垫纸写字，忽然翻到一页空白，抬眼问哥哥愿不愿意做两道她现出的题。嘴上问得客气，笔尖已经在纸上方悬了好一会儿。'
     },
     {
       id: 'e53',
@@ -375,7 +375,7 @@ function buildSealedRuntimePack() {
       volume: 6,
       realm: 'r1',
       topicKey: 'spell_demo_quarrel',
-      brief: '又有人请妮丝演示从前拿手的小术式，妮丝刚起身，伊丝娜就抢先笑着替她推掉解围；人散后妮丝扯住袖子质问她明明看见自己一早在院子里练成了，两人各有委屈与火气，停在伊丝娜回过头来的那一刻，仅凭玩家亲眼见过的部分作证，不替任何人盖章。'
+      brief: '又有人请妮丝演示小术式，她刚站起来，伊丝娜已经笑着替她推掉了。人散后，妮丝还攥着伊丝娜的袖口，声音压得很低。“你怎么又替我答了？”'
     },
     {
       id: 'e162',
@@ -414,10 +414,13 @@ function buildSealedRuntimePack() {
       volume: 6,
       realm: 'r1',
       topicKey: 'pass_the_salt',
-      after161Brief: '经历那场演示争执后两人仍在怄气，晚饭时相距不到一臂却谁都不肯先开口，妮丝请你递盐，伊丝娜把盐交到你手里再请你转告瓶盖松了；你愿传话还是干脆换座位全由你定，那句伤人的重话留待私下再谈。',
+      after161Brief: '那场演示争执之后，晚饭桌上，妮丝和伊丝娜坐得伸手就能碰到，却偏要隔着你传一次盐。伊丝娜把盐瓶递到你手里，客客气气地又加了一句，“劳驾，替我提醒她，盖子松了。”',
       lightBrief: '晚饭桌旁妮丝与伊丝娜正因未解的小别扭暗暗赌气，盐瓶就在手边一臂之内却偏要隔着你来回递送和传话；只围绕眼前这顿怄气的晚饭留白，任你选择照传还是换个座位，不凭空推断此前发生过更重的争执。'
     }
   ];
+
+  // 按现场与对话筛选，候选的先后次序不参与评分。
+  eventCatalog.push(...require('./early_events.json'));
 
   const rawPack = {
     schema: 'okh_runtime_lore_v1',

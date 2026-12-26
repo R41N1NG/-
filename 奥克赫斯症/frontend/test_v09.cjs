@@ -630,7 +630,7 @@ async function _testGroup5AuthorPanelV09Enhancements() {
   };
 
   let resetCalls = 0, simCalls = 0, stagedHook = null;
-  const fakeCatalog36 = Array.from({ length: 36 }, function (_, i) { return { id: i === 0 ? 'e54' : ('e_mock_' + i) }; });
+  const fakeCatalog60 = Array.from({ length: 60 }, function (_, i) { return { id: i === 0 ? 'e54' : ('e_mock_' + i) }; });
   const win = {
     document: doc, navigator: { userAgent: 'node-v09' }, innerWidth: 1280, innerHeight: 800,
     Event: function (t) { this.type = t; }, setTimeout: function () { return 1; }, clearTimeout: function () {},
@@ -652,7 +652,7 @@ async function _testGroup5AuthorPanelV09Enhancements() {
       },
       listVisibleDiary: function () { return { realm: 'r1', autoPrewrite: true, pages: [], pendingCount: 1, materialCount: 2 }; },
       prepareDiaryBatch: function () { return { ok: true, tasks: [{ pageId: 'pg_sim_1', owner: 'c1', dayKey: '霜月十二日' }] }; },
-      previewTurnEvents: function (q) { return (q && q.includeCatalogMeta) ? { catalogMeta: fakeCatalog36 } : {}; },
+      previewTurnEvents: function (q) { return (q && q.includeCatalogMeta) ? { catalogMeta: fakeCatalog60 } : {}; },
       stageTurnHooks: function (h) { stagedHook = h; },
       getPromptAudits: function () { return []; }, getInjectionSnapshot: function () { return { count: 0 }; }, getDiagnostics: function () { return []; }
     },
@@ -669,10 +669,10 @@ async function _testGroup5AuthorPanelV09Enhancements() {
   vm.runInContext(fs.readFileSync(path.join(SRC, 'okh_author_panel_data.js'), 'utf8'), sb, { filename: 'okh_author_panel_data.js' });
   vm.runInContext(fs.readFileSync(path.join(SRC, 'okh_author_panel.js'), 'utf8'), sb, { filename: 'okh_author_panel.js' });
 
-  // 验证 36 则分卷事件数据结构完整（6 卷 × 每卷 6 则）
-  assert.equal(win.OKH_AUTHOR.DATA.EVENT_PREFERS.length, 36, '作者台须覆盖全 6 卷共 36 则事件');
+  // 验证 60 则分卷事件数据结构完整（含前两幕增补）
+  assert.equal(win.OKH_AUTHOR.DATA.EVENT_PREFERS.length, 60, '作者台须覆盖全 6 卷共 60 则事件');
   for (let v = 1; v <= 6; v++) {
-    assert.equal(win.OKH_AUTHOR.DATA.EVENT_PREFERS.filter(function (e) { return e.vol === v; }).length, 6, '卷 ' + v + ' 须恰好含 6 则事件');
+    assert.equal(win.OKH_AUTHOR.DATA.EVENT_PREFERS.filter(function (e) { return e.vol === v; }).length, [0,28,6,6,8,6,6][v], '卷 ' + v + ' 事件数量不符');
   }
 
   const panel = win.OKH_AUTHOR.mount();
@@ -688,14 +688,14 @@ async function _testGroup5AuthorPanelV09Enhancements() {
 
   panel.open('story');
   const storyTxt = collectText(drawer);
-  assert.ok(storyTxt.includes('当前加载 36 则'), '作者台须通过 previewTurnEvents({ includeCatalogMeta: true }) 识别扩充后的 36 则目录');
+  assert.ok(storyTxt.includes('当前加载 60 则'), '作者台须通过 previewTurnEvents({ includeCatalogMeta: true }) 识别扩充后的 60 则目录');
   findButtons(drawer).find(function (b) { return b.textContent === '卷6 余波'; }).click();
   const vol6Btns = findButtons(drawer).filter(function (b) { return /^(?:·)?1(?:61|62|66|79|80|81) /.test(b.textContent); });
   assert.equal(vol6Btns.length, 6, '点击卷 6 筛选后应恰好展示该卷 6 则事件');
   vol6Btns[0].click();
   assert.equal(stagedHook && stagedHook.preferEventId, 'e161');
   panel.stop();
-  console.log('5/9 作者台 36 则分卷快速筛选及 D70 队列状态/冷却重置/模拟补写演练核验通过');
+  console.log('5/9 作者台 60 则分卷快速筛选及 D70 队列状态/冷却重置/模拟补写演练核验通过');
 }
 
 function _testGroup6ComplianceGates() {

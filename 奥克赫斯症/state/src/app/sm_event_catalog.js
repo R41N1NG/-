@@ -11,9 +11,8 @@
 
   const NS = root.OKH_SM || (root.OKH_SM = {});
 
-  const TOTAL_EVENTS = 36;
+  const TOTAL_EVENTS = 60;
   const VOLUME_COUNT = 6;
-
   // 同次谈话严格互斥组：组内任一条目在本分支进入活跃或完成后，其余兄弟条目立即锁定
   const MUTEX_GROUPS = Object.freeze({
     reclaim_entrust: Object.freeze(['e53', 'e146'])
@@ -323,8 +322,23 @@
     e79: _evalCustomE79
   });
 
-  // 全部 36 则代表事件声明式门禁表（6 卷 × 每卷 6 则，顺序即同轮默认扫描优先级）
+  function _early(id, volume, act, actors) {
+    return { id: id, num: Number(id.slice(1)), volume: volume, realm: 'r' + act, actors: actors,
+      minAct: act, maxAct: act, early: true, topicKey: id, branches: [{ phase: 'scene', briefKey: 'brief' }] };
+  }
   const CATALOG_RULES = Object.freeze([
+    _early('e01', 1, 1, ['c1']), _early('e29', 1, 1, ['c1']),
+    _early('e31', 1, 1, ['c1', 'c2']), _early('e125', 4, 1, ['c1', 'c2', 'c3']),
+    _early('e194', 1, 1, ['c1']), _early('e195', 1, 1, ['c1']),
+    _early('e196', 1, 2, ['c1']), _early('e197', 1, 2, ['c1']),
+    _early('e185', 1, 1, ['c1']), _early('e186', 1, 1, ['c1']),
+    _early('e187', 1, 1, ['c1']), _early('e188', 4, 1, ['c1']),
+    _early('e189', 1, 1, ['c1']), _early('e05', 1, 1, ['c2']),
+    _early('e10', 1, 1, ['c3']), _early('e13', 1, 1, ['c4']),
+    _early('e190', 1, 2, ['c1']), _early('e191', 1, 2, ['c1']),
+    _early('e192', 1, 2, ['c1']), _early('e04', 1, 2, ['c1']),
+    _early('e35', 1, 2, ['c1']), _early('e22', 1, 2, ['c1', 'c4']),
+    _early('e193', 1, 2, ['c3']), _early('e08', 1, 2, ['c2']),
     // ── 卷 01（6 则）：相处与回声 ──
     { id: 'e54', num: 54, volume: 1, realm: 'r2', minAct: 2, actors: ['c1', 'c3'], topicKey: 'dress_pick', custom: 'e54' },
     { id: 'e60', num: 60, volume: 1, realm: 'r2', minAct: 3, actors: ['c1'], topicKey: 'exam_paper_entrust', requireAccepted: true, blockFlags: ['entrusted'],
@@ -498,12 +512,7 @@
   for (let rIdx = 0; rIdx < CATALOG_RULES.length; rIdx++) {
     RULE_BY_ID[CATALOG_RULES[rIdx].id] = CATALOG_RULES[rIdx];
   }
-
-  /**
-   * 兼容数字编号（如 '54' / '03'）与标准标识（'e54' / 'e03' / 'e_chip'）的事件标识归一
-   * @param {string} rawId
-   * @returns {string}
-   */
+  // 兼容数字编号（如 '54' / '03'）与标准标识（'e54' / 'e03' / 'e_chip'）的事件标识归一
   function normalizeEventId(rawId) {
     const s = typeof rawId === 'string' ? rawId.trim() : '';
     if (!s) return '';
@@ -516,12 +525,7 @@
     }
     return s;
   }
-
-  /**
-   * 导出无剧透只读目录元信息（仅含编号、卷次、场域、最低幕次与角色编码，不含简报原文）
-   * @param {number} [volumeFilter]
-   * @returns {Array<Object>}
-   */
+  // 导出无剧透只读目录元信息（仅含编号、卷次、场域、最低幕次与角色编码，不含简报原文）
   function listCatalogMeta(volumeFilter) {
     const out = [];
     for (let i = 0; i < CATALOG_RULES.length; i++) {
@@ -559,22 +563,14 @@
     if (rule.requireRomance && !_isRomanceConfirmed(stateSnap, cur, rule.requireRomance, realm)) return false;
     return _checkLocation(rule.location, stateSnap, cur, realm);
   }
-
-  /**
-   * 评估单条密封事件在当前状态下是否满足全部门禁并返回命中的起笔分支（纯函数）
-   * @param {Object} spec
-   * @param {Object} stateSnap
-   * @param {Array<Object>} opps
-   * @param {number} act
-   * @param {string} realm
-   * @returns {Object|null}
-   */
-  function evaluateCatalogEvent(spec, stateSnap, opps, act, realm) {
+  // 评估单条密封事件在当前状态下是否满足全部门禁并返回命中的起笔分支（纯函数）
+  function evaluateCatalogEvent(spec, stateSnap, opps, act, realm, sceneHit) {
     if (!spec || !spec.id) return null;
     const rule = RULE_BY_ID[spec.id];
     if (!rule) return null;
     if (!_passesStageAndCast(rule, stateSnap, act, realm)) return null;
     const cur = _findOppForRule(opps, rule, realm);
+    if (rule.early && (!sceneHit || cur)) return null;
     if (!_passesRuleGuards(rule, stateSnap, cur, opps, realm)) return null;
     const ctx = { state: stateSnap, cur: cur, opps: opps, act: act, realm: realm };
     if (rule.custom) {

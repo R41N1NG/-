@@ -2,7 +2,7 @@
  * @module      test_v08
  * @updated     2026-12-25 20:22
  * @status      active
- * @reason      全覆盖验证 v0.8 群像事件库扩充（36 则全六卷密封与门禁回归）及 TT 酒馆真机修复 S1 / S1-TT（SETTINGS_READY + GENERATE_AFTER_DATA + eventMakeLast 与小写事件名回退）与 S2（无外部 MVU 下 r2 rmb 内联自动结算）
+ * @reason      全覆盖验证 v0.8 群像事件库扩充（60 则全六卷密封与门禁回归）及 TT 酒馆真机修复 S1 / S1-TT（SETTINGS_READY + GENERATE_AFTER_DATA + eventMakeLast 与小写事件名回退）与 S2（无外部 MVU 下 r2 rmb 内联自动结算）
  * @deps        check_deps, build_state_script, build_sealed_pack, png_card_codec
  * @provides    { runV08Tests }
  */
@@ -161,7 +161,7 @@ function _allBriefStrings(entry) {
 }
 
 function runV08Tests() {
-  // ── 组 1：20 模块静态护栏、体积预算、36 则全六卷均衡分布与密封零明文泄露 ──
+  // ── 组 1：20 模块静态护栏、体积预算、60 则全六卷均衡分布与密封零明文泄露 ──
   const deps = runStateDepsCheck();
   assert.ok(deps.modules >= 19, 'v0.8+ 状态机须包含 >= 19 个合规单向依赖模块，实测: ' + deps.modules);
 
@@ -179,9 +179,9 @@ function runV08Tests() {
   assert.equal(BANNED_WORDS_RE.exec(pack.sealed), null, 'okh_sp1 密封载荷字面严禁含 13 项禁用词');
 
   const catalog = pack.rawPack.eventCatalog;
-  assert.equal(catalog.length, 36, '密封群像事件库须恰好包含 36 则代表事件');
+  assert.equal(catalog.length, 60, '密封群像事件库须恰好包含 60 则事件');
 
-  // 核验每卷恰好 6 则（卷 1..6 全覆盖）、ID 唯一、且全部 36 则简报文本均密封不在编译脚本明文出现
+  // 核验每卷数量（卷 1..6 全覆盖）、ID 唯一、且全部 60 则简报文本均密封不在编译脚本明文出现
   const perVol = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
   const idSet = new Set();
   const sampleProbes = [];
@@ -208,13 +208,13 @@ function runV08Tests() {
     }
   }
   for (let v = 1; v <= 6; v++) {
-    assert.equal(perVol[v], 6, '卷 0' + v + ' 须恰好包含 6 则代表事件，实测: ' + perVol[v]);
+    assert.equal(perVol[v], [0, 28, 6, 6, 8, 6, 6][v], '卷 0' + v + ' 事件数量应正确，实测: ' + perVol[v]);
   }
   // 校验原有 9 则代表事件完整保留
   for (const legacyId of ['e54', 'e60', 'e61', 'e79', 'e47', 'e_chip', 'e123', 'e03', 'e130']) {
     assert.ok(idSet.has(legacyId), '原有代表事件须完整保留: ' + legacyId);
   }
-  console.log('1/10 ' + deps.modules + ' 模块护栏、体积 (' + compiled.bytes + ' B < 520 KiB)、全 6 卷 × 6 则 = 36 则密封与零明文泄露校验通过');
+  console.log('1/10 ' + deps.modules + ' 模块护栏、体积 (' + compiled.bytes + ' B < 520 KiB)、全 6 卷 60 则密封与零明文泄露校验通过');
 
   // ── 组 2：全部 36 则代表事件逐一正例触发验证 + 数字编号归一 + 分卷只读元信息 ──
   const POSITIVE_CASES = [
@@ -290,9 +290,9 @@ function runV08Tests() {
     s.hostBus.emit('GENERATION_ENDED');
 
     if (idx === 0) {
-      assert.equal(plan.catalogMeta.length, 6, '传 volume:1 + includeCatalogMeta 须返回该卷 6 条只读元信息');
+      assert.equal(plan.catalogMeta.length, 28, '传 volume:1 + includeCatalogMeta 须返回该卷 28 条只读元信息');
       const allMeta = s.sm.previewTurnEvents({ includeCatalogMeta: true }).catalogMeta;
-      assert.equal(allMeta.length, 36, '未传 volume 时 includeCatalogMeta 须返回全部 36 条只读元信息');
+      assert.equal(allMeta.length, 60, '未传 volume 时 includeCatalogMeta 须返回全部 60 条只读元信息');
       assert.equal(allMeta.some(m => m.brief !== undefined), false, '只读元信息严禁夹带明文简报');
       // 校验 '3' / '03' 均能正确归一到 'e03'
       s.sm.recordOpportunity(f2, { id: 'e03', realm: 'r2', flags: { hasOldNotebook: true } });
@@ -301,7 +301,112 @@ function runV08Tests() {
     }
     s.sm.stop();
   }
-  console.log('2/10 全部 36 则代表事件（每卷 6 则）正例触发、近端台账投喂、数字编号归一与只读元信息校验通过');
+  const scenes = [
+    {"id": "e01", "act": 1, "cast": ["c1"], "loc": "驿镇·主街", "text": "妮丝，摊主刚才问我这留影术是谁想出来的。"},
+    {"id": "e29", "act": 1, "cast": ["c1"], "loc": "旅店大堂", "text": "妮丝，咱们吃过早饭再退房吧。"},
+    {"id": "e31", "act": 1, "cast": ["c1", "c2"], "loc": "镇上庆典", "text": "伊丝娜，妮丝说想逛灯会。"},
+    {"id": "e125", "act": 1, "cast": ["c1", "c2", "c3"], "loc": "驿镇早市", "text": "妮丝，咱们一起去逛摊？"},
+    {"id": "e194", "act": 1, "cast": ["c1"], "loc": "霜叶谷·松林空地", "text": "妮丝，沿着脚印走走吧。"},
+    {"id": "e195", "act": 1, "cast": ["c1"], "loc": "霜叶谷·冰湖畔", "text": "妮丝，咱们在这儿歇歇脚。"},
+    {"id": "e196", "act": 2, "cast": ["c1"], "loc": "七号房间", "text": "妮丝，窗外有什么好看的？"},
+    {"id": "e197", "act": 2, "cast": ["c1"], "loc": "七号房间", "text": "妮丝，我在这儿陪你坐坐。"},
+    {"id": "e185", "act": 1, "cast": ["c1"], "loc": "霜叶谷·松林空地", "text": "妮丝，我们再试一次？"},
+    {"id": "e186", "act": 1, "cast": ["c1"], "loc": "霜叶谷·冰湖畔", "text": "妮丝，咱们再看看这张合照。"},
+    {"id": "e187", "act": 1, "cast": ["c1"], "loc": "石木旅店大堂", "text": "妮丝，过来烤烤火吧。"},
+    {"id": "e188", "act": 1, "cast": ["c1"], "loc": "谷口驿镇·早市", "text": "妮丝，陪我在面包摊前看看。"},
+    {"id": "e189", "act": 1, "cast": ["c1"], "loc": "旅店二楼客房", "text": "妮丝，给我讲讲晶片的用法？"},
+    {"id": "e05", "act": 1, "cast": ["c2"], "loc": "谷口驿镇·主街", "text": "伊丝娜，瞧那间空铺子。"},
+    {"id": "e10", "act": 1, "cast": ["c3"], "loc": "家中", "text": "奥罗拉，刚才挑布还剩下多少？"},
+    {"id": "e13", "act": 1, "cast": ["c4"], "loc": "驿镇·烤饼店", "text": "师傅，尝尝这块蜂蜜烤饼？"},
+    {"id": "e190", "act": 2, "cast": ["c1"], "loc": "圣白桦特护区·七号房间", "text": "妮丝，等会儿查房你想问什么？"},
+    {"id": "e191", "act": 2, "cast": ["c1"], "loc": "七号房间", "text": "妮丝，今天想听我讲个什么故事？"},
+    {"id": "e192", "act": 2, "cast": ["c1"], "loc": "七号房间", "text": "妮丝，要不要一起做道题？"},
+    {"id": "e04", "act": 2, "cast": ["c1"], "loc": "七号房间", "text": "妮丝，我去给你买盒牛奶吧。"},
+    {"id": "e35", "act": 2, "cast": ["c1"], "loc": "第七特护病房", "text": "妮丝，来玩会儿扑克牌？"},
+    {"id": "e22", "act": 2, "cast": ["c1", "c4"], "loc": "七号房间", "text": "妮丝，古兰教授也在，想不想考考老师？"},
+    {"id": "e193", "act": 2, "cast": ["c3"], "loc": "特护区·休息室", "text": "奥罗拉，坐下来喝杯茶吧。"},
+    {"id": "e08", "act": 2, "cast": ["c2"], "loc": "下班路上·公交车内", "text": "伊丝娜，下夜班还和我坐同一班车啊。"},
+  ];
+  assert.equal(scenes.length + POSITIVE_CASES.length, catalog.length);
+  for (const tc of scenes) {
+    const s = _bootV08Session(liveCard, 'scene_' + tc.id);
+    const reply = tc.id === 'e185' ? '这次试拍没能拍成。' : tc.id === 'e186' ? '两人并肩的画面稳稳封存进了晶片。' : '大家坐下来歇了歇。';
+    const f = s.pushTurn('稍等片刻。', reply);
+    const route = { act: tc.act, realm: 'r' + tc.act, present: tc.cast, phase: '' };
+    s.sm.applyRouteTransition(f, route);
+    const q = { userText: tc.text, preferEventId: tc.id };
+    const preview = extra => s.sm.previewTurnEvents(Object.assign({}, q, extra)).candidate;
+    s.sm.applyPatch(f, { locationText: '异地' });
+    assert.equal(preview(), null, tc.id + ' 地点不符');
+    s.sm.applyPatch(f, { locationText: tc.loc });
+    assert.equal(preview({ userText: '你好' }), null);
+    assert.equal(preview({ userText: '先别。' + tc.text }), null);
+    assert.equal(preview({ refused: true }), null);
+    assert.equal(preview({ history: [{role:'user',content:tc.text},{role:'assistant',content:'好'},{role:'user',content:tc.text}] }), null);
+    s.sm.applyRouteTransition(f, { present: tc.cast.slice(0, -1) });
+    assert.equal(preview(), null, tc.id + ' 有人不在场');
+    s.sm.applyRouteTransition(f, { act: tc.act + 2, present: tc.cast });
+    assert.equal(preview(), null, tc.id + ' 幕次不符');
+    if (tc.act === 2) {
+      s.sm.applyRouteTransition(f, Object.assign({}, route, { phase: 'a2_init' }));
+      assert.equal(preview(), null, tc.id + ' 让位给初见');
+    }
+    s.sm.applyRouteTransition(f, route);
+    if (tc.id === 'e187') {
+      s.sm.applyRouteTransition(f, { present: null });
+      const history = [{role:'assistant',content:'妮丝：[笑]“烤会儿火吧。”她在壁炉旁坐下。'}, {role:'user',content:'继续'}];
+      assert.equal(preview({ history, userText:'继续' }).id, 'e187');
+      history[0].content = '有人说妮丝喜欢壁炉。';
+      assert.equal(preview({ history, userText:'继续' }), null);
+      history[0].content = '妮丝：我累了，不想烤火了。';
+      assert.equal(preview({ history, userText:'继续' }), null);
+      s.sm.applyRouteTransition(f, route);
+    }
+    if (tc.id === 'e35') {
+      assert.equal(preview({userText:'有点无聊，玩点什么？'}).id, tc.id);
+      assert.equal(preview({userText:'我不想打牌。'}), null);
+    }
+    if (tc.id === 'e185') assert.equal(preview({preferEventId:'e186',userText:'再看看合照'}), null);
+    if (tc.id === 'e186') assert.equal(preview({preferEventId:'e185',userText:'再试一次'}), null);
+    const hit = s.sm.previewTurnEvents({userText: tc.text}).candidate;
+    assert.equal(hit && hit.id, tc.id, '自动命中 ' + tc.id);
+    assert.equal(hit.phase, 'scene');
+    s.context.chat.push({name:'旅人',is_user:true,mes:tc.text});
+    s.hostBus.emit('GENERATION_STARTED', 'normal', {}, false);
+    const ledger = _promptText(s.extensionPrompts);
+    assert.ok(ledger.includes(hit.brief), tc.id + ' 自动注入');
+    for (const other of catalog) if (other.cue && other.id !== tc.id) assert.ok(!ledger.includes(other.brief));
+    s.hostBus.emit('GENERATION_ENDED');
+    s.sm.recordOpportunity(f, { id:tc.id, realm:route.realm, progress:'done' });
+    assert.equal(preview(), null, tc.id + ' 已完成');
+    s.sm.stop();
+  }
+  // 模拟真实多轮。哪怕模型略过上次起笔，也只短暂避让，不能写入已发生。
+  {
+    const s = _bootV08Session(liveCard, 'scene_cooldown');
+    const f = s.pushTurn('等一等。', '妮丝：我们在这里坐坐吧。');
+    s.sm.applyRouteTransition(f,{act:2,realm:'r2',phase:'',present:['c1']});
+    s.sm.applyPatch(f,{locationText:'七号房间'});
+    const ids=[];
+    for (let i=0;i<7;i++) {
+      s.context.chat.push({name:'旅人',is_user:true,mes:'继续'});
+      s.hostBus.emit('GENERATION_STARTED','normal',{},false);
+      const ledger=_promptText(s.extensionPrompts);
+      const offered=catalog.filter(c=>c.cue && ledger.includes(c.brief));
+      assert.ok(offered.length<=1);
+      ids.push(offered.length ? offered[0].id : '');
+      s.hostBus.emit('GENERATION_ENDED');
+      s.context.chat.push({name:'妮丝',is_user:false,mes:'妮丝：我在听。',swipe_id:0,variables:[]});
+      s.hostBus.emit('MESSAGE_RECEIVED',s.context.chat.length-1);
+    }
+    assert.ok(ids[0] && !ids[1] && !ids[2]);
+    assert.ok(ids.filter(Boolean).length>=2);
+    assert.equal(new Set(ids.filter(Boolean)).size,ids.filter(Boolean).length);
+    assert.equal(s.sm.getFloorState(s.context.chat.length-1, true)._events.opportunities.length,0);
+    s.sm.stop();
+  }
+  console.log('增补 24 则自动命中、近端台账、错幕、地点、缺席、拒绝、重入与初见保护通过');
+  console.log('2/10 原有 36 则代表事件（每卷 6 则）正例触发、近端台账投喂、数字编号归一与只读元信息校验通过');
 
   // ── 组 3：场域错配、幕次未到与人物不在场守卫（_isCharExcluded）反例拦截 ──
   {
@@ -951,4 +1056,4 @@ if (require.main === module) {
   runV08Tests();
 }
 
-module.exports = { runV08Tests: runV08Tests };
+module.exports = { runV08Tests, _bootV08Session, _buildLiveV08Fixture, _promptText };

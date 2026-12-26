@@ -2,8 +2,8 @@
  * @module      sm_events
  * @updated     2026-12-25 19:05
  * @status      active
- * @reason      对接 sm_event_catalog 36 则全六卷声明式门禁目录（支持事件号归一与分卷筛选），保持稀疏 _events 机会去重、旁场转镜、C 类跳时与关系边界
- * @deps        sm_schema, sm_memory, sm_event_catalog
+ * @reason      对接 sm_event_catalog 60 则全六卷声明式门禁目录（支持事件号归一与分卷筛选），保持稀疏 _events 机会去重、旁场转镜、C 类跳时与关系边界
+ * @deps        sm_schema, sm_memory, sm_event_catalog, sm_scene_follow
  * @provides    { MAX_OPPORTUNITIES, MAX_BOND_GUARD, createInitialEventsState, normalizeEventsState, classifyPlayerDirective, checkSuitorBoundaryText, evaluateBondDedupe, applyPatchEvents, selectTurnEventPlan, buildEventLedgerLines, listEventCatalogMeta, createEventsFacade }
  */
 (function (root) {
@@ -351,18 +351,160 @@
     return true;
   }
 
-  function _scanCatalogCandidates(catalog, st, opps, act, realm, preferred, volFilter) {
-    const deferred = [];
+  // 未维护到场列表时只认直接称呼或上一楼的署名对白，提及名字不算在场。
+  function _sceneCast(rule, route, last, text) {
+    if (Array.isArray(route.present)) return rule.actors.every(function (id) { return route.present.indexOf(id) >= 0; });
+    const aliases = { c1: '妮丝', c2: '伊丝娜', c3: '奥罗拉', c4: rule.realm === 'r1' ? '古兰|师傅|母亲' : '古兰|教授|古兰教授' };
+    return rule.actors.every(function (id) {
+      const who = '(?:' + aliases[id] + ')';
+      return new RegExp('^(?:[“「]?)' + who + '[，,！!、：:]').test(text) ||
+        new RegExp('(?:^|\\n)\\s*' + who + '[：:]').test(last);
+    });
+  }
+
+  function _recentScene(history, cue, words) {
+    for (let j = history.length - 2; j >= 0; j--) {
+      const h = history[j];
+      if (h.role === 'user' && words.test(h.content)) return true;
+      if (h.role === 'assistant' && new RegExp(cue.echo).test(h.content)) return true;
+    }
+    return false;
+  }
+
+  function _sceneHit(spec, st, options, act, realm, last) {
+    const route = st._route || {}, cue = spec.cue;
+    if (!cue || spec.realm !== realm || realm !== 'r' + act || route.closing || route.phase) return 0;
+    if (cue.status && (!st.crystal || st.crystal.status !== cue.status)) return 0;
+    const place = String(st.locationText);
+    if (!new RegExp(cue.place).test(place)) return 0;
+    if (cue.snow && !/雪/.test(place + st.weather + last + options.userText)) return 0;
+    if (cue.window && /拉上窗帘|窗帘紧闭|没有窗|看不见窗外/.test(last + options.userText)) return 0;
+    return _sceneTextHit(spec, cue, st, options, last);
+  }
+
+  function _lastSceneLine(prior) {
+    if (!prior || prior.role !== 'assistant') return '';
+    return prior.content.split(/<(?:Memory|UpdateVariable|okh_)/i)[0]
+      .replace(/<([a-z_]+)[^>]*>[\s\S]*?<\/\1>/gi, '').slice(-320);
+  }
+
+  function _openBeat(text) {
+    return /^(?:继续|然后呢|接下来呢|还有呢|随便聊聊|你说|嗯|好呀|好啊|好|行啊|陪你坐坐|四处看看|没什么事|闲着也是闲着|随便逛逛|坐一会儿)[。？?！!…]*$/.test(text);
+  }
+
+  function _busy(text) {
+    const intent = text.replace(/(想|要|去|玩|做|买|用)不\1/g, '$1');
+    return /拒绝|不想|不要|不去|不玩|不做|不买|不用|别再|先别|算了|改天|下次|以后|要是|假如|如果|没空|累了|困了|难受|不舒服|疼痛|抢救|呼救|电话|发消息|不在场|不打算|不方便|不愿意|不了|没兴趣|没力气|不必|别玩|别去|别买|不讲|不听|休息吧|睡着了|忙着|谢绝|不再|想睡|暂缓|离开|没在|已经走|昏倒|正事|说正经|别打岔|先安静|赶时间|赶路|不打牌|很累|好累|手术中|救命/.test(intent);
+  }
+
+  function _signal(cue, st, text, last) {
+    if (_busy(text) || /哭得|昏倒|抢救|喘不过气|困得|精疲力尽|再也撑不住/.test(last)) return 0;
+    const words = new RegExp(cue.words);
+    if (words.test(text)) return 3;
+    if (!_openBeat(text) || _busy(last) || !last) return 0;
+    if (words.test(last)) return 2;
+    if (/[？?][”」]?\s*$|倒数|正要开口|等.{0,5}回答|泪水|争执|哽咽/.test(last)) return 0;
+    if (st._act === 1 && st.crystal && st.crystal.status === 'pending' && /松林|霜叶谷/.test(st.locationText)) return 0;
+    return cue.idle && new RegExp(cue.idle).test(st.locationText) ? 1 : 0;
+  }
+
+  function _sceneTextHit(spec, cue, st, options, last) {
+    const history = options.history || [], text = String(options.userText || '').trim();
+    if (history.length && history[history.length - 1].role !== 'user') return 0;
+    const signal = _signal(cue, st, text, last);
+    if (!signal || !_sceneCast(_rules[spec.id], st._route || {}, last, text)) return 0;
+    return _recentScene(history, cue, new RegExp(cue.words)) ? 0 : signal;
+  }
+
+  const _rules = Object.create(null);
+  if (NS.eventCatalog) NS.eventCatalog.CATALOG_RULES.forEach(function (r) { _rules[r.id] = r; });
+
+  function _recentOffers(history) {
+    const recent = [];
+    for (let i = history.length - 2; i >= 0 && recent.length < 7; i--) {
+      if (history[i].role === 'user') recent.push(history[i].offer || '');
+    }
+    return recent;
+  }
+
+  // 同一分支重算不掷新骰。按编号排序后带权抽取，目录重排不会改变结果。
+  function _draw(pool, st, text) {
+    if (!pool.length) return null;
+    pool.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+    const meta = st._meta || {};
+    const seed = [meta.messageId, meta.swipeId, meta.digest, st.locationText, text].join('|');
+    let n = 2166136261;
+    for (let i = 0; i < seed.length; i++) n = Math.imul(n ^ seed.charCodeAt(i), 16777619);
+    let point = (n >>> 0) / 4294967296 * pool.reduce(function (sum, p) { return sum + p.weight; }, 0);
+    for (let i = 0; i < pool.length; i++) {
+      point -= pool[i].weight;
+      if (point < 0) return pool[i].hit;
+    }
+    return pool[pool.length - 1].hit;
+  }
+
+  function _weight(rule, st, signal, age) {
+    const present = (st._route || {}).present, actors = rule.actors || [];
+    let w = 2;
+    if (signal || (rule.location && rule.location.re.test(st.locationText))) w += 4;
+    if (Array.isArray(present) && present.length === actors.length && actors.length) w += 4;
+    if (actors.length > 1) w += 2;
+    return age < 0 ? w : w * (age - 2) / 5;
+  }
+
+  function _rank(hit, signal, recent, preferred, st) {
+    const rule = _rules[hit.id], age = recent.indexOf(hit.id);
+    if (!preferred && age >= 0 && (signal === 1 || age < 3)) return null;
+    if (!preferred && signal < 2 && recent.slice(0, 2).some(Boolean)) return null;
+    const tier = signal >= 2 ? signal + 1 : hit.mergedWith ? 2 : 1;
+    return { id: hit.id, hit: hit, tier: tier, weight: _weight(rule, st, signal, age) };
+  }
+
+  function _blocked(st, options, last, preferred) {
+    if (preferred) return false;
+    const text = String(options.userText || '').trim(), route = st._route || {};
+    if (route.closing || route.phase === 'a2_init' || _busy(text)) return true;
+    return _openBeat(text) && (_busy(last) || /哽咽|争执|泪水|倒数|等.{0,5}回答/.test(last));
+  }
+
+  function _follow(catalog, st, opps, act, realm, preferred, volFilter, options) {
+    if (act !== 1 || realm !== 'r1' || !Array.isArray(options.history)) return null;
+    const route = st._route || {};
+    if (route.closing || route.phase) return null;
+    const next = NS.sceneFollow.pick(catalog, st, options.history, options.userText);
+    if (!next || !_matchesFilter(next.spec, preferred, volFilter)) return null;
+    const spec = next.spec;
+    if (!_sceneCast(_rules[spec.id], route, next.visible, options.userText)) return null;
+    const hit = NS.eventCatalog.evaluateCatalogEvent(spec, st, opps, act, realm, true);
+    if (!hit) return null;
+    return { candidate: next.brief ? Object.assign({}, hit, {phase: next.phase, brief: next.brief}) : null, deferred: [] };
+  }
+
+  function _scanCatalogCandidates(catalog, st, opps, act, realm, preferred, volFilter, options) {
+    const deferred = [], pool = [], history = options.history || [];
+    const last = _lastSceneLine(history[history.length - 2]), recent = _recentOffers(history);
     const evalFn = NS.eventCatalog ? NS.eventCatalog.evaluateCatalogEvent : null;
-    if (typeof evalFn !== 'function') return { candidate: null, deferred: deferred };
+    if (!evalFn || _blocked(st, options, last, preferred)) return { candidate: null, deferred: deferred };
+    const continuation = _follow(catalog, st, opps, act, realm, preferred, volFilter, options);
+    if (continuation) return continuation;
     for (let i = 0; i < catalog.length; i++) {
-      if (!_matchesFilter(catalog[i], preferred, volFilter)) continue;
-      const res = evalFn(catalog[i], st, opps, act, realm);
+      const spec = catalog[i];
+      if (!_matchesFilter(spec, preferred, volFilter)) continue;
+      const signal = _sceneHit(spec, st, options, act, realm, last);
+      const res = evalFn(spec, st, opps, act, realm, signal);
       if (!res) continue;
       if (res.deferred) { deferred.push(res); continue; }
-      return { candidate: res, deferred: deferred };
+      const row = _rank(res, signal, recent, preferred, st);
+      if (row) pool.push(row);
     }
-    return { candidate: null, deferred: deferred };
+    const tier = pool.reduce(function (v, p) { return Math.max(v, p.tier); }, 0);
+    const best = pool.filter(function (p) { return p.tier === tier; });
+    // 没有明确话题时保留安静的可能。首个空闲段不稀释。
+    if (tier === 1 && !preferred && recent.some(Boolean)) {
+      best.push({id: '~', weight: 3, hit: null});
+    }
+    const selected = _draw(best, st, options.userText);
+    return { candidate: selected, deferred: deferred };
   }
 
   function _normalizePreferId(raw) {
@@ -389,7 +531,7 @@
     const catalog = (pack && Array.isArray(pack.eventCatalog)) ? pack.eventCatalog : [];
     const preferred = _normalizePreferId(options.preferEventId);
     const volFilter = Number.isInteger(options.volume) ? options.volume : undefined;
-    const pick = _scanCatalogCandidates(catalog, st, evState.opportunities, act, realm, preferred, volFilter);
+    const pick = _scanCatalogCandidates(catalog, st, evState.opportunities, act, realm, preferred, volFilter, options);
     return {
       candidate: pick.candidate, deferred: pick.deferred, hook0801: Boolean(pick.candidate),
       hook0802: need0802, directive: directive, skip: skip, cutawayLine: cutawayLine
@@ -405,7 +547,8 @@
     if (eventPlan.cutawayLine) lines.push(eventPlan.cutawayLine);
     if (eventPlan.skip && eventPlan.skip.line) lines.push(eventPlan.skip.line);
     if (eventPlan.candidate && eventPlan.candidate.brief) {
-      lines.push('【可选生活起笔（若现场恰有自然空隙可顺势带出开头并留白；玩家未接或正忙则直接略过）】' + eventPlan.candidate.brief);
+      if (String(eventPlan.candidate.phase).indexOf('follow_') === 0) lines.push('【顺着眼前动作接一句，玩家改口时随他走】' + eventPlan.candidate.brief);
+      else lines.push('【可选生活起笔（若现场恰有自然空隙可顺势带出开头并留白；玩家未接或正忙则直接略过）】' + eventPlan.candidate.brief);
     }
     return lines;
   }

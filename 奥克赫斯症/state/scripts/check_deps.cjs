@@ -97,13 +97,22 @@ const MODULE_SPECS = Object.freeze([
     allowedDeps: ['sm_schema']
   },
   {
+    id: 'sm_scene_follow',
+    relPath: 'app/sm_scene_follow.js',
+    layer: 'app',
+    dutyPhrase: '生活片段承接器',
+    coreNoun: '承接器',
+    exportSlot: 'sceneFollow',
+    allowedDeps: []
+  },
+  {
     id: 'sm_events',
     relPath: 'app/sm_events.js',
     layer: 'app',
     dutyPhrase: '群像事件调度器',
     coreNoun: '调度器',
     exportSlot: 'events',
-    allowedDeps: ['sm_schema', 'sm_memory', 'sm_event_catalog']
+    allowedDeps: ['sm_schema', 'sm_memory', 'sm_event_catalog', 'sm_scene_follow']
   },
   {
     id: 'sm_story',
@@ -207,6 +216,7 @@ const SLOT_TO_MOD = Object.freeze({
   economy: 'sm_economy',
   diary: 'sm_diary',
   eventCatalog: 'sm_event_catalog',
+  sceneFollow: 'sm_scene_follow',
   events: 'sm_events',
   story: 'sm_story',
   calibrate: 'sm_calibrate',
@@ -382,7 +392,7 @@ function runStateDepsCheck() {
       violations.push(spec.id + ' 违规使用静态 import/require，须通过受控命名空间通信');
     }
     const usedDeps = new Set();
-    const nsRefRe = /\b(?:NS|OKH_SM)\.(locator|store|inject|schema|crystal|memory|economy|diary|eventCatalog|events|story|calibrate|resume|parse|flow|rules|lore|guard|env|adapter)\b/g;
+    const nsRefRe = /\b(?:NS|OKH_SM)\.(locator|store|inject|schema|crystal|memory|economy|diary|eventCatalog|sceneFollow|events|story|calibrate|resume|parse|flow|rules|lore|guard|env|adapter)\b/g;
     let ref;
     while ((ref = nsRefRe.exec(clean)) !== null) {
       const targetMod = SLOT_TO_MOD[ref[1]];

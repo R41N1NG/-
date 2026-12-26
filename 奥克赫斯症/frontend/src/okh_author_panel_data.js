@@ -2,7 +2,7 @@
  * @module      okh_author_panel_data
  * @updated     2026-12-25 19:28
  * @status      active
- * @reason      扩充作者实机测试控制台真源索引表：接入 v0.8 全六卷 36 则群像事件分卷目录（兼容当前 9 则与扩充后 36 则），保持与生产 UI 解耦
+ * @reason      扩充作者实机测试控制台真源索引表：接入 v0.8 全六卷 60 则群像事件分卷目录（兼容当前 9 则与扩充后 60 则），保持与生产 UI 解耦
  * @provides    { OKH_AUTHOR.DATA }
  */
 (function () {
@@ -136,7 +136,7 @@
   ]);
 
   const EVENT_VOLUMES = Object.freeze([
-    { vol: 0, label: '全部 (36)' },
+    { vol: 0, label: '全部 (60)' },
     { vol: 1, label: '卷1 回声' },
     { vol: 2, label: '卷2 公开' },
     { vol: 3, label: '卷3 恋后' },
@@ -145,8 +145,32 @@
     { vol: 6, label: '卷6 余波' }
   ]);
 
-  // 兼容当前 9 则（base9: true）与 v0.8 扩充后的全 6 卷 36 则分卷事件
+  // 兼容当前 9 则（base9: true）与 v0.8 扩充后的全 6 卷 60 则分卷事件
   const EVENT_PREFERS = Object.freeze([
+    { id: 'e01', vol: 1, realm: 'r1', label: '01 她想听第三人称' },
+    { id: 'e29', vol: 1, realm: 'r1', label: '29 退房以前' },
+    { id: 'e31', vol: 1, realm: 'r1', label: '31 全场最便宜的礼物' },
+    { id: 'e125', vol: 4, realm: 'r1', label: '125 今天谁当大人' },
+    { id: 'e194', vol: 1, realm: 'r1', label: '194 倒着走的脚印' },
+    { id: 'e195', vol: 1, realm: 'r1', label: '195 给风起个名字' },
+    { id: 'e196', vol: 1, realm: 'r2', label: '196 今天的窗景' },
+    { id: 'e197', vol: 1, realm: 'r2', label: '197 这句归你' },
+    { id: 'e185', vol: 1, realm: 'r1', label: '185 各数各的' },
+    { id: 'e186', vol: 1, realm: 'r1', label: '186 写在背面的那一行' },
+    { id: 'e187', vol: 1, realm: 'r1', label: '187 狼还没学会叫' },
+    { id: 'e188', vol: 4, realm: 'r1', label: '188 第一位客人' },
+    { id: 'e189', vol: 1, realm: 'r1', label: '189 照我写的来' },
+    { id: 'e05', vol: 1, realm: 'r1', label: '05 贵客可以赊账' },
+    { id: 'e10', vol: 1, realm: 'r1', label: '10 口袋的位置' },
+    { id: 'e13', vol: 1, realm: 'r1', label: '13 尚可' },
+    { id: 'e190', vol: 1, realm: 'r2', label: '190 纸翻过来再说' },
+    { id: 'e191', vol: 1, realm: 'r2', label: '191 先讲他那一段' },
+    { id: 'e192', vol: 1, realm: 'r2', label: '192 借我存个数' },
+    { id: 'e04', vol: 1, realm: 'r2', label: '04 你先别给我买' },
+    { id: 'e35', vol: 1, realm: 'r2', label: '35 这张牌刚才来过' },
+    { id: 'e22', vol: 1, realm: 'r2', label: '22 出给老师的题' },
+    { id: 'e193', vol: 1, realm: 'r2', label: '193 请勿打扰' },
+    { id: 'e08', vol: 1, realm: 'r2', label: '08 到站叫我' },
     { id: 'e54', vol: 1, realm: 'r2', base9: true, label: '54 挑裙' },
     { id: 'e60', vol: 1, realm: 'r2', base9: true, label: '60 本地托付' },
     { id: 'e61', vol: 1, realm: 'any', base9: true, label: '61 两段转述' },
