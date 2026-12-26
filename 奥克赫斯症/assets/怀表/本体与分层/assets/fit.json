@@ -1,0 +1,30 @@
+{
+  "canvas": [
+    432,
+    550
+  ],
+  "dialCenter": [
+    216,
+    340
+  ],
+  "subdialCenter": [
+    216,
+    403
+  ],
+  "innerPicture": [
+    216,
+    340,
+    171
+  ],
+  "lidPivotX": 16,
+  "openOffset": 400,
+  "openShape": [
+    824,
+    550
+  ],
+  "openCenter": [
+    612,
+    340
+  ],
+  "tiltDegrees": 0
+}

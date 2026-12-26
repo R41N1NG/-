@@ -1,0 +1,99 @@
+{
+  "character": "妮丝",
+  "outfitKey": "winter",
+  "outfit": "霜叶谷冬装",
+  "outfitDesc": "孔雀蓝长袖冬裙、宝蓝金叶绣边、象牙白金叶绣绒边短披肩、暗红格纹流苏围巾、棕皮腰带与旧黄铜怀表、斜挎棕皮包、深棕厚连裤袜与白毛边棕皮系带冬靴",
+  "preview": "妮丝_霜叶谷冬装/总览.jpg",
+  "total": 6,
+  "poses": [
+    {
+      "id": "01",
+      "key": "daily",
+      "name": "日常",
+      "action": "右手轻拢红格围巾，含笑露单侧小虎牙",
+      "png": "妮丝_霜叶谷冬装/PNG/01_日常.png",
+      "webp": "妮丝_霜叶谷冬装/WebP/daily.webp",
+      "sha256": "d3b173211c90028e6489e9805eb29ca46c8856711eb03d42edc8b7a2642dcf4e",
+      "suggestedBubbleKeys": [
+        "neutral",
+        "smile",
+        "confused",
+        "closed_eyes"
+      ]
+    },
+    {
+      "id": "02",
+      "key": "playful",
+      "name": "俏皮",
+      "action": "微探身右手背身，左手挥手俏皮浅笑",
+      "png": "妮丝_霜叶谷冬装/PNG/02_俏皮.png",
+      "webp": "妮丝_霜叶谷冬装/WebP/playful.webp",
+      "sha256": "8c829706270d1f85f2f72d78c7f9b9906fdc1c1e579bf2c1d973bafd069df949",
+      "suggestedBubbleKeys": [
+        "laugh",
+        "proud",
+        "smirk",
+        "starry_eyes",
+        "teasing"
+      ]
+    },
+    {
+      "id": "03",
+      "key": "shy",
+      "name": "羞涩",
+      "action": "双手拢住红格围巾，微低头斜眸躲开视线",
+      "png": "妮丝_霜叶谷冬装/PNG/03_羞涩.png",
+      "webp": "妮丝_霜叶谷冬装/WebP/shy.webp",
+      "sha256": "e3915636a3b979651b5695ac3ddb5c7aceefdd09d861f1e2e12aedf72229ccb8",
+      "suggestedBubbleKeys": [
+        "embarrassed"
+      ]
+    },
+    {
+      "id": "04",
+      "key": "serious",
+      "name": "认真",
+      "action": "扶稳挎包带，竖起食指认真讲解",
+      "png": "妮丝_霜叶谷冬装/PNG/04_认真.png",
+      "webp": "妮丝_霜叶谷冬装/WebP/serious.webp",
+      "sha256": "adcdecc8d7b1fa5f0b2cef32d998a59d3e16b5b369ab931db9d641ac40580b64",
+      "suggestedBubbleKeys": [
+        "focus",
+        "surprise",
+        "fear"
+      ]
+    },
+    {
+      "id": "05",
+      "key": "displeased",
+      "name": "不满",
+      "action": "单手叉腰，皱眉鼓脸斜睨赌气",
+      "png": "妮丝_霜叶谷冬装/PNG/05_不满.png",
+      "webp": "妮丝_霜叶谷冬装/WebP/displeased.webp",
+      "sha256": "ed0e3dacdcad11c5a8183b540636cdf198ac14b622449690db701e17b7822b60",
+      "suggestedBubbleKeys": [
+        "displeasure",
+        "anger",
+        "disgust",
+        "pout"
+      ]
+    },
+    {
+      "id": "06",
+      "key": "downcast",
+      "name": "低落",
+      "action": "低头垂眸，身前轻握另一侧手腕袖口",
+      "png": "妮丝_霜叶谷冬装/PNG/06_低落.png",
+      "webp": "妮丝_霜叶谷冬装/WebP/downcast.webp",
+      "sha256": "7b4fb9a59f3ec876eea2e81697c1c4d1c70f9f1b20b69372b5a2189c623eface",
+      "suggestedBubbleKeys": [
+        "sad",
+        "holding_tears",
+        "cry",
+        "tired",
+        "experiment_failed",
+        "pleading"
+      ]
+    }
+  ]
+}

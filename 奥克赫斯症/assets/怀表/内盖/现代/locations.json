@@ -1,0 +1,50 @@
+[
+  {
+    "id": "p14",
+    "location": "第七特护病房",
+    "inner": "inner/p14_第七特护病房.png",
+    "framed": "framed/p14_第七特护病房.png"
+  },
+  {
+    "id": "p15",
+    "location": "家中餐桌",
+    "inner": "inner/p15_家中餐桌.png",
+    "framed": "framed/p15_家中餐桌.png"
+  },
+  {
+    "id": "p16",
+    "location": "圣白桦临床医学中心",
+    "inner": "inner/p16_圣白桦临床医学中心.png",
+    "framed": "framed/p16_圣白桦临床医学中心.png"
+  },
+  {
+    "id": "p17",
+    "location": "医院庭院",
+    "inner": "inner/p17_医院庭院.png",
+    "framed": "framed/p17_医院庭院.png"
+  },
+  {
+    "id": "p18",
+    "location": "雨夜车站",
+    "inner": "inner/p18_雨夜车站.png",
+    "framed": "framed/p18_雨夜车站.png"
+  },
+  {
+    "id": "p19",
+    "location": "街角咖啡厅",
+    "inner": "inner/p19_街角咖啡厅.png",
+    "framed": "framed/p19_街角咖啡厅.png"
+  },
+  {
+    "id": "p20",
+    "location": "旧书店",
+    "inner": "inner/p20_旧书店.png",
+    "framed": "framed/p20_旧书店.png"
+  },
+  {
+    "id": "p21",
+    "location": "校园教室",
+    "inner": "inner/p21_校园教室.png",
+    "framed": "framed/p21_校园教室.png"
+  }
+]

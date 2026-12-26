@@ -1,0 +1,80 @@
+[
+  {
+    "id": "p01",
+    "location": "霜叶谷",
+    "inner": "inner/p01_霜叶谷.png",
+    "framed": "framed/p01_霜叶谷.png"
+  },
+  {
+    "id": "p02",
+    "location": "街角面包铺",
+    "inner": "inner/p02_街角面包铺.png",
+    "framed": "framed/p02_街角面包铺.png"
+  },
+  {
+    "id": "p03",
+    "location": "松林溪木桥",
+    "inner": "inner/p03_松林溪木桥.png",
+    "framed": "framed/p03_松林溪木桥.png"
+  },
+  {
+    "id": "p04",
+    "location": "雪夜温泉",
+    "inner": "inner/p04_雪夜温泉.png",
+    "framed": "framed/p04_雪夜温泉.png"
+  },
+  {
+    "id": "p05",
+    "location": "冬日庆典",
+    "inner": "inner/p05_冬日庆典.png",
+    "framed": "framed/p05_冬日庆典.png"
+  },
+  {
+    "id": "p06",
+    "location": "魔法学院",
+    "inner": "inner/p06_魔法学院.png",
+    "framed": "framed/p06_魔法学院.png"
+  },
+  {
+    "id": "p07",
+    "location": "北境旅店",
+    "inner": "inner/p07_北境旅店.png",
+    "framed": "framed/p07_北境旅店.png"
+  },
+  {
+    "id": "p08",
+    "location": "海边灯塔",
+    "inner": "inner/p08_海边灯塔.png",
+    "framed": "framed/p08_海边灯塔.png"
+  },
+  {
+    "id": "p09",
+    "location": "术式研究室",
+    "inner": "inner/p09_术式研究室.png",
+    "framed": "framed/p09_术式研究室.png"
+  },
+  {
+    "id": "p10",
+    "location": "冒险者公会",
+    "inner": "inner/p10_冒险者公会.png",
+    "framed": "framed/p10_冒险者公会.png"
+  },
+  {
+    "id": "p11",
+    "location": "教堂",
+    "inner": "inner/p11_教堂.png",
+    "framed": "framed/p11_教堂.png"
+  },
+  {
+    "id": "p12",
+    "location": "林间营地",
+    "inner": "inner/p12_林间营地.png",
+    "framed": "framed/p12_林间营地.png"
+  },
+  {
+    "id": "p13",
+    "location": "城镇集市",
+    "inner": "inner/p13_城镇集市.png",
+    "framed": "framed/p13_城镇集市.png"
+  }
+]
