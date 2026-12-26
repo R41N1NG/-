@@ -1,8 +1,8 @@
 /**
  * @module      okh_ui_host
- * @updated     2026-12-25 19:22
+ * @updated     2026-12-26 15:58
  * @status      active
- * @reason      补齐 v0.9 私人记录待写队列读取、静默副模型调用适配（generateQuietPrompt / generateRaw 优雅降级）、生成态探测与状态凭据桥接
+ * @reason      1.1.0 R28.4：移除受限桌面文件接口与易挂起的文件选择器，统一同步调用原生 input[type=file]，并在客户端屏蔽弹框时于 500ms 内返回纯人话拖拽引导
  * @deps        none
  * @provides    { createHost }
  */
@@ -437,7 +437,14 @@ OKH.host = (function () {
         }
         if (raw && typeof raw === 'object') {
           const list = Array.isArray(raw.pages) ? raw.pages : (Array.isArray(raw.items) ? raw.items : []);
-          const preFlag = raw.autoPrewrite !== undefined ? Boolean(raw.autoPrewrite) : true;
+          let preFlag = raw.autoPrewrite !== undefined ? Boolean(raw.autoPrewrite) : true;
+          // autoPrewrite 由 setDiaryAutoPrewrite 写入当前分支最新助手楼；仅对页表/素材保留 maxMessageId D74 门禁，开关状态读取最新楼防滚动在旧楼时弹回死锁
+          if (Number.isInteger(q.maxMessageId) && sm && typeof sm.getDiarySnapshot === 'function') {
+            const latestSnap = sm.getDiarySnapshot();
+            if (latestSnap && typeof latestSnap === 'object' && latestSnap.autoPrewrite !== undefined) {
+              preFlag = Boolean(latestSnap.autoPrewrite);
+            }
+          }
           let pendingItems = [];
           if (sm && typeof sm.prepareDiaryBatch === 'function') {
             const plan = sm.prepareDiaryBatch(Number.isInteger(q.maxMessageId) ? q.maxMessageId : undefined, { realm: q.realm, force: true, maxBatch: 8 });
@@ -639,9 +646,129 @@ OKH.host = (function () {
       return null;
     }
 
+    function _isTauriWebview() {
+      const holders = [];
+      if (hostWin) holders.push(hostWin);
+      try { if (hostWin && hostWin.top && hostWin.top !== hostWin) holders.push(hostWin.top); } catch (err) { /* ignore */ }
+      if (typeof window !== 'undefined' && holders.indexOf(window) < 0) holders.push(window);
+      for (let i = 0; i < holders.length; i++) {
+        const h = holders[i];
+        try {
+          if (h && (h.__TAURI__ || h.__TAURI_INTERNALS__)) return true;
+        } catch (err) { /* ignore */ }
+      }
+      return false;
+    }
+
+    function _pickViaInput(o, isTauri) {
+      return new Promise(function (resolve) {
+        if (!hostDoc || !hostDoc.body) {
+          resolve({ ok: false, cancelled: false, via: 'input', reason: '当前环境不支持文件选择' });
+          return;
+        }
+        let settled = false;
+        let sawBlur = false;
+        let focusTimer = 0;
+        let tauriTimer = 0;
+        const inp = hostDoc.createElement('input');
+        inp.type = 'file';
+        if (o.accept) inp.accept = o.accept;
+        inp.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+        function finish(res) {
+          if (settled) return;
+          settled = true;
+          if (focusTimer) hostWin.clearTimeout(focusTimer);
+          if (tauriTimer) hostWin.clearTimeout(tauriTimer);
+          try { hostWin.removeEventListener('blur', onWinBlur); } catch (e) { /* ignore */ }
+          try { hostWin.removeEventListener('focus', onWinFocus); } catch (e) { /* ignore */ }
+          try { inp.remove(); } catch (e) { /* ignore */ }
+          resolve(res);
+        }
+        function onWinBlur() {
+          sawBlur = true;
+          if (tauriTimer) {
+            hostWin.clearTimeout(tauriTimer);
+            tauriTimer = 0;
+          }
+        }
+        function onWinFocus() {
+          if (settled) return;
+          if (focusTimer) hostWin.clearTimeout(focusTimer);
+          focusTimer = hostWin.setTimeout(function () {
+            if (!settled && (!inp.files || !inp.files.length)) {
+              finish({ ok: false, cancelled: true, via: 'input' });
+            }
+          }, 420);
+        }
+        inp.addEventListener('cancel', function () {
+          finish({ ok: false, cancelled: true, via: 'input' });
+        });
+        inp.addEventListener('change', function () {
+          const file = inp.files && inp.files[0];
+          if (!file) { finish({ ok: false, cancelled: true, via: 'input' }); return; }
+          const readP = o.asText
+            ? (typeof file.text === 'function' ? file.text() : new Promise(function (res, rej) {
+              const fr = new hostWin.FileReader();
+              fr.onload = function () { res(String(fr.result || '')); };
+              fr.onerror = function () { rej(new Error('read_failed')); };
+              fr.readAsText(file, 'utf-8');
+            }))
+            : (typeof file.arrayBuffer === 'function' ? file.arrayBuffer() : new Promise(function (res, rej) {
+              const fr = new hostWin.FileReader();
+              fr.onload = function () { res(fr.result); };
+              fr.onerror = function () { rej(new Error('read_failed')); };
+              fr.readAsArrayBuffer(file);
+            }));
+          Promise.resolve(readP).then(function (data) {
+            finish(o.asText
+              ? { ok: true, cancelled: false, name: file.name || '', text: String(data || ''), via: 'input' }
+              : { ok: true, cancelled: false, name: file.name || '', buffer: data, via: 'input' });
+          }).catch(function () {
+            finish({ ok: false, cancelled: false, via: 'input', reason: '读取所选文件失败，请重试' });
+          });
+        });
+        hostDoc.body.appendChild(inp);
+        try { hostWin.addEventListener('blur', onWinBlur); } catch (e) { /* ignore */ }
+        try { hostWin.addEventListener('focus', onWinFocus); } catch (e) { /* ignore */ }
+        try {
+          inp.click();
+        } catch (err) {
+          finish({
+            ok: false,
+            cancelled: false,
+            via: isTauri ? 'drag_hint' : 'input',
+            reason: o.asText
+              ? '当前客户端暂不支持按钮弹框，请直接将 .json 续玩文件拖入此弹窗松手导入。'
+              : '当前客户端暂不支持按钮弹框，请直接将电脑里的 .okhp 图包拖到本画面松手即可导入。'
+          });
+          return;
+        }
+        if (isTauri && !settled) {
+          tauriTimer = hostWin.setTimeout(function () {
+            if (!settled && !sawBlur) {
+              finish({
+                ok: false,
+                cancelled: false,
+                via: 'drag_hint',
+                reason: o.asText
+                  ? '当前客户端暂不支持按钮弹框，请直接将 .json 续玩文件拖入此弹窗松手导入。'
+                  : '当前客户端暂不支持按钮弹框，请直接将电脑里的 .okhp 图包拖到本画面松手即可导入。'
+              });
+            }
+          }, 500);
+        }
+      });
+    }
+
+    function pickLocalFile(opts) {
+      const o = (opts && typeof opts === 'object') ? opts : {};
+      return _pickViaInput(o, _isTauriWebview());
+    }
+
     return {
       hostWin: hostWin, hostDoc: hostDoc, ctx: ctx, isOurCard: isOurCard,
       loadAssets: loadAssets, on: on, userName: userName, chatKey: chatKey, scopeKey: scopeKey,
+      pickLocalFile: pickLocalFile,
       readVars: readVars, readRealm: readRealm, readEconomy: readEconomy,
       readStoryBridge: readStoryBridge, runWatchStoryCommand: runWatchStoryCommand, syncTurnPrefs: syncTurnPrefs,
       readDiary: readDiary, setDiaryAutoPrewrite: setDiaryAutoPrewrite,

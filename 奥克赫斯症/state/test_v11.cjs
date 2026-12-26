@@ -1,8 +1,8 @@
 /**
  * @module      test_v11
- * @updated     2026-12-25 21:06
+ * @updated     2026-12-26 11:25
  * @status      active
- * @reason      全覆盖验收 1.1.0 后端全部 8 项交付：20 模块 sm_flow 护栏、#1 留影断魔收起修复、#2 六幕自动推进与怀表故事桥、#3 日记日常素材沉淀与翻阅触发、#4 items 简写去重、#5 经济与群像机会桥、#6/#7 心声/灵感开关与远期裁剪、#9 D14/D99 稀疏 _profile 双侧隔离与续玩继承
+ * @reason      全覆盖验收 1.1.0 后端全部 8 项交付及 R25/R26 修补：20 模块 sm_flow 护栏、#1 留影断魔收起修复、#2 六幕自动推进与怀表故事桥（含 D51 timeText 时钟昼夜优先判别）、#3 日记 4 人全采集与摘要去标签净化、#4 items 简写去重、#5 经济与群像机会桥、#6/#7 心声/灵感开关与多模态数组保留、#9 D14/D99 稀疏 _profile 双侧隔离与续玩继承、W09 7 条静态正则 use_regex 核验
  * @deps        check_deps, build_state_script, build_sealed_pack, png_card_codec
  * @provides    { runV11Tests }
  */
@@ -18,6 +18,7 @@ const { runStateDepsCheck } = require('./scripts/check_deps.cjs');
 const { compileStateScript } = require('./build_state_script.cjs');
 const { buildSealedRuntimePack } = require('./build_sealed_pack.cjs');
 const { decodePngCard } = require('../tools/asset_pipeline/png_card_codec.cjs');
+const { compileW09Artifacts } = require('../讨论归档/世界书重构/W09/build_w09.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const CARD_PNG = path.join(ROOT, 'card', 'dist', '霜叶谷的初雪_融合界面测试卡.png');
@@ -147,7 +148,18 @@ function runV11Tests() {
   assert.ok(pack.rawPack.watchStoryUi && pack.rawPack.watchStoryUi.echoLabel && pack.rawPack.watchStoryUi.shiftLabel);
   assert.ok(pack.rawPack.actProgressionHints && pack.rawPack.actProgressionHints.act1Ready && pack.rawPack.actProgressionHints.act6);
   assert.equal(SPOILER_RE.exec(pack.rawPack.actProgressionHints.act1Ready), null, 'Act 1 进度提示严禁命中 SPOILER_RE');
-  console.log('1/8 20 模块护栏、1.1.0 版本、体积 (' + compiled.bytes + ' B < 520 KiB) 与密封文案零剧透校验通过');
+  // R26：验证 W01 尾句与 okh_sparks 消冲突、W09 7 条含 /.../ 正则静态条目全启 use_regex
+  const w09Art = compileW09Artifacts();
+  assert.ok(w09Art.staticCard.data.description.indexOf('正文结尾顺着现场气氛自然收住，不在正文里附选项菜单或总结说明。') >= 0, 'R26：W01 主卡尾句须限定正文结尾消冲突');
+  const regexStatics = w09Art.staticCard.data.character_book.entries.filter(function (e) {
+    return e.keys.some(function (k) { return /^\/.*\/[gimsuy]*$/.test(k); });
+  });
+  assert.equal(regexStatics.length, 7, 'R26：W09 含 /.../ 正则关键词的静态条目须为 7 条');
+  regexStatics.forEach(function (e) {
+    assert.equal(e.use_regex, true, 'R26：顶层 use_regex 须为 true: ' + e.comment);
+    assert.equal(e.extensions.use_regex, true, 'R26：extensions.use_regex 须为 true: ' + e.comment);
+  });
+  console.log('1/8 20 模块护栏、1.1.0 版本、体积 (' + compiled.bytes + ' B < 520 KiB)、W09 use_regex 与密封文案零剧透校验通过');
 
   // ── 组 2（#1）：sm_crystal 实机误判 failed 修复（稳住封存 + 断魔光影消散 + 延时留影冰晶片 + 剥离心声/灵感） ──
   {
@@ -230,19 +242,24 @@ function runV11Tests() {
     assert.equal(b5.shift.canShiftNow, true);
     assert.ok(b5.shift.label.length > 0 && b5.shift.arrivalLabels.next_morning.length > 0);
 
-    // 白日拦截状态检测
+    // 白日拦截状态检测（含 R26 timeText='10:30' 强制白日拦截 & timeText='23:15'+活动含「明天下午」放行）
     const fDay = s.pushTurn('正午去镇口逛逛。', "阳光明晃晃照在雪地上。\n<UpdateVariable>\n_.set('weather', '正午晴朗');\n_.set('dateText', '霜月二十日');\n</UpdateVariable>");
     const b5Day = s.sm.getWatchStoryBridge(fDay);
     assert.equal(b5Day.shift.canShiftNow, false);
     assert.ok(b5Day.shift.blockReason.length > 0, '白日须展示不可凝神原因');
 
-    // 夜晚安全凝神 + 同夜冷却拦截 + keep_night 偏好透传（兼容 arrivalMode 与 arrivalPref）
-    const shift1 = s.sm.runWatchStoryCommand('watch_shift', { isNight: true, nightKey: '霜月二十日', arrivalMode: 'next_morning' });
-    assert.equal(shift1.ok, true);
-    assert.equal(shift1.meta.arrivalMode, 'next_morning');
-    assert.equal(shift1.bridge.realm, 'r2');
-    assert.equal(shift1.bridge.shift.cooldownActive, true);
-    assert.equal(shift1.bridge.shift.canShiftNow, false);
+    const fClockDay = s.pushTurn('十点半整理行李。', "屋里安安静静。\n<UpdateVariable>\n_.set('weather', '微阴无风');\n_.set('activity', '整理行囊');\n_.set('dateText', '霜月二十日 10:30');\n</UpdateVariable>");
+    assert.equal(s.sm.getWatchStoryBridge(fClockDay).shift.canShiftNow, false, 'R26：10:30 无白日词亦须拦截凝神');
+    assert.equal(s.sm.runWatchStoryCommand('watch_shift', { timeText: '10:30', nightKey: '霜月二十日' }, { messageId: fClockDay }).ok, false, 'R26：timeText=10:30 须拒绝凝神');
+
+    const fClockNight = s.pushTurn('夜里十一点多商量明天计划。', "炉火噼啪作响。\n<UpdateVariable>\n_.set('weather', '微阴无风');\n_.set('activity', '打算明天下午去集市买干粮');\n_.set('dateText', '霜月二十日 23:15');\n</UpdateVariable>");
+    assert.equal(s.sm.getWatchStoryBridge(fClockNight).shift.canShiftNow, true, 'R26：23:15 虽含「明天下午」仍须判为夜晚放行');
+    const shiftClockNight = s.sm.runWatchStoryCommand('watch_shift', { timeText: '23:15', nightKey: '霜月二十日', arrivalMode: 'next_morning' }, { messageId: fClockNight });
+    assert.equal(shiftClockNight.ok, true, 'R26：timeText=23:15 + 活动含「明天下午」须允许安全夜晚凝神');
+    assert.equal(shiftClockNight.meta.arrivalMode, 'next_morning');
+    assert.equal(shiftClockNight.bridge.realm, 'r2');
+    assert.equal(shiftClockNight.bridge.shift.cooldownActive, true);
+    assert.equal(shiftClockNight.bridge.shift.canShiftNow, false);
     const shift2 = s.sm.runWatchStoryCommand('watch_shift', { isNight: true, nightKey: '霜月二十日' });
     assert.equal(shift2.ok, false, '同一夜二次凝神须被冷却拦截');
 
@@ -297,6 +314,29 @@ function runV11Tests() {
     const snap10 = s.sm.getDiarySnapshot(f10);
     assert.equal(snap10.pages.some(function (p) { return p.owner === 'c1' && p.readByUser === true; }), true, 'diaryOpen 须将已写页标记为已读');
     assert.equal(snap10.materials.some(function (m) { return m.owner === 'c2' && m.text.indexOf('雪檐') >= 0; }), true);
+
+    // R26：4 人全员同场采集（支持粗体、无剧透短称谓后缀、前置神情括号）+ 纯对白摘要去标签净化
+    const fAll4 = s.pushTurn(
+      '四个人都在旅店大堂围炉聊起明天的安排。',
+      '妮丝[微笑]：“明早咱们先去工坊拿新一批冰晶吧，顺便试试稳不稳。”\n**伊丝娜姐**：[坏笑]“行呀，不过路上谁请热汤可得先说好。”\n奥罗拉护士长：[微笑]“我都记在手账里了，早点出发刚好赶上早市。”\n**古兰教授[认真]**： “路线没问题，天亮前把行囊理好。”'
+    );
+    const matsAll4 = s.sm.getDiarySnapshot(fAll4).materials.filter(function (m) { return m.id.indexOf('_m' + fAll4 + '_') >= 0; });
+    assert.equal(matsAll4.length, 4, 'R26：4 人同场须为全部 c1..c4 采集 4 份自动素材，实测: ' + matsAll4.length);
+    const all4Owners = _clone(matsAll4.map(function (m) { return m.owner; })).sort();
+    assert.deepEqual(all4Owners, ['c1', 'c2', 'c3', 'c4'], 'R26：4 份素材须完整覆盖 c1..c4');
+    assert.equal(matsAll4[0].text.indexOf('妮丝'), -1, 'R26：纯对白摘要须剥离角色名前缀');
+    assert.equal(matsAll4[0].text.indexOf('[微笑]'), -1, 'R26：纯对白摘要须剥离神情方括号标签');
+    assert.equal(matsAll4[0].text.charAt(0), '明', 'R26：纯对白摘要须剥离外层引号');
+
+    // R26：含非对白叙述行（>=10字）时优先用叙述行作摘要，且不把叙述动词行误认说话人
+    const fNarr = s.pushTurn(
+      '雪停之后大家去院子透气。',
+      '古兰笑着说：“今天风势总算缓下来了，积雪也踩得稳当，去后院松林走两步正好暖暖身子。”\n妮丝：[开心]“太好啦，顺便看看清晨的阳光照在树梢上的样子！”'
+    );
+    const matsNarr = s.sm.getDiarySnapshot(fNarr).materials.filter(function (m) { return m.id.indexOf('_m' + fNarr + '_') >= 0; });
+    assert.equal(matsNarr.length, 1, 'R26：「古兰笑着说：」不得被误判为对白行说话人，仅采妮丝');
+    assert.equal(matsNarr[0].owner, 'c1');
+    assert.ok(matsNarr[0].text.indexOf('古兰笑着说') >= 0, 'R26：存在非对白叙述行时优先采用叙述行作摘要');
 
     // 换版回滚：将 f10 切到另一分支，f10 新增素材与已读状态同步回滚
     s.context.chat[f10].swipes.push('大家各自回房休息，没有翻开任何本子。');
@@ -403,6 +443,18 @@ function runV11Tests() {
     assert.ok(asstJoined.indexOf('近期心声C') >= 0, 'dist < 4 近期助手 okh_whisper 可在窗口内保留');
     assert.equal(asstJoined.indexOf('远期灵感A'), -1, '历史助手 okh_sparks 须全量剥离');
     assert.equal(asstJoined.indexOf('近期灵感C'), -1, '近期历史助手 okh_sparks 亦须全量剥离防污染');
+    // R26：多模态数组型 msg.content 清洗时须保留原有非文本块（如 image_url / image）仅更新文本项
+    const imgBlock = { type: 'image_url', image_url: { url: 'data:image/png;base64,OKH_TEST' } };
+    const multiOutgoing = [
+      { role: 'assistant', content: [imgBlock, { type: 'text', text: '近期图文正文\n<okh_sparks>应被剥离的灵感行</okh_sparks>' }] },
+      { role: 'user', content: '继续' }
+    ];
+    s.hostBus.emit('CHAT_COMPLETION_PROMPT_READY', { chat: multiOutgoing, dryRun: false });
+    assert.ok(Array.isArray(multiOutgoing[0].content), 'R26：数组型 msg.content 清洗后须保持数组结构');
+    assert.equal(multiOutgoing[0].content.length, 2, 'R26：非文本块与文本块均须保留');
+    assert.deepEqual(multiOutgoing[0].content[0], imgBlock, 'R26：image_url 非文本块不得被丢弃或篡改');
+    assert.equal(multiOutgoing[0].content[1].text.indexOf('应被剥离的灵感行'), -1, 'R26：多模态文本块内 okh_sparks 须正常剥离');
+    assert.ok(multiOutgoing[0].content[1].text.indexOf('近期图文正文') >= 0, 'R26：多模态正文内容须完好保留');
     s.hostBus.emit('GENERATION_ENDED');
 
     // 防误触：心声/灵感内假 UpdateVariable 被忽略，且结缘注释后附 okh_sparks 不阻断结缘

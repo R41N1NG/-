@@ -858,48 +858,84 @@ OKH.watch = (function () {
     _el(doc, packSum, 'span', 'okh-stat-k', '离线美术图包');
     const packStateSmall = _el(doc, packSum, 'small', '', '未导入');
     const packBody = _el(doc, packFold, 'div', 'okh-mem-body');
-    _el(doc, packBody, 'p', 'okh-note', '轻版卡不内嵌高分辨率立绘与背景；导入随卡附带的 .okhp 图包后将缓存在本机浏览器中。未导入时仍可流畅阅读与对话。');
+    _el(doc, packBody, 'p', 'okh-note', '轻版卡不内嵌高分辨率立绘与背景；可将随卡附带的 .okhp 图包直接拖到此卡片松手导入（网页酒馆亦可点下方按钮选择），导入后缓存在本机浏览器中。未导入时仍可流畅阅读与对话。');
     const packFeedbackEl = _el(doc, packBody, 'p', 'okh-mem-feedback');
     packFeedbackEl.hidden = true;
-    const packFileInput = _el(doc, packBody, 'input');
-    packFileInput.type = 'file';
-    packFileInput.name = 'okh_art_pack_file';
-    packFileInput.accept = '.okhp,application/octet-stream';
-    packFileInput.hidden = true;
     const packTools = _el(doc, packBody, 'div', 'okh-mem-tools');
+    let packBusy = false;
     const packImportBtn = _btn(doc, packTools, 'okh-action-btn okh-gold-btn', '导入本地 .okhp 美术图包', function () {
-      packFileInput.value = '';
-      packFileInput.click();
+      if (packBusy || typeof hooks.onPickAndImportPack !== 'function') return;
+      Promise.resolve(hooks.onPickAndImportPack(function () {
+        packBusy = true;
+        packImportBtn.disabled = true;
+        packImportBtn.textContent = '导入中…';
+      })).then(function (res) {
+        packBusy = false;
+        packImportBtn.disabled = false;
+        packImportBtn.textContent = '导入 .okhp 图包';
+        if (!res || res.cancelled) return;
+        if (res.ok) {
+          packFeedbackEl.textContent = res.cached ? '图包已加载并缓存在本机，下次打开自动生效。' : '图包已在本次会话中加载完成。';
+        } else {
+          packFeedbackEl.textContent = res.reason || '未能加载该图包文件，不影响当前阅读与对话。';
+        }
+        packFeedbackEl.hidden = false;
+      }).catch(function () {
+        packBusy = false;
+        packImportBtn.disabled = false;
+        packImportBtn.textContent = '导入 .okhp 图包';
+        packFeedbackEl.textContent = '读取图包文件失败，请重试。';
+        packFeedbackEl.hidden = false;
+      });
     });
     packImportBtn.textContent = '导入 .okhp 图包';
     const packClearBtn = _btn(doc, packTools, 'okh-action-btn', '清除已缓存的本地图包', function () {
-      if (!hooks.onClearPack) return;
+      if (!hooks.onClearPack || packBusy) return;
       Promise.resolve(hooks.onClearPack()).then(function () {
         packFeedbackEl.textContent = '已清除本地图包缓存，当前以轻量文字占位模式运行。';
         packFeedbackEl.hidden = false;
       });
     });
     packClearBtn.textContent = '清除缓存';
-    packFileInput.onchange = function () {
-      const f = packFileInput.files && packFileInput.files[0];
-      if (!f || !hooks.onImportPack) return;
-      const reader = new win.FileReader();
-      reader.onload = function () {
-        Promise.resolve(hooks.onImportPack(reader.result)).then(function (res) {
-          if (res && res.ok) {
-            packFeedbackEl.textContent = res.cached ? '图包已加载并缓存在本机，下次打开自动生效。' : '图包已在本次会话中加载完成。';
-          } else {
-            packFeedbackEl.textContent = (res && res.reason) || '未能加载该图包文件，不影响当前阅读与对话。';
-          }
-          packFeedbackEl.hidden = false;
-        });
-      };
-      reader.onerror = function () {
+    packFold.addEventListener('dragover', function (ev) {
+      if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+      packFold.classList.add('is-dragover');
+    });
+    packFold.addEventListener('dragleave', function (ev) {
+      if (!ev || ev.target === packFold) packFold.classList.remove('is-dragover');
+    });
+    packFold.addEventListener('drop', function (ev) {
+      packFold.classList.remove('is-dragover');
+      const f = ev && ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if (!f || packBusy || typeof hooks.onImportPack !== 'function') return;
+      if (typeof ev.preventDefault === 'function') ev.preventDefault();
+      packBusy = true;
+      packImportBtn.disabled = true;
+      packImportBtn.textContent = '导入中…';
+      const readP = typeof f.arrayBuffer === 'function' ? f.arrayBuffer() : new Promise(function (resolve, reject) {
+        const reader = new win.FileReader();
+        reader.onload = function () { resolve(reader.result); };
+        reader.onerror = function () { reject(new Error('read_failed')); };
+        reader.readAsArrayBuffer(f);
+      });
+      Promise.resolve(readP).then(function (buf) {
+        return Promise.resolve(hooks.onImportPack(buf));
+      }).then(function (res) {
+        packBusy = false;
+        packImportBtn.disabled = false;
+        packImportBtn.textContent = '导入 .okhp 图包';
+        packFeedbackEl.textContent = (res && res.ok)
+          ? (res.cached ? '图包已加载并缓存在本机，下次打开自动生效。' : '图包已在本次会话中加载完成。')
+          : ((res && res.reason) || '未能加载该图包文件，不影响当前阅读与对话。');
+        packFeedbackEl.hidden = false;
+      }).catch(function () {
+        packBusy = false;
+        packImportBtn.disabled = false;
+        packImportBtn.textContent = '导入 .okhp 图包';
         packFeedbackEl.textContent = '读取图包文件失败，请重试。';
         packFeedbackEl.hidden = false;
-      };
-      reader.readAsArrayBuffer(f);
-    };
+      });
+    });
     const initPackInfo = assets.packStatus ? assets.packStatus() : { mode: 'full', loaded: true };
     packFold.hidden = initPackInfo.mode !== 'lite';
 

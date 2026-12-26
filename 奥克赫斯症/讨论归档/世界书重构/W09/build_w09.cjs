@@ -1,8 +1,8 @@
 /**
  * @module      build_w09
- * @updated     2026-12-24 16:12
+ * @updated     2026-12-26 11:25
  * @status      active
- * @reason      盲测复盘加固：编译运行时提示词正文时自动剥除审阅稿中的行内 Markdown 反引号（避免向模型发送 `瑾岐橘`、`15 银` 等代码包裹噪点），保持 W01—W08 审阅稿可读性与运行时散文纯净度兼顾
+ * @reason      R26 加固：为含 `/.../` 正则关键词的 7 条静态世界书条目显式补齐顶层 `use_regex: true` 与 `extensions.use_regex: true`，兼容原版 SillyTavern 与 TT 酒馆原生正则触发
  * @provides    { compileW09Artifacts, buildW09 }
  */
 'use strict';
@@ -113,9 +113,11 @@ function _toSpecV2StaticEntry(item, numericId) {
   const depth = Number.isSafeInteger(meta.depth) ? meta.depth : 4;
   const order = Number.isSafeInteger(meta.order) ? meta.order : 100 + numericId;
   const enabled = meta.enabled !== false;
+  const keys = Array.isArray(meta.keys) ? meta.keys.slice() : [];
+  const hasRegexKey = keys.some(k => /^\/.*\/[gimsuy]*$/.test(k));
   return {
     id: numericId,
-    keys: Array.isArray(meta.keys) ? meta.keys.slice() : [],
+    keys,
     secondary_keys: [],
     comment: meta.comment,
     content,
@@ -123,7 +125,8 @@ function _toSpecV2StaticEntry(item, numericId) {
     selective: false,
     insertion_order: order,
     enabled,
-    // Spec V2 顶层字段保持标准 'before_char'，具体 at_depth 深度、扫描窗口与常驻预算保席写入 SillyTavern 原生 extensions
+    use_regex: hasRegexKey,
+    // Spec V2 顶层字段保持标准 'before_char'，具体 at_depth 深度、扫描窗口、正则开关与常驻预算保席写入 SillyTavern 原生 extensions
     position: 'before_char',
     extensions: {
       position: ST_AT_DEPTH_ENUM,
@@ -132,7 +135,8 @@ function _toSpecV2StaticEntry(item, numericId) {
       scan_depth: STATIC_BOOK_SCAN_DEPTH,
       ignore_budget: Boolean(meta.constant),
       exclude_recursion: true,
-      prevent_recursion: true
+      prevent_recursion: true,
+      use_regex: hasRegexKey
     },
     _sourceVol: vol,
     _worldScope: SHARED_STATIC_COMMENTS.has(meta.comment) ? 'shared' : 'fantasy'

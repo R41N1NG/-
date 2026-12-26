@@ -1,8 +1,8 @@
 /**
  * @module      build_ui_card
- * @updated     2026-12-25 22:25
+ * @updated     2026-12-26 13:52
  * @status      active
- * @reason      1.1.0 正式总装：11 前端模块（okh_ui_extras.js 含原生折叠心声卡与显眼灵感条）+ 20 状态机模块 + 11 条随卡正则双体量打包
+ * @reason      1.1.0 R27 正式总装：合拢 WebP v2（438 张美术 / 103 套换装 / 95 张现代头像 / frost_pack_v2）与 R26 对白正则 1–4 称谓后缀与神情前置括号兼容
  * @deps        png_card_codec, build_w09, build_state_script, build_sealed_pack, encode_ui_assets.py
  * @provides    { buildUiCard, regexScripts, OUT, CARD_BASENAME, LITE_CARD_BASENAME, OKHP_FILENAME }
  */
@@ -78,19 +78,22 @@ function regexScripts(bundle) {
   const st = '\\*{0,2}';
   const nonSpeaker = '(?!(?:他|她|它|我|你|您|有人|众人|旁白|对方|少女|女人|男人|声音|心声|独白|构思|计划|目标|大纲|草案|摘要|提示|注意|气象|日律|早餐|热菜|告示|木牌|招牌|纸条|信上|信中|账本|借据)(?:[ \\t\\u3000：:*]|$))';
   const noVerbTail = '(?![说道问答喊叫喝笑叹骂吼斥劝喃想写])';
-  // 20 = 覆盖最长英文表情键 experiment_failed(17 字符)，并过滤引号尖括号防破坏 HTML 属性
-  const emoPart = '(?:' + st + '[\\[【]' + sp + '([^\\]】"<>\\s]{1,20})' + sp + '[\\]】]' + st + sp + ')?';
+  // 无剧透通用短称谓后缀（1～3 汉字，排斥动词/叙述起手与语态尾字，放行各类身份称谓而不引入任何跨界字面）
+  const titleSuffix = '(?:(?![\\u4e00-\\u9fff]{0,2}[说道问答喊叫喝笑叹骂吼斥劝喃想写语声着了过起下完住])(?![沉冷柔温轻低高急忙缓慢微偷暗强忍挑皱眨眯抿咬勾扬偏歪抬转摇点看听盯望瞧瞥走跑停站坐蹲拿递翻拉推抓握抱把被向朝对跟和与给在从到往来去又也才刚却正还就都])[\\u4e00-\\u9fff]{1,3})?';
+  // 20 = 覆盖最长英文表情键 experiment_failed(17 字符)，并过滤引号尖括号防破坏 HTML 属性；兼容神情括号位于冒号前/后两种写法
+  const emoReq = st + '[\\[【]' + sp + '([^\\]】"<>\\s]{1,20})' + sp + '[\\]】]' + st + sp;
+  const emoOpt = '(?:' + emoReq + ')?';
   const quoteBody = '((?:\\*{1,2})?(?:[（(][^）)\\r\\n]{1,24}[）)](?:\\*{1,2})?' + sp + ')?(?:\\*{1,2})?[“"「『＂«][^\\r\\n]*)';
 
   const displayRules = bundle.chars.map(function (ch) {
     const names = ch.aliases.slice().sort(function (a, b) { return b.length - a.length; }).map(_escRe).join('|');
-    const find = '/^' + linePrefix + nonSpeaker + st + '(' + names + ')' + st + noVerbTail + sp +
-      '[：:]' + st + sp + emoPart + quoteBody + '$/gm';
+    const find = '/^' + linePrefix + nonSpeaker + st + '(' + names + titleSuffix + ')' + st + noVerbTail + sp +
+      '(?:' + emoReq + '[：:]' + st + sp + '|[：:]' + st + sp + emoOpt + ')' + quoteBody + '$/gm';
     return {
       id: _uuidFrom('regex-' + ch.code),
       scriptName: '霜叶谷的初雪·对白演出与气泡·' + ch.name,
       findRegex: find,
-      replaceString: '$1<span class="okh-line" data-okh-dlg="1" data-who="' + ch.code + '" data-emo="$3"><span class="okh-ava"></span><b class="okh-name">$2</b><span class="okh-say">$4</span></span>',
+      replaceString: '$1<span class="okh-line" data-okh-dlg="1" data-who="' + ch.code + '" data-emo="$3$4"><span class="okh-ava"></span><b class="okh-name">$2</b><span class="okh-say">$5</span></span>',
       trimStrings: [],
       // 2 = SillyTavern regex_placement.AI_OUTPUT：仅渲染 AI 正文对白，不误改玩家输入楼层
       placement: [2],

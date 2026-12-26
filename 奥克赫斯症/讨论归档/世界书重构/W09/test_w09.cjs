@@ -1,8 +1,8 @@
 /**
  * @module      test_w09
- * @updated     2026-12-24 16:12
+ * @updated     2026-12-26 11:25
  * @status      active
- * @reason      结合大模型真实盲测复盘补充回归断言：校验编译产物零 Markdown 反引号残留、霜叶谷松林拍照不误触 04.02 公会位阶、细微肢体撩拨可唤起 06.01 且“撩开窗帘”零误触、07.04-B 保有无法阵与怀表无附魔底色
+ * @reason      R26 加固：新增 7 条含 `/.../` 正则关键词静态条目的 `use_regex === true` 与 `extensions.use_regex === true` 核验，及高密度预算余量复核
  * @deps        build_w09, router
  * @provides    { runAllW09Tests }
  */
@@ -55,8 +55,12 @@ function runAllW09Tests() {
   assert.doesNotMatch(rawStaticJson, BANNED_STYLE_RE, '静态基座候选卡命中 13 项禁用词');
   assert.doesNotMatch(rawStaticJson, XIANXIA_BLEED_RE, '静态基座候选卡命中修仙串味词');
   assert.doesNotMatch(staticCard.data.description, /`/, '编译后的主卡 description 不应残留 Markdown 反引号包裹');
+  let regexStaticCount = 0;
   for (const e of staticCard.data.character_book.entries) {
     assert.doesNotMatch(e.content, /`/, '编译后的静态世界书正文不应残留 Markdown 反引号: ' + e.comment);
+    const hasRegexKey = e.keys.some(k => /^\/.*\/[gimsuy]*$/.test(k));
+    if (hasRegexKey) regexStaticCount++;
+    assert.equal(e.use_regex, hasRegexKey, '静态条目顶层 use_regex 须与含 /.../ 正则关键词一致: ' + e.comment);
     assert.deepEqual(
       e.extensions,
       {
@@ -66,12 +70,14 @@ function runAllW09Tests() {
         scan_depth: 4,
         ignore_budget: Boolean(e.constant),
         exclude_recursion: true,
-        prevent_recursion: true
+        prevent_recursion: true,
+        use_regex: hasRegexKey
       },
-      '静态世界书条目必须逐条写入 scan_depth=4、常驻 ignore_budget、双向防递归与 at_depth 深度: ' + e.comment
+      '静态世界书条目必须逐条写入 scan_depth=4、常驻 ignore_budget、双向防递归、use_regex 与 at_depth 深度: ' + e.comment
     );
     assert.doesNotMatch(e.content, NEGATIVE_BAN_RE, '静态条目命中负面禁令词: ' + e.comment);
   }
+  assert.equal(regexStaticCount, 7, '含 /.../ 正则关键词的静态条目须精确为 7 条且全部开启 use_regex');
 
   // 3. 序章三秒倒数首轮隔离校验（无其他同伴、无退稿、无医院）
   const turn1Active = resolveActiveEntries(staticCard, dynamicBundle, createInitialRouteState());

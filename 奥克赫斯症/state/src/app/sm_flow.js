@@ -1,8 +1,8 @@
 /**
  * @module      sm_flow
- * @updated     2026-12-26 00:18
+ * @updated     2026-12-26 11:25
  * @status      active
- * @reason      1.1.0 R25 调整 <okh_whisper> 为前台默认隐藏、后台按各自人设口吻承上启下三层锚定（服务 Show Don't Tell），保持零剧透与 20 模块护栏全绿
+ * @reason      1.1.0 R26 修补：D51 凝神昼夜判定优先接入 timeText/dateText 时钟（06:00-18:59 白日 / 19:00-05:59 夜晚，回退词法）、自动日记素材取消 2 人截断支持 4 人全采集、升级无剧透短称谓与前置神情括号识别及纯对白摘要去标签净化
  * @deps        sm_schema, sm_crystal, sm_memory, sm_economy, sm_diary, sm_events, sm_story, sm_parse
  * @provides    { createInitialProfileState, normalizeProfileState, projectProfileForRealm, isProfileNonDefault, normalizeBridgeOps, applyPatchFlowOps, collectAutoDiaryOps, composeAutoFloorPatch, buildWatchStoryBridge, buildFlowLedgerExtras, createFlowFacade }
  */
@@ -17,7 +17,9 @@
   const NON_PROSE_RE = /<(?:wave_plan|think|thinking|details|pre|code|wave_weather|Memory|status_bar|UpdateVariable|JSONPatch|okh_whisper|okh_sparks)\b[^>]*>[\s\S]*?(?:<\/(?:wave_plan|think|thinking|details|pre|code|wave_weather|Memory|status_bar|UpdateVariable|JSONPatch|okh_whisper|okh_sparks)\s*>|$)/gi;
   const CUTAWAY_RE = /\x3c!--\s*cutaway:reader_only\s*--\x3e[\s\S]*?(?:\x3c!--\s*\/cutaway\s*--\x3e|$)/gi;
   const COMMENT_RE = /\x3c!--[\s\S]*?(?:--\x3e|$)/g;
-  const SPEAKER_LINE_RE = /(?:^|\n)[ \t]*(妮丝|伊丝娜|奥罗拉|古兰)\s*[：:]/g;
+  const SPEAKER_TITLE_SUFFIX = '(?:(?![说道问答喊叫喝笑叹骂吼斥劝喃想写看听盯望瞧瞥走跑停站坐蹲拿递翻低抬转偏歪摇点眨皱抿轻小微微又也才刚却正还就都把被向朝对跟和与给在从到往来去])[\\u4e00-\\u9fff]{1,3})?';
+  const SPEAKER_LINE_RE = new RegExp('(?:^|\\n)[ \\t]*(?:\\*{1,2}|__)?(妮丝|伊丝娜|奥罗拉|古兰)' + SPEAKER_TITLE_SUFFIX + '(?:\\*{1,2}|__)?(?:\\s*[\\[【][^\\]】\\r\\n]{1,12}[\\]】])?(?:\\*{1,2}|__)?\\s*[：:]', 'g');
+  const SPEAKER_PREFIX_RE = new RegExp('^(?:\\*{1,2}|__)?(?:妮丝|伊丝娜|奥罗拉|古兰)' + SPEAKER_TITLE_SUFFIX + '(?:\\*{1,2}|__)?(?:\\s*[\\[【][^\\]】\\r\\n]{1,12}[\\]】])?(?:\\*{1,2}|__)?\\s*[：:](?:\\*{1,2}|__)?\\s*(?:[\\[【][^\\]】\\r\\n]{1,12}[\\]】]\\s*)?');
   const DIARY_CONTACT_RE = /(?:递过|递给|递来|翻开|翻看|翻阅|打开|借你看|给你看|凑过去看|摊开|展示)[^。！？\n]{0,18}(?:日记|手账|笔记|相册|小本子|本子|备忘录|随身本)|(?:日记|手账|笔记|相册|小本子|本子|备忘录|随身本)[^。！？\n]{0,12}(?:递过|递给|递来|翻开|翻看|翻阅|打开|借你看|给你看|摊开|展示)/;
   const DIARY_NEG_RE = /(?:没有|没能|未能|并未|不曾|别|不要|没打算|不想)[^，。！？\n]{0,6}(?:递过|递给|递来|翻开|翻看|翻阅|打开|摊开|展示)/;
   const OPP_REQUEST_SET = Object.freeze({ open: 1, accepted: 1, declined: 1, reschedule_declined: 1, withdrawn: 1 });
@@ -253,7 +255,7 @@
     SPEAKER_LINE_RE.lastIndex = 0;
     let hit;
     while ((hit = SPEAKER_LINE_RE.exec(visibleText)) !== null) pushCode(hit[1]);
-    return out.slice(0, 2);
+    return out;
   }
   function _hasSubstantiveProgress(basePatch, visibleText, speakers) {
     if (_isObj(basePatch)) {
@@ -261,6 +263,21 @@
       for (let i = 0; i < keys.length; i++) if (basePatch[keys[i]] !== undefined) return true;
     }
     return visibleText.length >= 45 && speakers.length > 0;
+  }
+  function _stripDialoguePrefix(line) {
+    const body = line.replace(SPEAKER_PREFIX_RE, '').trim();
+    return body.replace(/^([“"「『'])([^”"」』']+)([”"」』'])$/, '$2').trim();
+  }
+  function _pickVisibleSummaryLine(visibleText) {
+    const lines = visibleText.split(/\r?\n/).map(function (s) { return s.trim().replace(/^(?:>\s*|[-*]\s+)/, ''); }).filter(Boolean);
+    for (let i = 0; i < lines.length; i++) if (!SPEAKER_PREFIX_RE.test(lines[i]) && lines[i].length >= 10) return _cleanStr(lines[i], 96);
+    let firstAny = '';
+    for (let j = 0; j < lines.length; j++) {
+      const stripped = _stripDialoguePrefix(lines[j]);
+      if (!firstAny && stripped) firstAny = stripped;
+      if (stripped.length >= 6) return _cleanStr(stripped, 96);
+    }
+    return _cleanStr(firstAny, 96);
   }
   function _buildAutoMaterialSummary(basePatch, visibleText) {
     if (_isObj(basePatch)) {
@@ -272,8 +289,7 @@
       if (basePatch.crystal && basePatch.crystal.status) return '霜叶谷延时留影状态推进为 ' + basePatch.crystal.status;
       if (typeof basePatch.locationText === 'string' && basePatch.locationText.trim()) return '一同行至' + _cleanStr(basePatch.locationText, 64);
     }
-    const line = visibleText.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length >= 10; })[0] || '';
-    return _cleanStr(line.replace(/^[>*-]+\s*/, ''), 96);
+    return _pickVisibleSummaryLine(visibleText);
   }
   function _detectDiaryReadingOp(parentState, realm, visibleText, fallbackOwner) {
     const sents = visibleText.split(/[。！？!?\r\n]+/);
@@ -345,14 +361,28 @@
     return story.observations.some(function (o) { return o.side === otherRealm && o.warning; });
   }
   function _deriveNightKey(stateSnap) {
-    const dt = _cleanStr(stateSnap && stateSnap.dateText, 32);
+    const dt = _cleanStr(stateSnap && stateSnap.dateText, 32).replace(/\s*\d{1,2}[：:]\d{2}\s*/g, ' ').trim();
     if (dt) return dt;
     const mid = (stateSnap && stateSnap._meta && Number.isInteger(stateSnap._meta.messageId)) ? stateSnap._meta.messageId : 0;
     return 'n_' + Math.max(1, mid);
   }
-  function _pickShiftBlockReason(ctxText, cooldownActive, ui) {
+  function _isClockDaytime(timeText) {
+    const m = /(?:^|[^\d])([01]?\d|2[0-3])[：:]([0-5]\d)(?!\d)/.exec(String(timeText || ''));
+    if (!m) return null;
+    const hr = Number(m[1]);
+    return hr >= 6 && hr < 19;
+  }
+  function _resolveClockDaytime(st, p) {
+    const a = p ? _isClockDaytime(p.timeText || p.clockText) : null;
+    if (a !== null) return a;
+    const b = st ? _isClockDaytime(st.timeText) : null;
+    return b !== null ? b : (st ? _isClockDaytime(st.dateText) : null);
+  }
+  function _pickShiftBlockReason(stateSnap, cooldownActive, ui) {
+    const ctxText = (stateSnap.weather || '') + ' ' + (stateSnap.activity || '');
     if (DANGER_CUE_RE.test(ctxText)) return ui.blockDanger || '';
-    if (DAYTIME_CUE_RE.test(ctxText)) return ui.blockDaytime || '';
+    const byClock = _resolveClockDaytime(stateSnap, null);
+    if (byClock !== null ? byClock : DAYTIME_CUE_RE.test(ctxText)) return ui.blockDaytime || '';
     return cooldownActive ? (ui.blockCooldown || '') : '';
   }
   function _isShiftCooldownActive(story, stateSnap) {
@@ -364,7 +394,7 @@
     if (route.unlinked || story.fadeStage >= 4) return { unlocked: false, canShiftNow: false, cooldownActive: false, blockReason: ui.blockUnlinked || '' };
     if (act < 5 || !story.watchShiftUnlocked) return { unlocked: false, canShiftNow: false, cooldownActive: false, blockReason: ui.blockLocked || '' };
     const cooldownActive = _isShiftCooldownActive(story, stateSnap);
-    const reason = _pickShiftBlockReason((stateSnap.weather || '') + ' ' + (stateSnap.activity || ''), cooldownActive, ui);
+    const reason = _pickShiftBlockReason(stateSnap, cooldownActive, ui);
     return { unlocked: true, canShiftNow: !reason, cooldownActive: cooldownActive, blockReason: reason };
   }
   function _formatPausedOtherText(story, otherRealm, ui) {
@@ -500,9 +530,11 @@
     if (action === 'switch_epilogue_side') return { targetSide: p.targetRealm || p.targetSide };
     if (action !== 'shift_watch') return p;
     const ctxText = (st.weather || '') + ' ' + (st.activity || '');
+    const byClock = _resolveClockDaytime(st, p);
+    const isDaytime = byClock !== null ? byClock : DAYTIME_CUE_RE.test(ctxText);
     return {
       deliberate: p.deliberate !== false,
-      isNight: typeof p.isNight === 'boolean' ? p.isNight : !DAYTIME_CUE_RE.test(ctxText),
+      isNight: typeof p.isNight === 'boolean' ? p.isNight : !isDaytime,
       inDanger: typeof p.inDanger === 'boolean' ? p.inDanger : DANGER_CUE_RE.test(ctxText),
       nightKey: _cleanStr(p.nightKey, 32) || _resolveDefaultNightKey(st),
       targetBusyNight: _isKeepNightRequested(p),

@@ -1,8 +1,8 @@
 /**
  * @module      okh_ui_zero
- * @updated     2026-12-24 19:16
+ * @updated     2026-12-26 15:28
  * @status      active
- * @reason      加固零楼子页窄屏返回按钮显隐、费用确认弹窗关闭清理与悬浮入场徽章避让酒馆顶栏拖拽下限，并移除头注释中的尖括号标签字面量
+ * @reason      1.1.0 R28.2：轻版零楼封面与 #0 顶部栏统一接入宿主三阶文件选择器 onPickAndImportPack（原生支持 TT 酒馆 Tauri 2 对话框，保留拖拽兜底并移除覆盖层代码瘦身）
  * @deps        OKH.stage
  * @provides    { createZero }
  */
@@ -59,11 +59,28 @@ OKH.zero = (function () {
     }
 
     // 为已启程会话重开序幕页时补充右上角「返回剧场」胶囊样式（仅在标题首页显示，进入自设/指南子页时自动隐藏防窄屏顶栏重叠）
+    const isLitePack = Boolean(initPayload && initPayload.packMode === 'lite');
+    const packCss = isLitePack
+      ? ('\n#hostPackBox{width:100%;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:2px}' +
+        '#hostPackBtn{width:100%;max-width:100%;min-height:40px;padding:7px 14px;border-radius:10px;border:1px solid #f7d8a3b8;' +
+        'background:linear-gradient(120deg,#1a3356e6,#0d1f3ae6);color:#ffe7b5;font-size:clamp(14px,1.02vw,17px);letter-spacing:.08em;box-shadow:0 4px 14px #040d1e66}' +
+        '#hostPackBtn:hover:not(:disabled){border-color:#ffefc9;background:linear-gradient(120deg,#254572f0,#132a4cf0);color:#ffefc9;filter:brightness(1.08)}' +
+        '#hostPackBtn.is-ready{border-color:#93dcb788;background:linear-gradient(120deg,#112d3be0,#0b1e2ee0);color:#c9f0db;box-shadow:0 3px 10px #040d1e48}' +
+        '#hostPackBtn:disabled{opacity:.66;cursor:wait}' +
+        '#hostPackNote{width:100%;max-width:100%;font-size:12px;line-height:1.45;color:#c9d6e7;letter-spacing:.02em;text-align:center;text-shadow:0 1px 6px #07152a}' +
+        '#hostPackNote.is-err{color:#ffd0b0}' +
+        '#zero.is-dragover::after{content:"松手即可导入离线图包 (.okhp)";position:fixed;inset:14px;z-index:20;display:grid;place-items:center;border:2px dashed #ffe6b2;border-radius:16px;background:#07162cd9;color:#ffefc9;font-size:clamp(16px,1.6vw,22px);letter-spacing:.12em;pointer-events:none}' +
+        '#signed{top:calc(100% + 6px)}' +
+        '@media(max-aspect-ratio:6/5),(max-width:720px) and (min-height:570px){#signed{top:calc(100% + 4px)}}' +
+        '@media(max-height:640px) and (orientation:portrait){#hostPackBox{gap:4px}#hostPackBtn{min-height:35px;padding:5px 12px;font-size:13.5px}#hostPackNote{font-size:11px;line-height:1.35}}' +
+        '@media(max-height:500px){#hostPackBox{gap:3px;margin-top:0}#hostPackBtn{min-height:32px;padding:4px 10px;font-size:13px}#hostPackNote{font-size:10.5px;line-height:1.3}#signed{top:calc(100% + 3px);font-size:12px}}')
+      : '';
     const extraCss = '\n#hostReturn{position:absolute;z-index:5;top:calc(var(--edge) + 18px);right:calc(var(--edge) + 72px);' +
       'height:42px;padding:0 16px;border-radius:21px;background:#07162cd9;border:1px solid #ffe5af9e;' +
       'color:#ffecc6;font-size:14px;letter-spacing:.08em;backdrop-filter:blur(5px)}' +
       '#zero:not([data-page=home]) #hostReturn{display:none}' +
-      '@media(max-width:720px){#hostReturn{top:calc(var(--edge) + 16px);right:calc(var(--edge) + 60px);height:36px;padding:0 12px;font-size:13px}}';
+      '@media(max-width:720px){#hostReturn{top:calc(var(--edge) + 16px);right:calc(var(--edge) + 60px);height:36px;padding:0 12px;font-size:13px}}' +
+      packCss;
 
     const payloadJson = JSON.stringify(initPayload).replace(/<\//g, '<\\/');
     const openingJson = JSON.stringify(zero.opening || '').replace(/<\//g, '<\\/');
@@ -116,6 +133,128 @@ OKH.zero = (function () {
       '  } catch (e) {}',
       '})();'
     ].join('\n');
+
+    const packLines = isLitePack ? [
+      '  if (cfg.packMode === "lite") {',
+      '    var homeNav = root.querySelector("#home nav");',
+      '    if (homeNav) {',
+      '      var packBox = document.createElement("div");',
+      '      packBox.id = "hostPackBox";',
+      '      var packBtn = document.createElement("button");',
+      '      packBtn.type = "button"; packBtn.id = "hostPackBtn";',
+      '      var packNote = document.createElement("p");',
+      '      packNote.id = "hostPackNote";',
+      '      var packLoadedNow = Boolean(cfg.packLoaded);',
+      '      try {',
+      '        var initBridge = window.parent && window.parent.__OKH_ZERO_HOST__;',
+      '        if (initBridge && initBridge.token === cfg.token && typeof initBridge.getPackStatus === "function") {',
+      '          var livePk = initBridge.getPackStatus();',
+      '          if (livePk && typeof livePk.loaded === "boolean") packLoadedNow = livePk.loaded;',
+      '        }',
+      '      } catch (e) {}',
+      '      var packBusy = false;',
+      '      var packToastTimer = 0;',
+      '      function showPackToast(msg) {',
+      '        var t = document.getElementById("toast");',
+      '        if (!t) return;',
+      '        clearTimeout(packToastTimer);',
+      '        t.textContent = msg || "";',
+      '        if (msg) packToastTimer = setTimeout(function(){ t.textContent = ""; }, 2800);',
+      '      }',
+      '      function applyPackUi(loaded, errMsg) {',
+      '        packLoadedNow = Boolean(loaded);',
+      '        packBtn.disabled = packBusy;',
+      '        packBtn.classList.toggle("is-ready", !packBusy && packLoadedNow);',
+      '        if (packBusy) {',
+      '          packBtn.textContent = "正在导入图包…";',
+      '          packNote.classList.remove("is-err");',
+      '          packNote.textContent = "正在解析并缓存至本机，请稍候…";',
+      '        } else if (errMsg) {',
+      '          packBtn.textContent = packLoadedNow ? "✓ 图包已就绪（点击可更换）" : "导入离线图包";',
+      '          packNote.classList.add("is-err");',
+      '          packNote.textContent = errMsg;',
+      '        } else if (packLoadedNow) {',
+      '          packBtn.textContent = "✓ 图包已就绪（点击可更换）";',
+      '          packNote.classList.remove("is-err");',
+      '          packNote.textContent = "图包已缓存至本机，下次开启无需重复导入";',
+      '        } else {',
+      '          packBtn.textContent = "导入离线图包";',
+      '          packNote.classList.remove("is-err");',
+      '          packNote.textContent = "轻版推荐：直接将 frost_pack_v2.okhp 拖到本画面松手导入（网页酒馆亦可点击选择）";',
+      '        }',
+      '      }',
+      '      window.__OKH_ZERO_SET_PACK__ = function(st) {',
+      '        if (!st || typeof st !== "object") return;',
+      '        if (typeof st.busy === "boolean") {',
+      '          packBusy = st.busy;',
+      '        } else if (packBusy) {',
+      '          return;',
+      '        }',
+      '        var nextLoaded = typeof st.loaded === "boolean" ? st.loaded : packLoadedNow;',
+      '        var nextErr = typeof st.errMsg === "string" ? st.errMsg : "";',
+      '        applyPackUi(nextLoaded, nextErr);',
+      '        if (typeof st.toastMsg === "string" && st.toastMsg) showPackToast(st.toastMsg);',
+      '      };',
+      '      applyPackUi(packLoadedNow, "");',
+      '      packBtn.addEventListener("click", function() {',
+      '        if (packBusy) return;',
+      '        var bridge = window.parent && window.parent.__OKH_ZERO_HOST__;',
+      '        if (!bridge || bridge.token !== cfg.token || typeof bridge.onPickAndImportPack !== "function") {',
+      '          showPackToast("当前暂不支持导入");',
+      '          return;',
+      '        }',
+      '        Promise.resolve(bridge.onPickAndImportPack()).catch(function() {',
+      '          packBusy = false;',
+      '          applyPackUi(packLoadedNow, "读取图包文件失败，请重试");',
+      '          showPackToast("读取图包文件失败，请重试");',
+      '        });',
+      '      });',
+      '      function readDropBuf(file) {',
+      '        if (file && typeof file.arrayBuffer === "function") return file.arrayBuffer();',
+      '        return new Promise(function(resolve, reject) {',
+      '          var fr = new FileReader();',
+      '          fr.onload = function(){ resolve(fr.result); };',
+      '          fr.onerror = function(){ reject(new Error("read_failed")); };',
+      '          fr.readAsArrayBuffer(file);',
+      '        });',
+      '      }',
+      '      root.addEventListener("dragover", function(ev) { if (root.dataset.page === "home") { ev.preventDefault(); root.classList.add("is-dragover"); } });',
+      '      root.addEventListener("dragleave", function(ev) { if (!ev || ev.target === root) root.classList.remove("is-dragover"); });',
+      '      root.addEventListener("drop", function(ev) {',
+      '        root.classList.remove("is-dragover");',
+      '        if (root.dataset.page !== "home" || packBusy) return;',
+      '        var file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];',
+      '        if (!file) return;',
+      '        ev.preventDefault();',
+      '        packBusy = true;',
+      '        applyPackUi(packLoadedNow, "");',
+      '        readDropBuf(file).then(function(buf) {',
+      '          var bridge = window.parent && window.parent.__OKH_ZERO_HOST__;',
+      '          if (!bridge || bridge.token !== cfg.token || typeof bridge.onImportPack !== "function") return { ok: false, reason: "当前暂不支持导入" };',
+      '          return Promise.resolve(bridge.onImportPack(buf));',
+      '        }).then(function(res) {',
+      '          packBusy = false;',
+      '          if (res && res.ok) {',
+      '            applyPackUi(true, "");',
+      '            showPackToast("图包导入成功，已缓存至本机");',
+      '          } else {',
+      '            var msg = (res && res.reason) || "图包导入失败，请确认文件是否正确";',
+      '            applyPackUi(packLoadedNow, msg);',
+      '            showPackToast(msg);',
+      '          }',
+      '        }).catch(function() {',
+      '          packBusy = false;',
+      '          applyPackUi(packLoadedNow, "读取图包文件失败，请重试");',
+      '          showPackToast("读取图包文件失败，请重试");',
+      '        });',
+      '      });',
+      '      packBox.append(packBtn, packNote);',
+      '      var signedEl = document.getElementById("signed");',
+      '      if (signedEl && signedEl.parentNode === homeNav) homeNav.insertBefore(packBox, signedEl);',
+      '      else homeNav.appendChild(packBox);',
+      '    }',
+      '  }',
+    ] : [];
 
     // 后置桥接：注册 frostleaf:begin / frostleaf:restore 同步接管事件、动态称呼占位提示与 D70 额外请求确认说明
     const postBootstrap = [
@@ -191,12 +330,13 @@ OKH.zero = (function () {
       '      }',
       '    });',
       '  }',
+    ].concat(packLines, [
       '  if (cfg.initialPage && cfg.initialPage !== "home") {',
       '    var targetBtn = root.querySelector(\'[data-go="\' + cfg.initialPage + \'"]\');',
       '    if (targetBtn) targetBtn.click();',
       '  }',
       '})();'
-    ].join('\n');
+    ]).join('\n');
 
     // 严禁在随卡脚本源码（含注释）中出现连续的 HTML 脚本闭合标签字面量：酒馆助手将脚本直接插在模块标签内，任何闭合字面量均会被 HTML 分词器提前截断
     const TAG_COMMENT_OPEN = '<' + '!--\n';
@@ -388,10 +528,14 @@ OKH.zero = (function () {
   function createZero(win, doc, assets, hooks) {
     let wrap = null;
     let iframe = null;
+    let frameImporting = false;
     let closeTimer = 0;
     let activeToken = '';
     let bannerEl = null;
     let bannerSig = '';
+    let bannerImporting = false;
+    let bannerPackMsg = '';
+    let lastPackStatus = null;
 
     const enterBadge = _createDraggableEnterBadge(win, doc, assets, {
       initialPos: hooks.initialEnterPos || null,
@@ -407,6 +551,7 @@ OKH.zero = (function () {
     function _destroyFrameNow() {
       win.clearTimeout(closeTimer);
       closeTimer = 0;
+      frameImporting = false;
       if (win.__OKH_ZERO_HOST__ && win.__OKH_ZERO_HOST__.token === activeToken) {
         win.__OKH_ZERO_HOST__ = null;
       }
@@ -423,6 +568,38 @@ OKH.zero = (function () {
       doc.body.classList.remove('okh-zero-open');
     }
 
+    function _pickAndImportFromFrame() {
+      if (frameImporting) return Promise.resolve({ ok: false, cancelled: true });
+      if (typeof hooks.onPickAndImportPack !== 'function') {
+        const msg = '当前暂不支持导入';
+        _pushPackToFrame({ busy: false, errMsg: msg, toastMsg: msg });
+        return Promise.resolve({ ok: false, reason: msg });
+      }
+      const prevLoaded = Boolean((assets && assets.packStatus && assets.packStatus().loaded) || (lastPackStatus && lastPackStatus.loaded));
+      return Promise.resolve(hooks.onPickAndImportPack(function () {
+        frameImporting = true;
+        _pushPackToFrame({ busy: true, loaded: prevLoaded });
+      })).then(function (res) {
+        frameImporting = false;
+        if (!res || res.cancelled) return res || { ok: false, cancelled: true };
+        if (res.ok) {
+          const cur = (assets && typeof assets.packStatus === 'function') ? assets.packStatus() : { mode: 'lite', loaded: true };
+          lastPackStatus = Object.assign({}, cur, { loaded: true });
+          bannerPackMsg = '';
+          _pushPackToFrame({ busy: false, loaded: true, errMsg: '', toastMsg: '图包导入成功，已缓存至本机' });
+        } else {
+          const msg = res.reason || '图包导入失败，请确认文件是否正确';
+          _pushPackToFrame({ busy: false, loaded: prevLoaded, errMsg: msg, toastMsg: msg });
+        }
+        return res;
+      }).catch(function () {
+        frameImporting = false;
+        const msg = '读取图包文件失败，请重试';
+        _pushPackToFrame({ busy: false, loaded: prevLoaded, errMsg: msg, toastMsg: msg });
+        return { ok: false, reason: msg };
+      });
+    }
+
     /**
      * 打开零楼全屏隔离沙箱（home 标题页 / profile 我的自设 / guide 旅途指南）
      */
@@ -432,6 +609,11 @@ OKH.zero = (function () {
       _destroyFrameNow();
 
       const state = snap || {};
+      const pk = (assets && typeof assets.packStatus === 'function') ? assets.packStatus() : null;
+      const packMode = state.packMode || (pk && pk.mode) || 'full';
+      const packLoaded = state.packLoaded !== undefined ? Boolean(state.packLoaded) : Boolean(pk ? pk.loaded : true);
+      const packId = state.packId || (pk && pk.packId) || '';
+      lastPackStatus = { mode: packMode, loaded: packLoaded, packId: packId };
       activeToken = 'zf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
       win.__OKH_ZERO_HOST__ = {
         token: activeToken,
@@ -447,6 +629,16 @@ OKH.zero = (function () {
         onRestore: function () {
           if (hooks.onRestore) hooks.onRestore();
         },
+        getPackStatus: function () {
+          if (assets && typeof assets.packStatus === 'function') return assets.packStatus();
+          return lastPackStatus || { mode: packMode, loaded: packLoaded, packId: packId };
+        },
+        onPickAndImportPack: _pickAndImportFromFrame,
+        onImportPack: function (buf) {
+          return hooks.onImportPack
+            ? Promise.resolve(hooks.onImportPack(buf))
+            : Promise.resolve({ ok: false, reason: '当前暂不支持导入' });
+        },
         onClose: function () {
           close(false);
           if (hooks.onClose) hooks.onClose();
@@ -459,6 +651,51 @@ OKH.zero = (function () {
       iframe.id = 'okh-zero-frame';
       iframe.title = '霜叶谷的初雪 · 序幕与自设';
       iframe.setAttribute('allowtransparency', 'true');
+
+      if (packMode === 'lite') {
+        wrap.addEventListener('dragover', function (ev) {
+          if (ev && ev.preventDefault) ev.preventDefault();
+          wrap.classList.add('is-dragover');
+        });
+        wrap.addEventListener('dragleave', function (ev) {
+          if (!ev || ev.target === wrap) wrap.classList.remove('is-dragover');
+        });
+        wrap.addEventListener('drop', function (ev) {
+          wrap.classList.remove('is-dragover');
+          if (frameImporting) return;
+          const file = ev && ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+          if (!file) return;
+          if (ev.preventDefault) ev.preventDefault();
+          const prevLoaded = Boolean((assets && assets.packStatus && assets.packStatus().loaded) || (lastPackStatus && lastPackStatus.loaded));
+          frameImporting = true;
+          _pushPackToFrame({ busy: true, loaded: prevLoaded });
+          _readFileBuffer(file).then(function (buf) {
+            return hooks.onImportPack ? Promise.resolve(hooks.onImportPack(buf)) : { ok: false, reason: '当前暂不支持导入' };
+          }).then(function (res) {
+            frameImporting = false;
+            if (res && res.ok) {
+              const cur = (assets && typeof assets.packStatus === 'function') ? assets.packStatus() : { mode: 'lite', loaded: true };
+              lastPackStatus = Object.assign({}, cur, { loaded: true });
+              bannerPackMsg = '';
+              _pushPackToFrame({ busy: false, loaded: true, errMsg: '', toastMsg: '图包导入成功，已缓存至本机' });
+            } else {
+              const msg = (res && res.reason) || '图包导入失败，请确认文件是否正确';
+              _pushPackToFrame({ busy: false, loaded: prevLoaded, errMsg: msg, toastMsg: msg });
+            }
+          }).catch(function () {
+            frameImporting = false;
+            const msg = '读取图包文件失败，请重试';
+            _pushPackToFrame({ busy: false, loaded: prevLoaded, errMsg: msg, toastMsg: msg });
+          });
+        });
+      }
+
+      const frameRef = iframe;
+      frameRef.addEventListener('load', function () {
+        if (frameRef !== iframe) return;
+        const curPk = (assets && typeof assets.packStatus === 'function') ? assets.packStatus() : lastPackStatus;
+        _pushPackToFrame(curPk);
+      });
       iframe.srcdoc = _buildZeroSrcdoc(assets, {
         token: activeToken,
         initialPage: initialPage || 'home',
@@ -466,12 +703,32 @@ OKH.zero = (function () {
         about: state.about || '',
         earlyNotes: Boolean(state.earlyNotes),
         hostUserName: state.hostUserName || '',
-        alreadyBegun: Boolean(state.alreadyBegun)
+        alreadyBegun: Boolean(state.alreadyBegun),
+        packMode: packMode,
+        packLoaded: packLoaded,
+        packId: packId
       });
 
       doc.body.classList.add('okh-zero-open');
       enterBadge.setVisible(false);
       return true;
+    }
+
+    function _pushPackToFrame(status) {
+      if (!iframe || !iframe.contentWindow) return;
+      try {
+        if (typeof iframe.contentWindow.__OKH_ZERO_SET_PACK__ === 'function') {
+          iframe.contentWindow.__OKH_ZERO_SET_PACK__(status || {});
+        }
+      } catch (err) {
+        // 沙盒切换时忽略
+      }
+    }
+
+    function syncPackState(status) {
+      lastPackStatus = status ? Object.assign({}, status) : null;
+      bannerPackMsg = '';
+      if (!frameImporting) _pushPackToFrame(lastPackStatus);
     }
 
     /**
@@ -487,6 +744,16 @@ OKH.zero = (function () {
       wrap.classList.add('closing');
       doc.body.classList.remove('okh-zero-open');
       closeTimer = win.setTimeout(_destroyFrameNow, 250);
+    }
+
+    function _readFileBuffer(file) {
+      if (file && typeof file.arrayBuffer === 'function') return file.arrayBuffer();
+      return new Promise(function (resolve, reject) {
+        const fr = new win.FileReader();
+        fr.onload = function () { resolve(fr.result); };
+        fr.onerror = function () { reject(new Error('read_failed')); };
+        fr.readAsArrayBuffer(file);
+      });
     }
 
     /**
@@ -505,13 +772,21 @@ OKH.zero = (function () {
         return;
       }
 
+      const pk = (assets && typeof assets.packStatus === 'function') ? assets.packStatus() : null;
       const displayName = (snap && snap.displayName) || '你';
       const bio = (snap && snap.about) ? String(snap.about).replace(/\s+/g, ' ').trim() : '';
       const bioShort = bio
         ? (bio.length > 26 ? bio.slice(0, 26) + '…' : bio)
         : '二阶正规冒险者 · 可随时补充本局自设';
       const isOff = Boolean(snap && snap.layoutOff);
-      const nextSig = displayName + '|' + bioShort + '|' + (isOff ? 'off' : 'on');
+      const packMode = (snap && snap.packMode) || (pk && pk.mode) || 'full';
+      const packLoaded = (snap && snap.packLoaded !== undefined) ? Boolean(snap.packLoaded) : Boolean(pk ? pk.loaded : true);
+      const isLite = packMode === 'lite';
+      const nextSig = [
+        displayName, bioShort, isOff ? 'off' : 'on',
+        isLite ? 'lite' : 'full', packLoaded ? '1' : '0',
+        bannerImporting ? 'busy' : 'idle', bannerPackMsg
+      ].join('|');
 
       if (!bannerEl || bannerEl.parentNode !== block) {
         if (bannerEl) bannerEl.remove();
@@ -541,10 +816,49 @@ OKH.zero = (function () {
       coverBtn.type = 'button';
       coverBtn.onclick = function () { if (hooks.onOpenZero) hooks.onOpenZero('home'); };
 
+      if (isLite) {
+        const packCls = 'okh-zero-chip okh-zero-pack' + (!bannerImporting && packLoaded ? ' is-ready' : '');
+        const packLabel = bannerImporting ? '导入中…' : (packLoaded ? '图包已就绪' : '导入图包');
+        const packBtn = _el(doc, acts, 'button', packCls, packLabel);
+        packBtn.type = 'button';
+        packBtn.disabled = bannerImporting;
+        packBtn.title = packLoaded ? '图包已缓存至本机，点击可更换' : '一键导入配套 .okhp 离线图包';
+        packBtn.onclick = function () {
+          if (bannerImporting) return;
+          if (typeof hooks.onPickAndImportPack !== 'function') {
+            bannerPackMsg = '当前暂不支持导入';
+            syncFloorBanner(chatEl, snap);
+            return;
+          }
+          Promise.resolve(hooks.onPickAndImportPack(function () {
+            bannerImporting = true;
+            bannerPackMsg = '';
+            syncFloorBanner(chatEl, snap);
+          })).then(function (res) {
+            bannerImporting = false;
+            if (!res || res.cancelled) {
+              syncFloorBanner(chatEl, snap);
+              return;
+            }
+            const okNow = Boolean(res.ok);
+            bannerPackMsg = okNow ? '' : (res.reason || '图包导入失败，请确认文件是否正确');
+            syncFloorBanner(chatEl, Object.assign({}, snap || {}, { packMode: 'lite', packLoaded: okNow ? true : packLoaded }));
+          }).catch(function () {
+            bannerImporting = false;
+            bannerPackMsg = '读取图包文件失败，请重试';
+            syncFloorBanner(chatEl, snap);
+          });
+        };
+      }
+
       if (isOff) {
         const enterBtn = _el(doc, acts, 'button', 'okh-zero-chip okh-zero-enter', '进入剧场');
         enterBtn.type = 'button';
         enterBtn.onclick = function () { if (hooks.onEnterTheater) hooks.onEnterTheater(); };
+      }
+
+      if (isLite && bannerPackMsg) {
+        _el(doc, bannerEl, 'small', 'okh-zero-pack-msg', bannerPackMsg);
       }
     }
 
@@ -558,6 +872,9 @@ OKH.zero = (function () {
 
     function destroy() {
       _destroyFrameNow();
+      bannerImporting = false;
+      bannerPackMsg = '';
+      lastPackStatus = null;
       if (bannerEl) {
         bannerEl.remove();
         bannerEl = null;
@@ -573,6 +890,7 @@ OKH.zero = (function () {
       open: open,
       close: close,
       isOpen: isOpen,
+      syncPackState: syncPackState,
       syncFloorBanner: syncFloorBanner,
       syncEnterBadge: syncEnterBadge,
       onResize: onResize,

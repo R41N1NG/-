@@ -1,8 +1,8 @@
 /**
  * @module      sm_guard
- * @updated     2026-12-25 20:20
+ * @updated     2026-12-26 11:25
  * @status      active
- * @reason      扩展 onPromptReady 兼容 eventData.chat / messages / prompt(数组) / tools 及 (data, dryRun) 双参，支持多钩子幂等清洗与同载荷审计合并
+ * @reason      R26 加固：_writeMessageText 面对多模态数组型 msg.content 时保留原有非文本块（如 image_url / image），仅更新文本项；兼顾 onPromptReady 多钩子幂等清洗与同载荷审计合并
  * @deps        sm_locator, sm_inject, sm_schema, sm_lore, sm_events
  * @provides    { createRequestGuard }
  */
@@ -127,33 +127,37 @@
     if (typeof msg.content === 'string') return msg.content;
     if (Array.isArray(msg.content)) {
       const parts = [];
-      for (let i = 0; i < msg.content.length; i++) {
-        if (msg.content[i] && typeof msg.content[i].text === 'string') parts.push(msg.content[i].text);
-      }
+      for (let i = 0; i < msg.content.length; i++) if (msg.content[i] && typeof msg.content[i].text === 'string') parts.push(msg.content[i].text);
       return parts.join('\n');
     }
     return typeof msg.mes === 'string' ? msg.mes : '';
   }
-
+  function _replaceContentParts(parts, nextText) {
+    const out = [];
+    let placed = false;
+    for (let i = 0; i < parts.length; i++) {
+      const it = parts[i];
+      if (it && typeof it.text === 'string') {
+        if (!placed && nextText) { out.push(Object.assign({}, it, { text: nextText })); placed = true; }
+      } else if (it !== undefined) out.push(it);
+    }
+    if (!placed && (nextText || !out.length)) out.push({ type: 'text', text: nextText });
+    return out;
+  }
   function _writeMessageText(msg, nextText) {
     if (!msg || typeof msg !== 'object') return;
-    if (typeof msg.content === 'string' || msg.content !== undefined) {
-      msg.content = Array.isArray(msg.content) ? [{ type: 'text', text: nextText }] : nextText;
-      return;
-    }
+    if (Array.isArray(msg.content)) { msg.content = _replaceContentParts(msg.content, nextText); return; }
+    if (typeof msg.content === 'string' || msg.content !== undefined) { msg.content = nextText; return; }
     msg.mes = nextText;
   }
-
   function _isQuietRequest(normType, genOpts) {
     if (normType === 'quiet') return true;
     return Boolean(genOpts && typeof genOpts === 'object' && genOpts.quiet_prompt && !genOpts.quietToLoud);
   }
-
   function _classifyRequestKind(normType, genOpts, dryRun) {
     if (Boolean(dryRun)) return 'dry_run';
     return NS.inject.isEligibleGenerationKind(normType, false, _isQuietRequest(normType, genOpts)) ? 'main' : 'extra';
   }
-
   function _isTopicRefused(userText, customPattern) {
     const text = typeof userText === 'string' ? userText.trim() : '';
     if (!text) return false;

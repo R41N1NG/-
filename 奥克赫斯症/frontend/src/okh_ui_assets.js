@@ -1,8 +1,8 @@
 /**
  * @module      okh_ui_assets
- * @updated     2026-12-25 19:45
+ * @updated     2026-12-26 13:52
  * @status      active
- * @reason      升级 v0.9 按需密封解码：新增 defaultItems() 返回第二生活侧密封基准随身物品并在切回 r1 时即时清空防残留
+ * @reason      1.1.0 R27 合拢：保留 WebP v2 / 103 套换装 / frost_pack_v2 解码，合入 R26 speakerCodeOf 无剧透短称谓后缀匹配
  * @provides    { createAssetIndex }
  */
 OKH.assets = (function () {
@@ -504,13 +504,27 @@ OKH.assets = (function () {
     function decor(name) {
       return (data.decor && data.decor[name]) || '';
     }
+    const aliasKeysSorted = Object.keys(aliasToCode)
+      .filter(function (k) { return !/^c\d+$/.test(k); })
+      .sort(function (a, b) { return b.length - a.length; });
+    const SAFE_TITLE_SUFFIX_RE = /^(?![\u4e00-\u9fff]{0,2}[说道问答喊叫喝笑叹骂吼斥劝喃想写语声着了过起下完住])(?![沉冷柔温轻低高急忙缓慢微偷暗强忍挑皱眨眯抿咬勾扬偏歪抬转摇点看听盯望瞧瞥走跑停站坐蹲拿递翻拉推抓握抱把被向朝对跟和与给在从到往来去又也才刚却正还就都])[\u4e00-\u9fff]{1,3}$/;
+
     function zeroBundle() {
       return data.zero || null;
     }
     function speakerCodeOf(rawName) {
       if (!rawName) return '';
       const key = String(rawName).replace(/^\*+|\*+$/g, '').trim();
-      return aliasToCode[key] || '';
+      if (!key) return '';
+      if (aliasToCode[key]) return aliasToCode[key];
+      for (let i = 0; i < aliasKeysSorted.length; i++) {
+        const base = aliasKeysSorted[i];
+        if (key.length > base.length && key.indexOf(base) === 0) {
+          const tail = key.slice(base.length);
+          if (SAFE_TITLE_SUFFIX_RE.test(tail)) return aliasToCode[base];
+        }
+      }
+      return '';
     }
 
     function buildDynamicCss() {

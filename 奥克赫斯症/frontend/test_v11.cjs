@@ -53,7 +53,8 @@ function _stRegexFromString(input) {
 
 function _createFakeEnv(opts) {
   const o = opts || {};
-  const cardJson = JSON.parse(fs.readFileSync(path.join(OUT, CARD_BASENAME + '.json'), 'utf8'));
+  const cardBase = o.cardBasename || CARD_BASENAME;
+  const cardJson = JSON.parse(fs.readFileSync(path.join(OUT, cardBase + '.json'), 'utf8'));
   const byId = new Map();
   const rafQueue = [];
   const hostBus = {};
@@ -125,7 +126,15 @@ function _createFakeEnv(opts) {
       const parts = String(sel).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
       const matchOne = function (n, s) {
         if (s === '.mes') return String(n.className).split(/\s+/).includes('mes');
+        if (s === '.mes[mesid="0"]') return String(n.className).split(/\s+/).includes('mes') && n.attrs.mesid === '0';
+        if (s === '.mes_block') return String(n.className).split(/\s+/).includes('mes_block');
         if (s === '.mes_text') return String(n.className).split(/\s+/).includes('mes_text');
+        if (s === '.okh-zero-bar') return String(n.className).split(/\s+/).includes('okh-zero-bar');
+        if (s === '.okh-zero-pack') return String(n.className).split(/\s+/).includes('okh-zero-pack');
+        if (s === '.okh-zero-pack-file') return String(n.className).split(/\s+/).includes('okh-zero-pack-file');
+        if (s === '.okh-zero-pack-msg') return String(n.className).split(/\s+/).includes('okh-zero-pack-msg');
+        if (s === '.okh-pack-fold') return String(n.className).split(/\s+/).includes('okh-pack-fold');
+        if (s === '.okh-resume-dialog') return String(n.className).split(/\s+/).includes('okh-resume-dialog');
         if (s === '.custom-okh-line[data-who]') return String(n.className).split(/\s+/).includes('custom-okh-line') && n.attrs['data-who'] !== undefined;
         if (s === '.okh-line[data-who]') return String(n.className).split(/\s+/).includes('okh-line') && n.attrs['data-who'] !== undefined;
         if (s === '.okh-mark-thumb') return String(n.className).split(/\s+/).includes('okh-mark-thumb');
@@ -137,6 +146,7 @@ function _createFakeEnv(opts) {
         if (s === '.okh-whisper-head') return String(n.className).split(/\s+/).includes('okh-whisper-head');
         if (s === '.okh-whisper-panel') return String(n.className).split(/\s+/).includes('okh-whisper-panel');
         if (s === '.okh-whisper-ava') return String(n.className).split(/\s+/).includes('okh-whisper-ava');
+        if (s === '.okh-diary-consent') return String(n.className).split(/\s+/).includes('okh-diary-consent');
         if (s === 'details[open]') return n.tagName === 'DETAILS' && Boolean(n.open);
         if (s === 'details') return n.tagName === 'DETAILS';
         if (s === 'img.on') return n.tagName === 'IMG' && n.classList.contains('on');
@@ -209,14 +219,17 @@ function _createFakeEnv(opts) {
   const uiBox = {
     window: fakeWin, document: doc, OKH: { CSS: '' },
     Object: Object, Array: Array, String: String, Number: Number, Boolean: Boolean, RegExp: RegExp, Math: Math,
-    Set: Set, Map: Map, Promise: Promise, JSON: JSON, Date: Date, Uint8Array: Uint8Array, TextDecoder: TextDecoder, encodeURIComponent: encodeURIComponent
+    Set: Set, Map: Map, Promise: Promise, JSON: JSON, Date: Date, ArrayBuffer: ArrayBuffer, DataView: DataView, Uint8Array: Uint8Array, TextDecoder: TextDecoder, encodeURIComponent: encodeURIComponent
   };
   vm.createContext(uiBox);
   for (const mod of UI_MODULES) vm.runInContext(fs.readFileSync(path.join(SRC, mod), 'utf8'), uiBox, { filename: mod });
 
   async function flush() {
-    for (let i = 0; i < 4; i++) await Promise.resolve();
-    while (rafQueue.length) rafQueue.shift()();
+    for (let round = 0; round < 3; round++) {
+      for (let i = 0; i < 16; i++) await Promise.resolve();
+      await new Promise(function (r) { setImmediate(r); });
+      while (rafQueue.length) rafQueue.shift()();
+    }
   }
   function visTxt(n) { if (!n || n.hidden) return ''; return (n._text || '') + (n.children || []).map(visTxt).join('\n'); }
   function findBtns(n, acc) { const o2 = acc || []; if (n && n.tagName === 'BUTTON') o2.push(n); ((n && n.children) || []).forEach(function (c) { findBtns(c, o2); }); return o2; }
@@ -253,7 +266,35 @@ function _testGroup1RegexesAndZeroPollution() {
   assert.equal('前文<okh_whisper>心声</okh_whisper>后文'.replace(_stRegexFromString(whisperPrune.findRegex), ''), '前文后文');
   assert.equal('前文<okh_sparks>1. 起笔</okh_sparks>后文'.replace(_stRegexFromString(sparksStrip.findRegex), ''), '前文后文');
 
-  // 纯函数解析层零污染：心声与灵感里的假角色/假地名/假时钟/假结缘均不得污染
+  // R26 对白正则 1–4 称谓后缀与神情括号前置兼容及零误伤核验
+  for (const goodCase of [
+    ['古兰教授：[认真]“先把这组数据再核一遍。”', 'c4', '认真', '古兰教授'],
+    ['古兰主任：[微笑]“今晚辛苦了。”', 'c4', '微笑', '古兰主任'],
+    ['古兰师傅：[平静]“收势稳住。”', 'c4', '平静', '古兰师傅'],
+    ['奥罗拉护士长：[微笑]“别忘了按时吃晚饭。”', 'c3', '微笑', '奥罗拉护士长'],
+    ['奥罗拉姐：[微笑]“坐下歇会儿吧。”', 'c3', '微笑', '奥罗拉姐'],
+    ['伊丝娜姐：[坏笑]“怎么这就脸红了？”', 'c2', '坏笑', '伊丝娜姐'],
+    ['妮丝[微笑]：“哥哥快看！”', 'c1', '微笑', '妮丝'],
+    ['**妮丝[害羞]**：（小声）“别盯着我看……”', 'c1', '害羞', '妮丝']
+  ]) {
+    const out = applyMd(goodCase[0]);
+    assert.match(out, new RegExp('class="okh-line" data-okh-dlg="1" data-who="' + goodCase[1] + '" data-emo="' + goodCase[2] + '"'), '对白正则须命中变体: ' + goodCase[0]);
+    assert.ok(out.includes('<b class="okh-name">' + goodCase[3] + '</b>'), '气泡名须完整保留称谓: ' + goodCase[3]);
+  }
+  for (const badCase of [
+    '古兰笑着说：“挺好的。”',
+    '妮丝低声道：“别乱动。”',
+    '古兰把杯子放下：“坐吧。”',
+    '古兰沉声道：“过来。”',
+    '奥罗拉轻声问：“还好吗？”'
+  ]) {
+    assert.doesNotMatch(applyMd(badCase), /okh-line/, '叙述句绝不得误命中对白气泡正则: ' + badCase);
+  }
+  for (const r of md) {
+    assert.equal(SPOILER_RE.exec(r.findRegex), null, '对白显示正则源码严禁含剧透词: ' + r.scriptName);
+  }
+
+  // 纯函数解析层零污染与 R26 说话人扩展：心声与灵感里的假角色/假地名/假时钟/假结缘均不得污染，且称谓后缀与前置括号可提取
   const sb = { OKH: {}, Object: Object, Array: Array, String: String, Number: Number, Boolean: Boolean, RegExp: RegExp, Math: Math, Set: Set, Map: Map, encodeURIComponent: encodeURIComponent };
   vm.createContext(sb);
   for (const m of ['okh_ui_shot.js', 'okh_ui_scene.js', 'okh_ui_parse.js', 'okh_ui_assets.js']) {
@@ -261,6 +302,13 @@ function _testGroup1RegexesAndZeroPollution() {
   }
   const OKH = sb.OKH;
   const assets = OKH.assets.createAssetIndex(card.data.extensions.okh_ui.assets);
+  const r26Speakers = OKH.parse.extractDialogueSpeakers(
+    '古兰教授：[认真]“核对好了。”\n奥罗拉护士长：[微笑]“慢点走。”\n伊丝娜姐：[坏笑]“捉到你了。”\n妮丝[微笑]：“哥哥！”',
+    assets.speakerCodeOf
+  );
+  assert.deepEqual(Array.from(r26Speakers), ['c4', 'c3', 'c2', 'c1'], 'extractDialogueSpeakers 须同步识别称谓后缀与神情前置变体');
+  assert.equal(assets.speakerCodeOf('古兰笑着说'), '', 'speakerCodeOf 不得误认叙述动词后缀');
+  assert.equal(assets.speakerCodeOf('妮丝低声道'), '', 'speakerCodeOf 不得误认低声道');
   const polluted = [
     '🕰 起：霜月十二日 09:42 ｜ 霜叶谷·谷底松林空地 → 止：霜月十二日 09:50 ｜ 霜叶谷·谷底松林空地',
     '妮丝：[微笑]“哥哥再靠近一点。”',
@@ -642,6 +690,278 @@ async function _testGroup5And6SceneryClipAndProfile() {
   console.log('5/7 & 6/7 D81 沿途风景夹入回忆册缩略图及 D14/D99 历练与亲近笔记零空态/渲染核验通过');
 }
 
+async function _testGroup6bZeroEarlyNotesBidirectionalSync() {
+  let latestAutoPrewrite = true;
+  const chatMetaRef = {};
+  const env = _createFakeEnv({
+    chatId: 'v11_r26_zero_d70_sync',
+    chatArr: [
+      { is_user: false, mes: '妮丝：[微笑]“哥哥，往左边一点。”' },
+      { is_user: true, mes: '好，我往左边挪半步。' },
+      { is_user: false, mes: '妮丝：[开心]“就这样站稳别动哦！”' }
+    ],
+    stateMock: {
+      version: '1.1.0',
+      getFloorState: function () { return { _act: 1, _realm: 'r1', _route: { closing: false } }; },
+      getUiOverlay: function () { return { silver: 1200, economy: { realm: 'r1', silver: 1200, moneyText: '12 金 00 银', specialFunds: [] } }; },
+      getEconomySummary: function () { return { realm: 'r1', silver: 1200, moneyText: '12 金 00 银', specialFunds: [] }; },
+      getWatchStoryBridge: function () { return { unlocked: false, act: 1, realm: 'r1' }; },
+      listVisibleMemories: function () { return { items: [], canUndo: false }; },
+      getBookmarks: function () { return []; },
+      // 模拟真实多楼层场景：#0 楼旧快照仍为默认 autoPrewrite=true，而 setDiaryAutoPrewrite 写入最新楼（由 getDiarySnapshot() 返回）
+      listVisibleDiary: function (q) {
+        const atOldFloor = q && Number.isInteger(q.maxMessageId) && q.maxMessageId < 2;
+        return {
+          available: true,
+          autoPrewrite: atOldFloor ? true : latestAutoPrewrite,
+          pages: [],
+          pendingItems: [],
+          pendingCount: 0,
+          materialCount: 0
+        };
+      },
+      getDiarySnapshot: function (maxId) {
+        const atOldFloor = Number.isInteger(maxId) && maxId < 2;
+        return { autoPrewrite: atOldFloor ? true : latestAutoPrewrite, pages: [], materials: [], queue: [] };
+      },
+      setDiaryAutoPrewrite: function (en) { latestAutoPrewrite = Boolean(en); return { ok: true, autoPrewrite: latestAutoPrewrite }; }
+    }
+  });
+  const origGetCtx = env.fakeWin.SillyTavern.getContext;
+  env.fakeWin.SillyTavern.getContext = function () {
+    const ctx = origGetCtx();
+    ctx.chatMetadata = chatMetaRef;
+    return ctx;
+  };
+  env.uiBox.OKH.mount();
+  await env.flush();
+
+  const CONSENT_KEY = env.uiBox.OKH.diaryRunner.CONSENT_KEY;
+  assert.equal(env.fakeWin.localStorage.getItem(CONSENT_KEY), null, '未操作零楼前不应自动跳过 D70 确认');
+  env.fakeWin.__OKH_UI__.openZero('home');
+  assert.ok(env.fakeWin.__OKH_ZERO_HOST__, '零楼打开后应注册 __OKH_ZERO_HOST__ 桥接');
+
+  // 1) 零楼确认开启 earlyNotes=true -> 立即写通 CONSENT_KEY='1' 与 autoPrewrite=true，怀表不再重复弹确认
+  env.fakeWin.__OKH_ZERO_HOST__.onSaveEarly(true);
+  await env.flush();
+  assert.equal(env.fakeWin.localStorage.getItem(CONSENT_KEY), '1', '零楼确认 earlyNotes=true 须同步写入 CONSENT_KEY=1');
+  assert.equal(env.fakeWin.__OKH_UI__.getDiaryRunnerStatus().costConsentAck, true);
+  assert.equal(latestAutoPrewrite, true);
+  assert.equal(chatMetaRef.okh_zero && chatMetaRef.okh_zero.earlyNotes, true);
+
+  const dock = env.doc.getElementById('okh-dock');
+  env.findBtns(dock).find(function (b) { return b.getAttribute('aria-label') === '收藏'; }).click();
+  const consentBox = dock.querySelector('.okh-diary-consent');
+  assert.ok(consentBox && consentBox.hidden === true, '零楼已确认后进怀表私人记录不得重复弹第二次确认');
+
+  // 2) 零楼取消 earlyNotes=false -> 立即关闭自动预写
+  env.fakeWin.__OKH_ZERO_HOST__.onSaveEarly(false);
+  await env.flush();
+  assert.equal(latestAutoPrewrite, false, '零楼关闭 earlyNotes=false 须同步关闭自动预写');
+  assert.equal(chatMetaRef.okh_zero.earlyNotes, false);
+
+  // 3) 零楼 onBegin({ earlyNotes: true }) -> 同步启用预写与确认态
+  env.fakeWin.__OKH_ZERO_HOST__.onBegin({ profile: { name: '哥哥', about: '' }, earlyNotes: true });
+  await env.flush();
+  assert.equal(latestAutoPrewrite, true);
+  assert.equal(env.fakeWin.localStorage.getItem(CONSENT_KEY), '1');
+  assert.equal(chatMetaRef.okh_zero.earlyNotes, true);
+
+  // 4) 反向同步与多楼层顶部滚动防弹回：视口停在 #0 楼时关闭再重开，按钮文案与 zeroState.earlyNotes 绝不弹回死锁
+  const togglePreBtn = env.findBtns(dock).find(function (b) { return b.getAttribute('aria-label') === '切换日记自动预写'; });
+  assert.ok(togglePreBtn, '怀表收藏页应有切换日记自动预写按钮');
+  assert.equal(togglePreBtn.textContent, '关闭日记自动预写');
+  togglePreBtn.click();
+  await env.flush();
+  assert.equal(latestAutoPrewrite, false);
+  assert.equal(togglePreBtn.textContent, '开启日记自动预写', '视口停在旧楼 #0 时关闭预写后按钮文案须切为「开启日记自动预写」不得弹回');
+  assert.equal(chatMetaRef.okh_zero.earlyNotes, false, '怀表关闭预写须反向同步 zeroState.earlyNotes=false');
+
+  togglePreBtn.click();
+  await env.flush();
+  assert.equal(latestAutoPrewrite, true, '再次点击须成功重新开启自动预写而非重复提交 false');
+  assert.equal(togglePreBtn.textContent, '关闭日记自动预写');
+  assert.equal(chatMetaRef.okh_zero.earlyNotes, true, '怀表重开预写须反向同步 zeroState.earlyNotes=true');
+
+  env.fakeWin.__OKH_UI__.stop();
+  console.log('6b/7 R26 零楼 earlyNotes 与怀表 D70 预写引擎双向同步及多楼层顶部防弹回核验通过');
+}
+
+async function _testGroup6cZeroLitePackImport() {
+  const mkZeroFloorDom = function (env) {
+    const m0 = env.mkEl('div'); m0.className = 'mes'; m0.setAttribute('mesid', '0'); m0.setAttribute('is_user', 'false');
+    const blk = env.mkEl('div'); blk.className = 'mes_block';
+    const t0 = env.mkEl('div'); t0.className = 'mes_text';
+    blk.appendChild(t0); m0.appendChild(blk); env.chatEl.appendChild(m0);
+    return m0;
+  };
+
+  // 0) 源码去毒断言：okh_ui_host.js 不得再调用受 ACL 禁用的 Tauri dialog/fs 或在 WebView2 锁死的 showOpenFilePicker
+  const hostSrc = fs.readFileSync(path.join(SRC, 'okh_ui_host.js'), 'utf8');
+  assert.equal(hostSrc.includes('plugin:dialog|open'), false, 'okh_ui_host.js 不得再调用 plugin:dialog|open');
+  assert.equal(hostSrc.includes('plugin:fs|'), false, 'okh_ui_host.js 不得再调用 plugin:fs|*');
+  assert.equal(hostSrc.includes('showOpenFilePicker'), false, 'okh_ui_host.js 不得再调用 showOpenFilePicker');
+
+  // 1) 轻版卡：零楼封面与 #0 顶栏导包 + Tauri 500ms 纯人话拖拽引导 + 非 Tauri 同步 input[type=file] + 三处拖拽导入全通
+  const okhpPath = path.join(DIST, 'frost_pack_v2.okhp');
+  const okhpBuf = fs.readFileSync(okhpPath);
+  const okhpArrBuf = okhpBuf.buffer.slice(okhpBuf.byteOffset, okhpBuf.byteOffset + okhpBuf.byteLength);
+  const badArrBuf = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]).buffer;
+  const importedResumeTexts = [];
+
+  const liteEnv = _createFakeEnv({
+    cardBasename: LITE_CARD_BASENAME,
+    chatId: 'v11_r28_lite_pack_chat',
+    stateMock: {
+      version: '1.1.0',
+      getFloorState: function () { return { _act: 1, _realm: 'r1', _route: { closing: false } }; },
+      getUiOverlay: function () { return { silver: 1200, economy: { realm: 'r1', silver: 1200, moneyText: '12 金 00 银', specialFunds: [] } }; },
+      getEconomySummary: function () { return { realm: 'r1', silver: 1200, moneyText: '12 金 00 银', specialFunds: [] }; },
+      getWatchStoryBridge: function () { return { unlocked: false, act: 1, realm: 'r1' }; },
+      listVisibleMemories: function () { return { items: [], canUndo: false }; },
+      getBookmarks: function () { return []; },
+      importResumePackage: function (raw) { importedResumeTexts.push(String(raw || '')); return { ok: false, reason: '已收到拖入续玩包校验' }; }
+    }
+  });
+  mkZeroFloorDom(liteEnv);
+  liteEnv.uiBox.OKH.mount();
+  await liteEnv.flush();
+
+  const pkBefore = liteEnv.fakeWin.__OKH_UI__.getPackStatus();
+  assert.equal(pkBefore.mode, 'lite', '轻版卡 packMode 须为 lite');
+  assert.equal(pkBefore.loaded, false, '轻版卡初始未导入图包时 loaded 须为 false');
+
+  const frameBefore = liteEnv.doc.getElementById('okh-zero-frame');
+  assert.ok(frameBefore && frameBefore.srcdoc, '轻版首开应自动渲染零楼封面 iframe');
+  assert.ok(frameBefore.srcdoc.includes('hostPackBtn') && frameBefore.srcdoc.includes('hostPackNote') && frameBefore.srcdoc.includes('onPickAndImportPack') && frameBefore.srcdoc.includes('getPackStatus') && frameBefore.srcdoc.includes('frost_pack_v2.okhp'), '轻版零楼 srcdoc 须含按钮、拖拽提示与桥接');
+  assert.ok(frameBefore.srcdoc.includes('#signed{top:calc(100% + 4px)}'), '轻版竖屏零楼须补齐 #signed 防重叠偏移规则');
+  assert.ok(frameBefore.srcdoc.includes('"packMode":"lite"') && frameBefore.srcdoc.includes('"packLoaded":false'), '轻版未导入态须向零楼透传 packMode=lite & packLoaded=false');
+
+  const liteBar = liteEnv.chatEl.querySelector('.okh-zero-bar');
+  assert.ok(liteBar, '轻版 #0 顶部快捷栏须已挂载');
+  const litePackBtnBefore = liteBar.querySelector('.okh-zero-pack');
+  assert.ok(litePackBtnBefore && litePackBtnBefore.tagName === 'BUTTON', '轻版 #0 顶部快捷栏导包控件须为 <button class="okh-zero-pack">');
+  assert.equal(litePackBtnBefore.textContent, '导入图包');
+
+  // 1a) 非 Tauri 环境：同步调用原生 <input type="file"> 正常选入 .okhp 与 .json（无 500ms 抢先超时）
+  const hostMod = liteEnv.uiBox.OKH.host.createHost();
+  const origCreateEl = liteEnv.doc.createElement;
+  let mockFileToFeed = null;
+  liteEnv.doc.createElement = function (tag) {
+    const el = origCreateEl(tag);
+    if (String(tag).toLowerCase() === 'input') {
+      const origClick = el.click;
+      el.click = function () {
+        if (mockFileToFeed) {
+          el.files = [mockFileToFeed];
+          el.dispatchEvent({ type: 'change', target: el });
+          return;
+        }
+        return origClick.call(el);
+      };
+    }
+    return el;
+  };
+  mockFileToFeed = { name: 'frost_pack_v2.okhp', arrayBuffer: function () { return Promise.resolve(okhpArrBuf); } };
+  const webOkhpRes = await hostMod.pickLocalFile({ accept: '.okhp', asText: false });
+  assert.equal(webOkhpRes.ok, true);
+  assert.equal(webOkhpRes.via, 'input');
+  assert.equal(webOkhpRes.buffer.byteLength, okhpArrBuf.byteLength);
+  mockFileToFeed = { name: 'resume.json', text: function () { return Promise.resolve('{"format":"okh_resume_v1"}'); } };
+  const webJsonRes = await hostMod.pickLocalFile({ accept: '.json', asText: true });
+  assert.equal(webJsonRes.ok, true);
+  assert.equal(webJsonRes.via, 'input');
+  assert.equal(webJsonRes.text, '{"format":"okh_resume_v1"}');
+  mockFileToFeed = null;
+
+  // 1b) Tauri 客户端静默拦截弹框（无 blur）：500ms 内返回纯人话 drag_hint（严禁任何 ACL/fsa/tauri 黑话）
+  liteEnv.fakeWin.__TAURI_INTERNALS__ = {};
+  const tauriHintOkhp = await hostMod.pickLocalFile({ accept: '.okhp', asText: false });
+  assert.equal(tauriHintOkhp.ok, false);
+  assert.equal(tauriHintOkhp.cancelled, false);
+  assert.equal(tauriHintOkhp.via, 'drag_hint');
+  assert.ok(tauriHintOkhp.reason.includes('拖到本画面') && !/tauri|ACL|fsa|WebView/i.test(tauriHintOkhp.reason), 'Tauri .okhp 引导须为纯人话零黑话');
+  const tauriHintJson = await hostMod.pickLocalFile({ accept: '.json', asText: true });
+  assert.equal(tauriHintJson.ok, false);
+  assert.equal(tauriHintJson.via, 'drag_hint');
+  assert.ok(tauriHintJson.reason.includes('拖入此弹窗') && !/tauri|ACL|fsa|WebView/i.test(tauriHintJson.reason), 'Tauri .json 引导须为纯人话零黑话');
+  liteEnv.doc.createElement = origCreateEl;
+
+  // 1c) #0 顶栏点击在 Tauri 下显示纯人话引导，随后经零楼 #okh-zero-wrap 拖入坏包报错再拖入真实 frost_pack_v2.okhp 成功就绪并清空栏内旧报错
+  litePackBtnBefore.click();
+  await liteEnv.flush();
+  const hintNote = liteEnv.chatEl.querySelector('.okh-zero-pack-msg');
+  assert.ok(hintNote && hintNote.textContent.includes('拖到本画面'), 'Tauri 下点 #0 顶栏须显示拖拽引导小字');
+
+  const zeroWrap = liteEnv.doc.getElementById('okh-zero-wrap');
+  const pushedToFrame = [];
+  frameBefore.contentWindow = { __OKH_ZERO_SET_PACK__: function (st) { pushedToFrame.push(st); } };
+  zeroWrap.dispatchEvent({ type: 'drop', preventDefault: function () {}, dataTransfer: { files: [{ name: 'bad.okhp', arrayBuffer: function () { return Promise.resolve(badArrBuf); } }] } });
+  await liteEnv.flush();
+  assert.equal(liteEnv.fakeWin.__OKH_UI__.getPackStatus().loaded, false);
+  assert.ok(pushedToFrame.some(function (st) { return st && st.errMsg && st.errMsg.includes('格式不符'); }), '零楼拖入坏包须报错');
+
+  zeroWrap.dispatchEvent({ type: 'drop', preventDefault: function () {}, dataTransfer: { files: [{ name: 'frost_pack_v2.okhp', arrayBuffer: function () { return Promise.resolve(okhpArrBuf); } }] } });
+  await liteEnv.flush();
+  const pkAfter = liteEnv.fakeWin.__OKH_UI__.getPackStatus();
+  assert.equal(pkAfter.loaded, true, '零楼拖入真实 frost_pack_v2.okhp 须成功加载');
+  assert.equal(pkAfter.hasPoses, true);
+  assert.equal(pkAfter.hasScenes, true);
+  assert.equal(pkAfter.hasR2, true);
+  const litePackBtnAfter = liteEnv.chatEl.querySelector('.okh-zero-pack');
+  assert.ok(litePackBtnAfter && litePackBtnAfter.textContent === '图包已就绪' && litePackBtnAfter.className.includes('is-ready'), '导入成功后 #0 顶栏须切为「图包已就绪」');
+  assert.equal(liteEnv.chatEl.querySelectorAll('.okh-zero-pack-msg').length, 0, '零楼拖入成功后 #0 顶栏旧提示须清空');
+
+  // 1d) 清除缓存后验证怀表「离线美术图包」卡片拖拽导入真实 frost_pack_v2.okhp
+  await liteEnv.fakeWin.__OKH_UI__.clearArtPack();
+  await liteEnv.flush();
+  assert.equal(liteEnv.fakeWin.__OKH_UI__.getPackStatus().loaded, false);
+  const watchDock = liteEnv.doc.getElementById('okh-dock');
+  const packFoldEl = watchDock.querySelector('.okh-pack-fold');
+  assert.ok(packFoldEl, '轻版怀表须存在 .okh-pack-fold 卡片');
+  packFoldEl.dispatchEvent({ type: 'drop', preventDefault: function () {}, dataTransfer: { files: [{ name: 'frost_pack_v2.okhp', arrayBuffer: function () { return Promise.resolve(okhpArrBuf); } }] } });
+  await liteEnv.flush();
+  assert.equal(liteEnv.fakeWin.__OKH_UI__.getPackStatus().loaded, true, '怀表图包卡片拖入真实 frost_pack_v2.okhp 须成功加载');
+
+  // 1e) 验证跨聊天续玩弹窗支持拖入 .json 文件读取并送交 importResumePackage
+  liteEnv.fakeWin.__OKH_UI__.openResume();
+  const resumeMask = liteEnv.doc.getElementById('okh-resume-modal');
+  assert.ok(resumeMask && !resumeMask.hidden, '续玩弹窗须成功打开');
+  resumeMask.dispatchEvent({ type: 'drop', preventDefault: function () {}, dataTransfer: { files: [{ name: 'save.json', text: function () { return Promise.resolve('{"format":"okh_resume_v1","tag":"drop_ok"}'); } }] } });
+  await liteEnv.flush();
+  assert.ok(importedResumeTexts.some(function (t) { return t.includes('drop_ok'); }), '续玩弹窗拖入 .json 须读取文本并送交导入流程');
+
+  // 1f) 冷启动 iframe load 回放与重开零楼透传 packLoaded=true
+  const replayList = [];
+  frameBefore.contentWindow = { __OKH_ZERO_SET_PACK__: function (st) { replayList.push(st); } };
+  frameBefore.dispatchEvent({ type: 'load', target: frameBefore });
+  assert.ok(replayList.length === 1 && replayList[0].loaded === true);
+  liteEnv.fakeWin.__OKH_UI__.openZero('home');
+  const frameAfter = liteEnv.doc.getElementById('okh-zero-frame');
+  assert.ok(frameAfter && frameAfter.srcdoc.includes('"packLoaded":true'));
+  await liteEnv.fakeWin.__OKH_UI__.clearArtPack();
+  await liteEnv.flush();
+  const litePackBtnCleared = liteEnv.chatEl.querySelector('.okh-zero-pack');
+  assert.ok(litePackBtnCleared && litePackBtnCleared.textContent === '导入图包' && !litePackBtnCleared.className.includes('is-ready'));
+  liteEnv.fakeWin.__OKH_UI__.stop();
+
+  // 2) 完整版卡：零楼首页 srcdoc 与 #0 顶部快捷栏均不渲染任何导入图包按钮
+  const fullEnv = _createFakeEnv({ cardBasename: CARD_BASENAME, chatId: 'v11_r28_full_pack_chat' });
+  mkZeroFloorDom(fullEnv);
+  fullEnv.uiBox.OKH.mount();
+  await fullEnv.flush();
+  assert.equal(fullEnv.fakeWin.__OKH_UI__.getPackStatus().mode, 'full');
+  const fullFrame = fullEnv.doc.getElementById('okh-zero-frame');
+  assert.ok(fullFrame && fullFrame.srcdoc.includes('"packMode":"full"'));
+  assert.equal(fullFrame.srcdoc.includes('hostPackBtn'), false, '完整版零楼 srcdoc 不得注入导入图包按钮');
+  const fullBar = fullEnv.chatEl.querySelector('.okh-zero-bar');
+  assert.ok(fullBar, '完整版 #0 顶部快捷栏须正常挂载');
+  assert.equal(fullBar.querySelectorAll('.okh-zero-pack').length, 0, '完整版 #0 顶部快捷栏不得出现导入图包按钮');
+  fullEnv.fakeWin.__OKH_UI__.stop();
+
+  console.log('6c/7 R28.4 同步原生 file、Tauri 500ms 纯人话拖拽引导及零楼/怀表/续玩三处拖拽导入核验通过');
+}
+
 function _testGroup7ComplianceAndGates() {
   const extrasLines = fs.readFileSync(path.join(SRC, 'okh_ui_extras.js'), 'utf8').split(/\r?\n/).length;
   const runnerLines = fs.readFileSync(path.join(SRC, 'okh_ui_diary_runner.js'), 'utf8').split(/\r?\n/).length;
@@ -707,6 +1027,8 @@ async function runV11FrontendTests() {
   await _testGroup3WatchStoryBridge();
   _testGroup4ItemsDynamicMerge();
   await _testGroup5And6SceneryClipAndProfile();
+  await _testGroup6bZeroEarlyNotesBidirectionalSync();
+  await _testGroup6cZeroLitePackImport();
   _testGroup7ComplianceAndGates();
 }
 

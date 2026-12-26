@@ -1887,6 +1887,34 @@ body.okh-off-layout #okh-fab-right { display: flex; }
   font-weight: 700;
   box-shadow: 0 2px 10px rgba(245, 198, 118, .32);
 }
+.okh-zero-chip.okh-zero-pack {
+  border-color: rgba(247, 216, 163, .76);
+  background: linear-gradient(135deg, rgba(242, 200, 120, .24), rgba(24, 46, 78, .92));
+  color: #fff0cb;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(245, 198, 118, .22);
+}
+.okh-zero-chip.okh-zero-pack:hover:not(:disabled) {
+  border-color: #fff0cb;
+  background: linear-gradient(135deg, rgba(242, 200, 120, .34), rgba(32, 58, 96, .95));
+}
+.okh-zero-chip.okh-zero-pack.is-ready {
+  border-color: rgba(147, 220, 183, .5);
+  background: rgba(16, 44, 52, .82);
+  color: #c9f0db;
+  font-weight: 500;
+  box-shadow: none;
+}
+.okh-zero-chip.okh-zero-pack:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+.okh-zero-pack-msg {
+  flex-basis: 100%;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #ffd0b0;
+}
 
 /* 零楼全屏隔离文档沙箱容器 */
 #okh-zero-wrap {
@@ -1900,6 +1928,10 @@ body.okh-off-layout #okh-fab-right { display: flex; }
 #okh-zero-wrap.closing {
   opacity: 0;
   pointer-events: none;
+}
+#okh-zero-wrap.is-dragover {
+  outline: 3px dashed rgba(255, 232, 178, .85);
+  outline-offset: -12px;
 }
 #okh-zero-frame {
   width: 100%;
@@ -2354,8 +2386,16 @@ body.okh-off-layout #okh-fab-right { display: flex; }
 .okh-clock img.is-broken {
   opacity: 0;
 }
+#okh-resume-modal .okh-resume-dialog.is-dragover {
+  border-color: #ffe8b2;
+  box-shadow: 0 0 0 3px rgba(247, 216, 163, .36), 0 18px 52px rgba(2, 8, 18, .78);
+}
 #okh-dock .okh-pack-fold { margin-top: 10px; }
 #okh-dock .okh-pack-fold[hidden] { display: none; }
+#okh-dock .okh-pack-fold.is-dragover {
+  border-color: #ffe8b2;
+  box-shadow: 0 0 0 2px rgba(247, 216, 163, .32);
+}
 
 /* v0.7 · 专项款摘要与私人记录只读浏览、自动预写开关 */
 #okh-dock .okh-money-delta {

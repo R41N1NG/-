@@ -1,6 +1,6 @@
 # 《奥克赫斯症》后台状态机、长期记忆归档、留影核定与请求隔离架构说明
 
-> **定稿时间**：`2026-12-24 23:32` ｜ **最近修订**：`2026-12-26 00:22`
+> **定稿时间**：`2026-12-24 23:32` ｜ **最近修订**：`2026-12-26 11:25`
 > **状态**：`active`（对应看板 `A03`—`A08` + `v0.2`—`v0.9` + `v1.1 游玩流转与沉浸补完` · 20 模块拓扑，正式版本 `1.1.0`；与根目录旧《医院》原型 `src/` 物理隔离）
 > **遵循规范**：[`规范01_状态机与后台代码规范_v3.0.md`](../../制卡经验库/规范01_状态机与后台代码规范_v3.0.md)、[`规范02_通用架构与世界书提示词规范_v3.0.md`](../../制卡经验库/规范02_通用架构与世界书提示词规范_v3.0.md)
 
@@ -139,6 +139,7 @@ node state/test_a08.cjs
 
 | 修改时间 | 模块 | 状态 | 修改理由 |
 |---|---|---|---|
+| `2026-12-26 11:25` | `sm_flow`, `sm_guard`, `test_v11`, `W01/W02/W03/W09`, `README` | `active` | 完成 `1.1.0` R26 后端与世界书 5 项缺陷收口：① `W01` 卡面尾句限定正文收住，解除与 `<okh_sparks>`/`<okh_whisper>` 尾块字面冲突；② `W09/build_w09.cjs` 为 7 条含 `/.../` 正则关键词的静态条目补齐顶层与 `extensions.use_regex: true` 并接入 `W09/test_w09.cjs` 断言；③ 精炼 `W02`/`W03` 冗余修饰压低高密度同场 Token 预算（保留 R25 性格反差、互动火花与原图锚点）；④ `sm_flow.js` 补齐 `D51` 凝神 `timeText`/`dateText` 时钟昼夜优先判定、自动日记取消 2 人截断支持 4 人全采集、升级无剧透短称谓/粗体/前置神情括号识别及纯对白摘要去标签净化；⑤ `sm_guard.js` `_writeMessageText` 保留多模态数组型 `msg.content` 中的 `image_url`/`image` 非文本块 |
 | `2026-12-26 00:22` | `sm_flow`, `test_v11`, `W01/W02/W03/W06`, `README` | `active` | 完成 `1.1.0` R25「防照单念衣着 / 防开会式排排报数 + Show Don't Tell 隐藏心声」升级：① 升级 `sm_flow` `<okh_whisper>` 台账契约，明确前台默认隐藏仅作暗流锚定（要求正文把情绪演成神态/停顿/肢体/拌嘴而非靠心声剧透），保持 `120～260` 字、1～2 段、「角色名：」按人设性格/口吻/傲气与思维习惯直写及 ①承上/②当下/③启下三层结构，兼容 `</content>` 与黑箱预设，同步升级 `test_v11.cjs` 组 7 断言；② 升级 `W01/W02/W03/W06` 场面调度、两界八条角色心智/全案与 `06.02` 横向友谊张力，全量刷新 `SHA256SUMS.txt` 与 `W09/dist` 确定性编译产物 |
 | `2026-12-25 22:24` | `sm_flow`, `test_v11`, `README` | `active` | 按 TT 酒馆 2.5.0 实机反馈升级 `<okh_whisper>` 台账契约至 `120～260` 字（1～2 自然段、同场多角以「角色名：」分段起手、承上/当下/启下三层桥接、兼容 `</content>` 后与黑箱正文独立输出，零 `SPOILER_RE` 与零 13 禁用词），同步在 `test_v11.cjs` 组 7 补齐篇幅/三层结构/防剧透/零禁词断言 |
 | `2026-12-25 21:08` | `sm_flow`, `sm_crystal`, `sm_schema`, `sm_parse`, `sm_rules`, `sm_lore`, `sm_guard`, `sm_resume`, `sm_adapter`, `build_sealed_pack`, `build_state_script`, `check_deps`, `test_v11`, `test_a08`, `README` | `active` | 完成 `1.1.0` 后端全线 8 项交付并升至 20 模块单向拓扑（`STATE_VERSION = '1.1.0'`，纯代码体积上限按 20 模块防 Base64 混入上调至 `520 KiB`）：① 新增第 20 模块 `sm_flow`（游玩流转桥接器）并在 `hostWin.__OKH_STATE__` 暴露 `getWatchStoryBridge` / `runWatchStoryCommand` / `setTurnPrefs` / `getTurnPrefs`，扩展 `getUiOverlay` 返回 `profile` 与 `turnPrefs`（严守公开 `stat_data` 14 根键）；② 修复 `sm_crystal` 查看成片后断魔收起投影被误判 `failed` 缺陷，兼容 `[延时留影冰晶片]` 并剥离 `<okh_whisper>`/`<okh_sparks>`；③ 在 `okh_sp1:` 密封新增 `watchStoryUi` 与 `actProgressionHints`，打通 `storyAction`/`storyOps` 六幕推进桥（Act 1–3 桥接零敏感字样）；④ 落地日记 3 轮自动沉淀素材队列与正文翻阅接触高优/已读触发；⑤ 补齐 `items` 期末速查、字符串简写与按名去重更新；⑥ 接通 `specialFund`/`soldItems`/`economyOps`/`opportunityOps`/`opportunity.*` 条件桥；⑦ 落地 `<okh_whisper>`（`dist >= 4` 裁剪）与 `<okh_sparks>`（全历史剥离）开关注卸与防误触清洗；⑧ 在 `_okh_meta` 增设稀疏 `_profile` 双侧隔离槽（`D14` 亲密笔记 + `D99–D102` 负伤/技能/凭证）并接通跨聊续玩；新增 `test_v11.cjs`（`8/8`）并同步串联 `test_a08.cjs`（27 套总集） |

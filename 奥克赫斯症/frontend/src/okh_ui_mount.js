@@ -1,8 +1,8 @@
 /**
  * @module      okh_ui_mount
- * @updated     2026-12-26 00:16
+ * @updated     2026-12-26 15:28
  * @status      active
- * @reason      1.1.0 R25 主装配入口：心声默认前台隐藏（whisperVisible 默认 false，遵循 Show Don't Tell；whisperEnabled 默认 true 维持后台心理锚定），支持怀表独立显隐切换与高辨识灵感条
+ * @reason      1.1.0 R28.2：零楼封面、#0 顶部栏、怀表图包与跨聊续玩 .json 统一接入 host.pickLocalFile（兼容 TT 酒馆 Tauri 2 原生文件框）
  * @deps        OKH.host, OKH.assets, OKH.scene, OKH.parse, OKH.diaryRunner, OKH.extras, OKH.shot, OKH.stage, OKH.watch, OKH.zero
  * @provides    { mount }
  */
@@ -264,17 +264,30 @@ OKH.mount = function mount() {
     };
   }
 
+  function _packMeta() {
+    const st = (assets && typeof assets.packStatus === 'function') ? assets.packStatus() : null;
+    return {
+      packMode: (st && st.mode) || 'full',
+      packLoaded: Boolean(st ? st.loaded : true),
+      packId: (st && st.packId) || ''
+    };
+  }
+
   function _openZeroManual(initialPage) {
     if (!view || !view.zero) return;
     zeroState = host.readZeroState();
     const flags = _chatProgressFlags();
     const alreadyBegun = Boolean(zeroState.begun || flags.hasProgress);
+    const pk = _packMeta();
     view.zero.open(initialPage || 'home', {
       name: zeroState.name,
       about: zeroState.about,
       earlyNotes: zeroState.earlyNotes,
       hostUserName: host.userName(),
-      alreadyBegun: alreadyBegun
+      alreadyBegun: alreadyBegun,
+      packMode: pk.packMode,
+      packLoaded: pk.packLoaded,
+      packId: pk.packId
     });
   }
 
@@ -290,12 +303,16 @@ OKH.mount = function mount() {
     }
     host.syncProfilePrompt(zeroState);
     if (autoOpenIfFresh && flags.hasOpening && !flags.hasProgress && !zeroState.begun && view && view.zero) {
+      const pk = _packMeta();
       view.zero.open('home', {
         name: zeroState.name,
         about: zeroState.about,
         earlyNotes: zeroState.earlyNotes,
         hostUserName: host.userName(),
-        alreadyBegun: false
+        alreadyBegun: false,
+        packMode: pk.packMode,
+        packLoaded: pk.packLoaded,
+        packId: pk.packId
       });
     }
   }
@@ -727,15 +744,65 @@ OKH.mount = function mount() {
         slotCard.appendChild(goBtn);
       } else {
         const emptyP = hostDoc.createElement('p');
-        emptyP.textContent = '本机暂无已暂存的续玩节点。你可在旧聊天的右侧怀表「时间 → 跨聊天续玩」中点「准备续玩」，或直接从下方导入 .json 续玩文件。';
+        emptyP.textContent = '本机暂无已暂存的续玩节点。你可在旧聊天的右侧怀表「时间 → 跨聊天续玩」中点「准备续玩」，或直接将 .json 续玩文件拖入此弹窗松手导入（网页酒馆亦可点下方按钮选择）。';
         slotCard.appendChild(emptyP);
       }
       importFileBtn.disabled = flags.hasProgress;
       mask.hidden = false;
     }
 
+    function _readDropText(f) {
+      if (f && typeof f.text === 'function') return f.text();
+      return new Promise(function (resolve, reject) {
+        const reader = new hostWin.FileReader();
+        reader.onload = function () { resolve(String(reader.result || '')); };
+        reader.onerror = function () { reject(new Error('read_failed')); };
+        reader.readAsText(f, 'utf-8');
+      });
+    }
+    mask.addEventListener('dragover', function (ev) {
+      if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+      panel.classList.add('is-dragover');
+    });
+    mask.addEventListener('dragleave', function (ev) {
+      if (!ev || ev.target === mask) panel.classList.remove('is-dragover');
+    });
+    mask.addEventListener('drop', function (ev) {
+      if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+      panel.classList.remove('is-dragover');
+      const f = ev && ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if (!f) return;
+      if (_chatProgressFlags().hasProgress) {
+        showMsg('当前聊天已有对话推进，为保护既有记录不会自动覆盖；请先在酒馆新建本角色的空白聊天再导入。');
+        return;
+      }
+      Promise.resolve(_readDropText(f)).then(function (txt) {
+        tryApplyBundle(String(txt || ''));
+      }).catch(function () {
+        showMsg('读取续玩文件失败，请重试。');
+      });
+    });
+
     importFileBtn.onclick = function () {
       if (_chatProgressFlags().hasProgress) return;
+      if (typeof host.pickLocalFile === 'function') {
+        host.pickLocalFile({
+          title: '选择续玩进度文件 (.json)',
+          extensions: ['json'],
+          accept: '.json,application/json',
+          asText: true
+        }).then(function (picked) {
+          if (!picked || picked.cancelled) return;
+          if (!picked.ok || typeof picked.text !== 'string') {
+            showMsg((picked && picked.reason) || '读取续玩文件失败，请重试。');
+            return;
+          }
+          tryApplyBundle(picked.text);
+        }).catch(function () {
+          showMsg('读取续玩文件失败，请重试。');
+        });
+        return;
+      }
       fileInput.value = '';
       fileInput.click();
     };
@@ -1585,10 +1652,14 @@ OKH.mount = function mount() {
       runnerStatus: diaryRunner ? diaryRunner.getStatus() : null
     };
     if (view.zero) {
+      const pkBanner = _packMeta();
       view.zero.syncFloorBanner(chatEl, {
         displayName: effectiveUserName,
         about: zeroState.about || '',
-        layoutOff: Boolean(prefs.layoutOff)
+        layoutOff: Boolean(prefs.layoutOff),
+        packMode: pkBanner.packMode,
+        packLoaded: pkBanner.packLoaded,
+        packId: pkBanner.packId
       });
     }
     if (OKH.extras) {
@@ -1698,6 +1769,22 @@ OKH.mount = function mount() {
     _schedule();
   }
 
+  function _syncZeroEarlyNotes(flag) {
+    if (flag === true) {
+      if (diaryRunner && typeof diaryRunner.confirmConsentAndEnable === 'function') {
+        diaryRunner.confirmConsentAndEnable();
+      } else if (host.setDiaryAutoPrewrite) {
+        host.setDiaryAutoPrewrite(true);
+      }
+    } else {
+      if (diaryRunner && typeof diaryRunner.setAutoPrewrite === 'function') {
+        diaryRunner.setAutoPrewrite(false);
+      } else if (host.setDiaryAutoPrewrite) {
+        host.setDiaryAutoPrewrite(false);
+      }
+    }
+  }
+
   /* ───────── 挂载与卸载 ───────── */
   function _buildView() {
     const stage = OKH.stage.createStage(hostDoc, assets, {
@@ -1761,6 +1848,10 @@ OKH.mount = function mount() {
         const res = diaryRunner
           ? diaryRunner.setAutoPrewrite(nextEnabled)
           : (host.setDiaryAutoPrewrite ? host.setDiaryAutoPrewrite(nextEnabled) : { ok: false });
+        if (res && res.ok) {
+          const finalOn = res.autoPrewrite !== undefined ? Boolean(res.autoPrewrite) : Boolean(nextEnabled);
+          zeroState = host.writeZeroState({ earlyNotes: finalOn });
+        }
         statusSig = '';
         _schedule();
         return res;
@@ -1769,6 +1860,7 @@ OKH.mount = function mount() {
         const res = diaryRunner
           ? diaryRunner.confirmConsentAndEnable()
           : (host.setDiaryAutoPrewrite ? host.setDiaryAutoPrewrite(true) : { ok: false });
+        if (res && res.ok) zeroState = host.writeZeroState({ earlyNotes: true });
         statusSig = '';
         _schedule();
         return res;
@@ -1777,6 +1869,7 @@ OKH.mount = function mount() {
         const res = diaryRunner
           ? diaryRunner.declineConsent()
           : (host.setDiaryAutoPrewrite ? host.setDiaryAutoPrewrite(false) : { ok: false });
+        if (res && res.ok) zeroState = host.writeZeroState({ earlyNotes: false });
         statusSig = '';
         _schedule();
         return res;
@@ -1800,6 +1893,7 @@ OKH.mount = function mount() {
         _schedule();
       },
       onImportPack: _importArtPack,
+      onPickAndImportPack: _pickAndImportArtPack,
       onClearPack: _clearArtPack
     });
 
@@ -1813,6 +1907,8 @@ OKH.mount = function mount() {
         _setLayoutOff(false);
       },
       onOpenZero: _openZeroManual,
+      onImportPack: _importArtPack,
+      onPickAndImportPack: _pickAndImportArtPack,
       onSaveProfile: function (prof) {
         zeroState = host.writeZeroState({
           name: (prof && prof.name) || '',
@@ -1823,16 +1919,22 @@ OKH.mount = function mount() {
         _schedule();
       },
       onSaveEarly: function (flag) {
-        zeroState = host.writeZeroState({ earlyNotes: Boolean(flag) });
+        const en = Boolean(flag);
+        zeroState = host.writeZeroState({ earlyNotes: en });
+        _syncZeroEarlyNotes(en);
+        statusSig = '';
+        _schedule();
       },
       onBegin: function (detail) {
         const prof = (detail && detail.profile) || {};
+        const en = Boolean(detail && detail.earlyNotes);
         zeroState = host.writeZeroState({
           begun: true,
           name: prof.name || '',
           about: prof.about || '',
-          earlyNotes: Boolean(detail && detail.earlyNotes)
+          earlyNotes: en
         });
+        _syncZeroEarlyNotes(en);
         host.syncProfilePrompt(zeroState);
         prefs.layoutOff = false;
         zero.close(false);
@@ -1945,6 +2047,26 @@ OKH.mount = function mount() {
     }
   }
 
+  async function _pickAndImportArtPack(onBusy) {
+    if (typeof host.pickLocalFile !== 'function') {
+      return { ok: false, cancelled: false, reason: '当前环境不支持本地文件选择' };
+    }
+    const picked = await host.pickLocalFile({
+      title: '选择离线美术图包 (.okhp)',
+      extensions: ['okhp'],
+      accept: '.okhp,application/octet-stream',
+      asText: false
+    });
+    if (!picked || picked.cancelled) return { ok: false, cancelled: true };
+    if (!picked.ok || !picked.buffer) {
+      return { ok: false, cancelled: false, reason: (picked && picked.reason) || '未能读取所选图包文件' };
+    }
+    if (typeof onBusy === 'function') {
+      try { onBusy(true); } catch (err) { /* ignore */ }
+    }
+    return _importArtPack(picked.buffer);
+  }
+
   async function _importArtPack(rawBuffer) {
     if (!assets || typeof assets.importExternalPack !== 'function') return { ok: false, reason: '界面资源尚未就绪' };
     const res = await assets.importExternalPack(rawBuffer);
@@ -1954,6 +2076,9 @@ OKH.mount = function mount() {
         if (defs) OKH.scene.registerDynamicScenes(defs);
       }
       _injectStyle(true);
+      if (view && view.zero && typeof view.zero.syncPackState === 'function') {
+        view.zero.syncPackState(assets.packStatus());
+      }
       appliedSceneKey = '';
       peopleSig = '';
       statusSig = '';
@@ -1967,6 +2092,9 @@ OKH.mount = function mount() {
     if (!assets || typeof assets.clearCachedPack !== 'function') return null;
     const st = await assets.clearCachedPack();
     _injectStyle(true);
+    if (view && view.zero && typeof view.zero.syncPackState === 'function') {
+      view.zero.syncPackState(st || assets.packStatus());
+    }
     appliedSceneKey = '';
     peopleSig = '';
     statusSig = '';
@@ -2003,6 +2131,9 @@ OKH.mount = function mount() {
             if (defs) OKH.scene.registerDynamicScenes(defs);
           }
           _injectStyle(true);
+          if (view && view.zero && typeof view.zero.syncPackState === 'function') {
+            view.zero.syncPackState(assets.packStatus());
+          }
           appliedSceneKey = '';
           peopleSig = '';
           statusSig = '';
@@ -2206,8 +2337,16 @@ OKH.mount = function mount() {
     getPackStatus: function () { return assets && assets.packStatus ? assets.packStatus() : null; },
     getActiveRealm: function () { return activeRealm; },
     getDiaryRunnerStatus: function () { return diaryRunner ? diaryRunner.getStatus() : null; },
-    confirmDiaryConsent: function () { return diaryRunner ? diaryRunner.confirmConsentAndEnable() : { ok: false }; },
-    declineDiaryConsent: function () { return diaryRunner ? diaryRunner.declineConsent() : { ok: false }; },
+    confirmDiaryConsent: function () {
+      const res = diaryRunner ? diaryRunner.confirmConsentAndEnable() : { ok: false };
+      if (res && res.ok) zeroState = host.writeZeroState({ earlyNotes: true });
+      return res;
+    },
+    declineDiaryConsent: function () {
+      const res = diaryRunner ? diaryRunner.declineConsent() : { ok: false };
+      if (res && res.ok) zeroState = host.writeZeroState({ earlyNotes: false });
+      return res;
+    },
     runDiaryBatch: function (opts) { return diaryRunner ? diaryRunner.runAutoBatch(opts) : Promise.resolve({ ok: false, skipped: true, reason: 'runner_inactive' }); },
     backfillDiaryPage: function (spec, opts) { return diaryRunner ? diaryRunner.backfillSinglePage(spec, opts) : Promise.resolve({ ok: false, skipped: true, reason: 'runner_inactive' }); },
     resetDiaryCooldown: function () { return diaryRunner ? diaryRunner.resetCooldown() : null; },
