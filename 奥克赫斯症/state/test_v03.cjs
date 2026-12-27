@@ -157,7 +157,7 @@ function runV03Tests() {
     assert.ok(plan1.candidate && plan1.candidate.id === 'e54' && plan1.candidate.phase === 'pick');
     assert.equal(plan1.candidate.mergedWith, 'dyn_c3_dress_sat', '动态挑裙打算与第 54 则须合并为同一次机会（D30/D31）');
     assert.equal(plan1.hook0801, true);
-    assert.match(plan1.candidate.brief, /不替奥罗拉提前买下/);
+    assert.match(plan1.candidate.brief, /挑一条周末穿的裙子/);
 
     // 妮丝已知道约会对象时：自动裁去揭晓包袱，只聊裙子
     s.sm.recordOpportunity(f2, {

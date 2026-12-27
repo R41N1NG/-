@@ -1,8 +1,8 @@
 /**
  * @module      sm_events
- * @updated     2026-12-25 19:05
+ * @updated     2026-12-26 18:15
  * @status      active
- * @reason      对接 sm_event_catalog 60 则全六卷声明式门禁目录（支持事件号归一与分卷筛选），保持稀疏 _events 机会去重、旁场转镜、C 类跳时与关系边界
+ * @reason      对接 sm_scene_follow 通用正文提取（stripVisible）与全可见窗口在场识别（matchCast），解耦玩家拒聊 _busy 与助手情绪护栏 _sceneTense，消除任意预设包裹误清与正常对白误杀
  * @deps        sm_schema, sm_memory, sm_event_catalog, sm_scene_follow
  * @provides    { MAX_OPPORTUNITIES, MAX_BOND_GUARD, createInitialEventsState, normalizeEventsState, classifyPlayerDirective, checkSuitorBoundaryText, evaluateBondDedupe, applyPatchEvents, selectTurnEventPlan, buildEventLedgerLines, listEventCatalogMeta, createEventsFacade }
  */
@@ -350,28 +350,18 @@
     if (Number.isInteger(volFilter) && spec.volume !== volFilter) return false;
     return true;
   }
-
-  // 未维护到场列表时只认直接称呼或上一楼的署名对白，提及名字不算在场。
-  function _sceneCast(rule, route, last, text) {
-    if (Array.isArray(route.present)) return rule.actors.every(function (id) { return route.present.indexOf(id) >= 0; });
-    const aliases = { c1: '妮丝', c2: '伊丝娜', c3: '奥罗拉', c4: rule.realm === 'r1' ? '古兰|师傅|母亲' : '古兰|教授|古兰教授' };
-    return rule.actors.every(function (id) {
-      const who = '(?:' + aliases[id] + ')';
-      return new RegExp('^(?:[“「]?)' + who + '[，,！!、：:]').test(text) ||
-        new RegExp('(?:^|\\n)\\s*' + who + '[：:]').test(last);
-    });
+  function _sceneCast(rule, route, visiblePool, text) {
+    return NS.sceneFollow.matchCast(rule, route, visiblePool, text);
   }
-
   function _recentScene(history, cue, words) {
     for (let j = history.length - 2; j >= 0; j--) {
       const h = history[j];
       if (h.role === 'user' && words.test(h.content)) return true;
-      if (h.role === 'assistant' && new RegExp(cue.echo).test(h.content)) return true;
+      if (h.role === 'assistant' && new RegExp(cue.echo).test(NS.sceneFollow.stripVisible(h.content))) return true;
     }
     return false;
   }
-
-  function _sceneHit(spec, st, options, act, realm, last) {
+  function _sceneHit(spec, st, options, act, realm, last, castPool) {
     const route = st._route || {}, cue = spec.cue;
     if (!cue || spec.realm !== realm || realm !== 'r' + act || route.closing || route.phase) return 0;
     if (cue.status && (!st.crystal || st.crystal.status !== cue.status)) return 0;
@@ -379,40 +369,37 @@
     if (!new RegExp(cue.place).test(place)) return 0;
     if (cue.snow && !/雪/.test(place + st.weather + last + options.userText)) return 0;
     if (cue.window && /拉上窗帘|窗帘紧闭|没有窗|看不见窗外/.test(last + options.userText)) return 0;
-    return _sceneTextHit(spec, cue, st, options, last);
+    return _sceneTextHit(spec, cue, st, options, last, castPool);
   }
-
   function _lastSceneLine(prior) {
-    if (!prior || prior.role !== 'assistant') return '';
-    return prior.content.split(/<(?:Memory|UpdateVariable|okh_)/i)[0]
-      .replace(/<([a-z_]+)[^>]*>[\s\S]*?<\/\1>/gi, '').slice(-320);
+    if (!prior || prior.role !== 'assistant' || prior.audience === 'reader_only') return '';
+    return NS.sceneFollow.stripVisible(prior.content, 320);
   }
-
   function _openBeat(text) {
     return /^(?:继续|然后呢|接下来呢|还有呢|随便聊聊|你说|嗯|好呀|好啊|好|行啊|陪你坐坐|四处看看|没什么事|闲着也是闲着|随便逛逛|坐一会儿)[。？?！!…]*$/.test(text);
   }
-
   function _busy(text) {
     const intent = text.replace(/(想|要|去|玩|做|买|用)不\1/g, '$1');
-    return /拒绝|不想|不要|不去|不玩|不做|不买|不用|别再|先别|算了|改天|下次|以后|要是|假如|如果|没空|累了|困了|难受|不舒服|疼痛|抢救|呼救|电话|发消息|不在场|不打算|不方便|不愿意|不了|没兴趣|没力气|不必|别玩|别去|别买|不讲|不听|休息吧|睡着了|忙着|谢绝|不再|想睡|暂缓|离开|没在|已经走|昏倒|正事|说正经|别打岔|先安静|赶时间|赶路|不打牌|很累|好累|手术中|救命/.test(intent);
+    return /拒绝|不想|不要(?:玩|去|看|聊|提|讲|问|打|做|买|闹|吵|打扰)|不去|不玩|不做|不买|不用(?:了|啦|吧)|别再|先别|算了|改天|下次再说|没空|累了|困了|难受|不舒服|疼痛|抢救|呼救|(?:接|打)(?:个)?(?:紧急)?电话|发消息|不在场|不打算|不方便|不愿意|不了[。！？!?\s]?$|没兴趣|没力气|不必了|别玩|别去|别买|别打牌|不讲|不听|休息吧|睡着了|忙着|谢绝|想睡|暂缓|离开|没在|已经走|昏倒|正事|说正经|别打岔|先安静|赶时间|赶路|不打牌|很累|好累|手术中|救命/.test(intent);
   }
-
+  function _sceneTense(last) {
+    if (!last) return false;
+    return /哭得|哭泣|哽咽|泪水|泪珠|争执|吵架|昏倒|晕倒|抢救|喘不过气|困得|精疲力尽|再也撑不住|好累|很累|累了|难受|不舒服|疼痛|睡着了|不省人事|手术中|倒数|正要开口|等.{0,5}回答|[？?][”」]?\s*$/.test(last);
+  }
   function _signal(cue, st, text, last) {
-    if (_busy(text) || /哭得|昏倒|抢救|喘不过气|困得|精疲力尽|再也撑不住/.test(last)) return 0;
+    if (_busy(text) || /哭得|昏倒|晕倒|抢救|喘不过气|困得|精疲力尽|再也撑不住/.test(last)) return 0;
     const words = new RegExp(cue.words);
     if (words.test(text)) return 3;
-    if (!_openBeat(text) || _busy(last) || !last) return 0;
+    if (!_openBeat(text) || _sceneTense(last) || !last) return 0;
     if (words.test(last)) return 2;
-    if (/[？?][”」]?\s*$|倒数|正要开口|等.{0,5}回答|泪水|争执|哽咽/.test(last)) return 0;
     if (st._act === 1 && st.crystal && st.crystal.status === 'pending' && /松林|霜叶谷/.test(st.locationText)) return 0;
     return cue.idle && new RegExp(cue.idle).test(st.locationText) ? 1 : 0;
   }
-
-  function _sceneTextHit(spec, cue, st, options, last) {
+  function _sceneTextHit(spec, cue, st, options, last, castPool) {
     const history = options.history || [], text = String(options.userText || '').trim();
     if (history.length && history[history.length - 1].role !== 'user') return 0;
     const signal = _signal(cue, st, text, last);
-    if (!signal || !_sceneCast(_rules[spec.id], st._route || {}, last, text)) return 0;
+    if (!signal || !_sceneCast(_rules[spec.id], st._route || {}, castPool || last, text)) return 0;
     return _recentScene(history, cue, new RegExp(cue.words)) ? 0 : signal;
   }
 
@@ -464,7 +451,7 @@
     if (preferred) return false;
     const text = String(options.userText || '').trim(), route = st._route || {};
     if (route.closing || route.phase === 'a2_init' || _busy(text)) return true;
-    return _openBeat(text) && (_busy(last) || /哽咽|争执|泪水|倒数|等.{0,5}回答/.test(last));
+    return _openBeat(text) && _sceneTense(last);
   }
 
   function _follow(catalog, st, opps, act, realm, preferred, volFilter, options) {
@@ -483,6 +470,7 @@
   function _scanCatalogCandidates(catalog, st, opps, act, realm, preferred, volFilter, options) {
     const deferred = [], pool = [], history = options.history || [];
     const last = _lastSceneLine(history[history.length - 2]), recent = _recentOffers(history);
+    const castPool = NS.sceneFollow.recentVisibleReplies(history, 2);
     const evalFn = NS.eventCatalog ? NS.eventCatalog.evaluateCatalogEvent : null;
     if (!evalFn || _blocked(st, options, last, preferred)) return { candidate: null, deferred: deferred };
     const continuation = _follow(catalog, st, opps, act, realm, preferred, volFilter, options);
@@ -490,7 +478,7 @@
     for (let i = 0; i < catalog.length; i++) {
       const spec = catalog[i];
       if (!_matchesFilter(spec, preferred, volFilter)) continue;
-      const signal = _sceneHit(spec, st, options, act, realm, last);
+      const signal = _sceneHit(spec, st, options, act, realm, last, castPool);
       const res = evalFn(spec, st, opps, act, realm, signal);
       if (!res) continue;
       if (res.deferred) { deferred.push(res); continue; }

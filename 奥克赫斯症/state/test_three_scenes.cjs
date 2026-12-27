@@ -132,4 +132,49 @@ function setup(id,loc,cast) {
   turn('我帮她解开。','again','妮丝看向我。','「我们家妮丝」');
   s.sm.stop();
 }
+// 通用多预设包裹、present=null 带神情对白及自然转述鲁棒性回归
+{
+  const wrapPlan = body =>
+    '<custom_plan>构思：不要输出</custom_plan>\n<content>\n<!--clock:1|2|早市-->\n<custom_weather>微雪</custom_weather>\n' +
+    body +
+    '\n</content>\n<okh_whisper>后台心声</okh_whisper>\n<UpdateVariable>_.set("weather","小雪");</UpdateVariable>\n<okh_sparks>接着看看</okh_sparks>\n<Memory>记录</Memory>';
+  const wrapThink = body => '<think>构思段落</think>\n<story>\n' + body + '\n</story>';
+
+  // e125: present=null + 多预设包裹 + 先犹豫后点头/忍不住点头/长动作描写/掌柜停步/住店的账 + 称呼自洽
+  const { s: s1, expect: ex1 } = setup('e125', '驿镇早市', null);
+  const u1 = '陪她们逛摊，看看周围有什么好玩的。';
+  const a1 = wrapPlan('妮丝[微笑]：“这个木蛙好有趣！”\n**伊丝娜姐**：[坏笑]“我来配哨子！”\n奥罗拉姐：[微笑]“摊主，借我们玩一会儿行吗？”');
+  const b1 = wrapThink('摊主听完起初不肯，摸着下巴打量了她们几眼，终究忍不住点了点头，笑着答应把木蛙和哨子塞给奥罗拉。');
+  const c1 = wrapPlan('妮丝[开心]：“接好了！”\n木蛙拿掌柜腔调叫住哥哥：“这位客人，请留步！”');
+  const h1 = open('e125', u1, a1);
+  const ok1 = h1.concat(U('看看摊主怎么说。'), A(b1));
+  ex1(ok1, '好呀，我就在旁边看着。', 'play');
+  const done1 = ok1.concat(U('好呀，我就在旁边看着。', 'e125', 'follow_play'), A(c1));
+  ex1(done1, '掌柜的，我停步回头笑着看木蛙，昨晚住店的账已经结清了。', 'paid', /别瞎说，他付过了/);
+  assert.equal(catalog.find(c => c.id === 'e125').follow.paid.includes('野猫'), false, 'e125 paid 不应再错喊野猫');
+  s1.sm.stop();
+
+  // e29: 餐室 + 通用包裹 + 桌子底下十指相扣 + 首轮含“还没结账”不锁 wait + 各算各/打个赌进 reveal
+  const { s: s2, expect: ex2 } = setup('e29', '白橡木旅店一楼餐室', null);
+  const a2 = wrapPlan('妮丝[微笑]：“哥哥，他们还没结账，却在桌子底下十指相扣呢。”');
+  const b2 = wrapThink('那两人各算各的账、一前一后买完单。妮丝[坏笑]：“打个赌，你猜他们是一早就认识还是今天才认识？”');
+  const h2 = open('e29', '等菜上桌。', a2);
+  ex2(h2, '好呀，我就在旁边看看。', 'wait');
+  ex2(h2.concat(U('再看一会儿。', 'e29', 'follow_wait'), A(b2)), '我押夫妻。', 'reveal', /爹，娘/);
+  s2.sm.stop();
+
+  // e01: 通用包裹 + 动作前缀引号夸奖 + 内含“不是我做的” + 骄傲/省略号 + 分句 departed 不误杀后半句“还在”
+  const { s: s3, expect: ex3 } = setup('e01', '驿镇主街', null);
+  const a3 = wrapPlan('妮丝[害羞]：“……”她低头重新系起蝴蝶结。');
+  const h3 = open('e01', '有人问留影术是谁想出来的。', a3);
+  ex3(h3, '我拍拍肩膀笑着对摊主说：“我们家妮丝最棒了！”', 'blush', /「我们家妮丝」/);
+  ex3(h3, '“这可不是我做的，是我们家妮丝最厉害！”', 'blush', /「我们家妮丝」/);
+  ex3(h3, '“妮丝是我的骄傲！”', 'blush', /「妮丝是我的骄傲」/);
+  ex3(h3, '“妮丝可真厉害……全靠她！”', 'blush', /「妮丝可真厉害」/);
+  const b3a = wrapPlan('妮丝把蝴蝶结系成了死结。那人告辞走远了，妮丝指尖还在带子上绕圈。');
+  ex3(h3.concat(U('“妮丝是我的骄傲！”', 'e01', 'follow_blush'), A(b3a)), '我帮她解开。', 'again', /「妮丝是我的骄傲」/);
+  const b3b = wrapThink('妮丝把蝴蝶结系成了死结。问话的人笑着拱手，很快汇入人群。');
+  ex3(h3.concat(U('“我们家妮丝最棒了！”', 'e01', 'follow_blush'), A(b3b)), '好呀，我帮她解开。', 'again', /「我们家妮丝」/);
+  s3.sm.stop();
+}
 console.log(checks+' checks passed: e125 / e29 / e01');

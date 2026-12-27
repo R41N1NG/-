@@ -1004,7 +1004,7 @@ function _testGroup7ComplianceAndGates() {
     new vm.Script(uiScript, { filename: 'okh_ui_script.js' });
 
     assert.equal(manifest.modules.length, 11);
-    assert.equal(manifest.stateModules.length, 20);
+    assert.equal(manifest.stateModules.length, 21);
     assert.equal(manifest.regexCount, 11);
     const fullCard = decodePngCard(fs.readFileSync(path.join(DIST, CARD_BASENAME + '.png')));
     const liteCard = decodePngCard(fs.readFileSync(path.join(DIST, LITE_CARD_BASENAME + '.png')));
@@ -1013,7 +1013,7 @@ function _testGroup7ComplianceAndGates() {
     assert.equal(liteCard.data.character_version, '1.1.0');
     assert.equal(fullCard.data.extensions.regex_scripts.length, 11);
     assert.equal(fullCard.data.extensions.okh_state.version, '1.1.0');
-    assert.equal(fullCard.data.extensions.okh_state.modules.length, 20);
+    assert.equal(fullCard.data.extensions.okh_state.modules.length, 21);
     assert.equal(authorCard.data.character_version, '1.1.0-author-test');
     console.log('7/7 1.1.0 全量门禁通过（11 模块 ' + scriptBytes + ' B < 520 KiB，extras ' + extrasLines + '/600、runner ' + runnerLines + '/450、panel ' + panelLines + '/600，11 正则，A01/A01.1 未动）');
   } else {

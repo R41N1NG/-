@@ -1,8 +1,8 @@
 /**
  * @module      test_a08
- * @updated     2026-12-25 21:05
+ * @updated     2026-12-26 18:15
  * @status      active
- * @reason      1.1.0 全工程综合验收总集：放行 20 状态机模块、11 前端模块、11 条正则与 1.1.0 版本，正式串联纳入 state/test_v11.cjs 与 frontend/test_v11.cjs（全 27 套回归总集）
+ * @reason      1.1.0 全工程综合验收总集：同步 21 状态机模块（纳入 sm_scene_follow）、串联收录 test_early_rotation.cjs 与 test_three_scenes.cjs（全 29 套回归总集）
  * @deps        build_ui_card, build_preview, png_card_codec, W09/router
  * @provides    { runA08ComprehensiveAcceptance }
  */
@@ -403,7 +403,7 @@ function runA08ComprehensiveAcceptance() {
     { label: 'W00—W09 全卷防剧透与文风校验 (verify.cjs)', rel: '讨论归档/世界书重构/checks/verify.cjs' },
     { label: 'W09 六幕路由与扫描回归 (test_w09.cjs)', rel: '讨论归档/世界书重构/W09/test_w09.cjs' },
     { label: '美术去语义管线与 PNG 编解码 (test_pipeline.cjs)', rel: 'tools/asset_pipeline/test_pipeline.cjs' },
-    { label: '状态机 20 模块单向依赖与复杂度护栏 (check_deps.cjs)', rel: 'state/scripts/check_deps.cjs' },
+    { label: '状态机 21 模块单向依赖与复杂度护栏 (check_deps.cjs)', rel: 'state/scripts/check_deps.cjs' },
     { label: 'A03/V03-V04 状态存取与校验边界 (test_a03.cjs)', rel: 'state/test_a03.cjs' },
     { label: 'A04/V05 终态请求隔离与反向注入 (test_a04.cjs)', rel: 'state/test_a04.cjs' },
     { label: 'A05/V06 留影事件四态闭环 (test_a05.cjs)', rel: 'state/test_a05.cjs' },
@@ -417,7 +417,9 @@ function runA08ComprehensiveAcceptance() {
     { label: 'v0.4 M01—M04 两次关键切换、怀表凝神、病程追查与六幕交接续玩 (test_v04.cjs)', rel: 'state/test_v04.cjs' },
     { label: 'v0.6 双界经济账目、私人记录 C+B 队列、第二批五则密封事件与旧档迁移 (test_v06.cjs)', rel: 'state/test_v06.cjs' },
     { label: 'v0.7 500 楼全生态压测、MVU 清理续玩与旧档升级 1.0.0-v07 回归 (state/test_v07.cjs)', rel: 'state/test_v07.cjs' },
-    { label: 'v0.8 全六卷 36 则密封群像事件库、门禁与 TT 真机 S1/S2 回归 (state/test_v08.cjs)', rel: 'state/test_v08.cjs' },
+    { label: 'v0.8 全六卷 60 则密封群像事件库、门禁与 TT 真机 S1/S2 回归 (state/test_v08.cjs)', rel: 'state/test_v08.cjs' },
+    { label: '一二幕 24 则加权轮换、通用多预设正文提取与情绪护栏回归 (state/test_early_rotation.cjs)', rel: 'state/test_early_rotation.cjs' },
+    { label: '三则分段试演全分支与自然转述鲁棒性回归 (state/test_three_scenes.cjs)', rel: 'state/test_three_scenes.cjs' },
     { label: 'v1.1 游玩流转桥接、留影断魔修复、怀表故事交互、心声/灵感与档案隔离回归 (state/test_v11.cjs)', rel: 'state/test_v11.cjs' },
     { label: 'v0.5 演出与美术双体量、.okhp 图包、21 景内盖、r2 密封演出与断图兜底 (test_v05.cjs)', rel: 'frontend/test_v05.cjs' },
     { label: 'v0.7 融合表现、怀表双侧经济/日记接入、500 楼前端汇总与交付门禁 (frontend/test_v07.cjs)', rel: 'frontend/test_v07.cjs' },
@@ -431,7 +433,7 @@ function runA08ComprehensiveAcceptance() {
     _runChildSuite(childSuites[i].rel, childSuites[i].args);
   }
   assert.equal(_sha256File(CANDIDATE_PNG), pngSha2, '全套子验收运行期间固定候选卡二进制不得发生漂移');
-  console.log('2/4 V01—V09 + B01—B04 + C01—C04 + M01—M04 + v0.5—v1.1 · 同一固定候选构建 27 套自动化回归总集（26 子套件 + 总验收）串联复验全部通过');
+  console.log('2/4 V01—V09 + B01—B04 + C01—C04 + M01—M04 + v0.5—v1.1 · 同一固定候选构建 29 套自动化回归总集（28 子套件 + 总验收）串联复验全部通过');
 
   // 3. V10 & D31 · 10 轮短聊对比基线测量（普通聊天 vs 启用 0.4.0-a08 首版功能）
   const card = decodePngCard(fs.readFileSync(CANDIDATE_PNG));
@@ -467,7 +469,7 @@ function runA08ComprehensiveAcceptance() {
   assert.equal(manifest.loreEntries, 27);
   assert.equal(manifest.dynamicLoreEntries, 31);
   assert.ok(manifest.modules.length >= 11);
-  assert.equal(manifest.stateModules.length, 20);
+  assert.equal(manifest.stateModules.length, 21);
   assert.equal(manifest.regexCount, 11);
   console.log('4/4 V10 · 候选卡交付清单（' + manifest.modules.length + ' 前端模块 + ' + manifest.stateModules.length + ' 状态机模块 + ' + manifest.regexCount + ' 条正则 + 27 静态/31 密封动态条目）完整性核验通过');
 
